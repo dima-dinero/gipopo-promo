@@ -1,0 +1,196 @@
+---
+import { assetUrl } from '../utils/asset';
+
+const navLinks = [
+  { label: 'Как участвовать', href: '#how-it-works' },
+  { label: 'Табло рейсов', href: '#next-boarding' },
+  { label: 'Призы', href: '#sochi-prize' },
+  { label: 'Продукты', href: '#how-it-works' },
+];
+---
+
+<div class="header-wrap">
+  <header class="site-header" aria-label="Главная навигация">
+    <!-- STRICT BRANDBOOK: Official puzzle logo ONLY on solid pure #FFFFFF -->
+    <a href={assetUrl('')} class="header-logo" aria-label="Gipopo Natural — на главную">
+      <img
+        src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+        alt="Gipopo Natural"
+        width="74"
+        height="60"
+      />
+      <span class="header-logo__sep" aria-hidden="true"></span>
+      <span class="header-logo__campaign">
+        <span class="header-logo__kicker">Авиакомпания</span>
+        <span class="header-logo__name">«Пузолётики!»</span>
+      </span>
+    </a>
+
+    <nav class="header-nav" aria-label="Разделы акции">
+      {navLinks.map((link) => (
+        <a href={link.href} class="header-nav__link">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn-header" data-open-check-modal>
+        <span>Зарегистрировать чек</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  </header>
+</div>
+
+<style>
+  .header-wrap {
+    position: fixed;
+    top: 16px;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    padding-inline: 24px;
+    pointer-events: none;
+  }
+
+  .site-header {
+    pointer-events: auto;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 12px 8px 20px;
+    /* STRICT BRANDBOOK: Solid pure #FFFFFF surface behind logo */
+    background: #ffffff;
+    border-radius: var(--radius-pill);
+    box-shadow:
+      0 14px 36px -12px rgba(0, 45, 114, 0.14),
+      0 2px 8px rgba(0, 45, 114, 0.05);
+    border: 1px solid rgba(0, 45, 114, 0.07);
+  }
+
+  .header-logo {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #ffffff;
+  }
+
+  .header-logo img {
+    height: 58px;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .header-logo__sep {
+    width: 1px;
+    height: 30px;
+    background: rgba(0, 45, 114, 0.14);
+  }
+
+  .header-logo__campaign {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+  }
+
+  .header-logo__kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gp-green-dark);
+  }
+
+  .header-logo__name {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-display);
+    font-size: 15px;
+    color: var(--gp-blue-deep);
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .header-nav__link {
+    padding: 9px 15px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gp-ink);
+    transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .header-nav__link:hover {
+    background: rgba(98, 168, 229, 0.14);
+    color: var(--gp-blue-deep);
+  }
+
+  .header-actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--gp-green);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px -6px rgba(100, 167, 11, 0.52);
+    transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    white-space: nowrap;
+  }
+
+  .btn-header:hover {
+    background: #589408;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -6px rgba(100, 167, 11, 0.6);
+  }
+
+  @media (max-width: 1080px) {
+    .header-logo__sep,
+    .header-logo__campaign {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .header-wrap {
+      top: 10px;
+      padding-inline: 12px;
+    }
+    .site-header {
+      grid-template-columns: auto 1fr;
+      padding: 6px 10px 6px 14px;
+    }
+    .header-nav {
+      display: none;
+    }
+    .header-logo img {
+      height: 50px;
+    }
+    .btn-header {
+      padding: 10px 15px;
+      font-size: 13px;
+    }
+  }
+</style>
