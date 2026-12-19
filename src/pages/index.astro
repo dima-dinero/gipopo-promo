@@ -1,118 +1,54 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
+import NavbarV1 from '../components/blocks/navbar/NavbarV1.astro';
+import NavbarV2 from '../components/blocks/navbar/NavbarV2.astro';
+import NavbarV3 from '../components/blocks/navbar/NavbarV3.astro';
+import HeroV1CloudStage from '../components/blocks/hero/HeroV1CloudStage.astro';
+import HeroV2PosterSplit from '../components/blocks/hero/HeroV2PosterSplit.astro';
+import HeroV3MagazinePoster from '../components/blocks/hero/HeroV3MagazinePoster.astro';
+import HeroV4ProductKeyVisual from '../components/blocks/hero/HeroV4ProductKeyVisual.astro';
+import CheckModal from '../components/CheckModal.astro';
+import ConceptWorkbench from '../components/workbench/ConceptWorkbench.astro';
+import '../styles/main.css';
 ---
 
 <BaseLayout
-  title="Gipopo «Пузолётики!» — Этап 1: Фон и Навбар"
-  description="Послойная сборка промо-лендинга Gipopo «Пузолётики!» — сначала чистое небо и навбар."
+  title="Gipopo «Пузолётики!» — Авиакомпания семейных путешествий"
+  description="Покупайте детское питание Gipopo, регистрируйте чеки, запускайте игровые рейсы с бегемотиком-пилотом и выигрывайте 7 дней в Сочи Парке для всей семьи."
 >
-  <Header />
+  <!-- Block 0: Navbar Variants -->
+  <div class="wb-slot is-active" data-block="navbar" data-variant="1">
+    <NavbarV1 />
+  </div>
+  <div class="wb-slot" data-block="navbar" data-variant="2">
+    <NavbarV2 />
+  </div>
+  <div class="wb-slot" data-block="navbar" data-variant="3">
+    <NavbarV3 />
+  </div>
 
-  <!-- Чистый атмосферный небесный холст без лишнего шума и анимаций -->
-  <main class="sky-canvas" aria-label="Холст первого экрана">
-    <div class="sky-glow" aria-hidden="true"></div>
+  <!-- Unified Sky Canvas -->
+  <main class="sky-canvas">
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="sky-sun-glow"></div>
+      <div class="sky-sun-rays"></div>
+    </div>
+
+    <!-- Block 1: Hero Variants -->
+    <div class="wb-slot wb-slot--stage is-active" data-block="hero" data-variant="1">
+      <HeroV1CloudStage />
+    </div>
+    <div class="wb-slot wb-slot--stage" data-block="hero" data-variant="2">
+      <HeroV2PosterSplit />
+    </div>
+    <div class="wb-slot wb-slot--stage" data-block="hero" data-variant="3">
+      <HeroV3MagazinePoster />
+    </div>
+    <div class="wb-slot wb-slot--stage" data-block="hero" data-variant="4">
+      <HeroV4ProductKeyVisual />
+    </div>
   </main>
 
-  <!-- Компактный переключатель 3 вариантов навбара на чистом холсте -->
-  <aside class="stage-picker" aria-label="Переключатель вариантов навбара">
-    <span class="stage-picker__label">Навбар:</span>
-    <button type="button" class="stage-picker__btn is-active" data-pick-nav="1">1 · Полоса</button>
-    <button type="button" class="stage-picker__btn" data-pick-nav="2">2 · Парящая панель</button>
-    <button type="button" class="stage-picker__btn" data-pick-nav="3">3 · Белые острова</button>
-  </aside>
+  <CheckModal />
+  <ConceptWorkbench />
 </BaseLayout>
-
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-pick-nav]');
-  const variants = document.querySelectorAll<HTMLElement>('[data-nav-variant]');
-
-  function selectVariant(id: string) {
-    variants.forEach((el) => el.classList.toggle('is-active', el.dataset.navVariant === id));
-    buttons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.pickNav === id));
-  }
-
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.pickNav) selectVariant(btn.dataset.pickNav);
-    });
-  });
-</script>
-
-<style>
-  .sky-canvas {
-    position: relative;
-    min-height: 100svh;
-    width: 100%;
-    overflow: hidden;
-    background: linear-gradient(
-      180deg,
-      #c6e6fc 0%,
-      #dff1fe 46%,
-      #f2f9ff 100%
-    );
-  }
-
-  .sky-glow {
-    position: absolute;
-    top: 14%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(1100px, 110vw);
-    height: 620px;
-    border-radius: 50%;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(255, 252, 232, 0.85) 0%,
-      rgba(255, 248, 214, 0.3) 42%,
-      rgba(255, 255, 255, 0) 72%
-    );
-    pointer-events: none;
-  }
-
-  .stage-picker {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    transform: translateX(-50%);
-    z-index: 200;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 8px 6px 16px;
-    border-radius: 999px;
-    background: rgba(0, 45, 114, 0.92);
-    box-shadow: 0 12px 32px rgba(0, 45, 114, 0.28);
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .stage-picker__label {
-    color: rgba(255, 255, 255, 0.7);
-    margin-right: 4px;
-    white-space: nowrap;
-  }
-
-  .stage-picker__btn {
-    border: none;
-    border-radius: 999px;
-    padding: 8px 14px;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .stage-picker__btn:hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-  }
-
-  .stage-picker__btn.is-active {
-    background: var(--gp-green);
-    color: #ffffff;
-  }
-</style>

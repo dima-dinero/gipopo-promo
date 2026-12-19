@@ -4,17 +4,34 @@
 
 ## С чего начать любому агенту
 1. **Прочитай [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)** — полный самодостаточный бриф из Jira, концепция №1 «Пузолётики!» (механики, призы, инсайты), выжимка из брендбука, разбор референсов и список удалённых архивов на Google Drive. Повторно открывать Jira и внешние ссылки не нужно.
-2. **Прочитай [`docs/SITE_CONCEPT.md`](docs/SITE_CONCEPT.md)** — **предварительный живой концепт** структуры сайта (единое небесно-облачное полотно, параллакс с раздвижением облаков, сквозной полёт 3D-бегемотика в самолётике, 12-колоночная сетка и линия взгляда). Учитывай, что концепт не окончательный: отдельные блоки, переходы и идеи могут дорабатываться в процессе работы.
-3. **Ориентируйся на визуальный эталон и готовые ассеты в `assets/`:**
+2. **Прочитай [`docs/SITE_CONCEPT.md`](docs/SITE_CONCEPT.md)** — **предварительный живой концепт** структуры сайта (единое небесно-облачное полотно, параллакс с раздвижением облаков, сквозной полёт 3D-бегемотика в самолётике, 12-колоночная сетка и Decision Log по утверждённым блокам). Учитывай, что концепт живой: отдельные блоки, переходы и идеи могут дорабатываться в процессе работы.
+3. **Ориентируйся на визуальный эталон и готовые ассеты в `assets/` (продублированы в `public/assets/` для Astro):**
    - Визуальный референс стиля (1-й экран, Вариант A): `assets/references/hero_style_reference.jpg`.
    - Готовые 3D-ассеты (`assets/3d/`):
-     - Прозрачные PNG для скролл-анимаций и параллакса: `hippo_plane.png`, `winged_spoon.png`, `cloud_cluster.png`.
+     - Прозрачные PNG для композиций и скролл-сцен: `hippo_plane.png`, `winged_spoon.png`, `cloud_cluster.png`, `step_receipt.png`, `step_plane.png`.
      - 3D-иллюстрации призовых уровней: `prize_sochi.jpg`, `prize_comfort.jpg`, `prize_mass.jpg`.
    - Бренд-ассеты (`assets/brand/`):
      - Логотипы: `logo/GIPOPO_Logo_transparent.png` (готов для веба), `logo/GIPOPO_Logo+Natural.png`, векторы `GIPOPO_Logo.ai` и `GIPOPO_Logo+Natural.ai`.
      - Фирменные шрифты: `fonts/SansRoundedC.otf` и `fonts/SansRoundedLightC.otf`.
-   - Продуктовые мокапы (прозрачный PNG `1535×1535`): `assets/products/GIPOPO_Junior_Grechotto_mockup.png` и `GIPOPO_Junior_PASTA_chiken_mockup.png`.
+   - Продуктовые мокапы (прозрачный PNG `1535×1535`): `assets/products/GIPOPO_Junior_Grechotto_mockup.png` и `assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png`.
    - Исходные PDF (брендбук, презентация креаторов, портфолио iNet): `materials/`.
+
+## Архитектура проекта Astro (`src/`)
+- `src/components/blocks/<block>/` — модульные варианты каждого блока с раздельным `.astro` и `.css` и собственным префиксом классов (без коллизий CSS при одновременном импорте):
+  - `navbar/` — `NavbarV1` (`★` утверждённый базовый), `NavbarV2`, `NavbarV3` (префиксы `.nav-v1__*` … `.nav-v3__*`).
+  - `hero/` — `HeroV1CloudStage` (`★` утверждённый базовый), `HeroV2PosterSplit`, `HeroV3MagazinePoster`, `HeroV4ProductKeyVisual` (префиксы `.hero-v1__*` … `.hero-v4__*`).
+  - `steps/` — `StepsV1Tickets` (подготовленный базовый вариант Блока 2, префикс `.steps-v1__*`).
+- `src/components/workbench/ConceptWorkbench.astro` + `ConceptWorkbench.css` — компактный нижний док переключения вариантов по каждому блоку (`Навбар`, `1-й экран`, далее новые блоки добавляются одной записью в `WORKBENCH_BLOCKS`), с независимым сохранением выбора в `localStorage`, стрелками `←`/`→` и кнопкой сворачивания «Скрыть».
+- `src/components/CheckModal.astro` + `CheckModal.css` — оверлей регистрации чека.
+- `src/styles/` — `tokens.css` (палитра, шрифты, сетка) и `main.css` (единое небесное полотно).
+- `src/pages/index.astro` — чистовой холст сборки с переключением вариантов через `[data-block][data-variant]` и `<ConceptWorkbench />`.
+- `src/pages/drafts/` — ранние архивные черновики (`hero-v1.astro`, `hero-v2.astro`, `hero-v3.astro`).
+
+## Обязательные правила локальной разработки
+1. **ТОЛЬКО внешние `.css`-файлы (критично для Astro 5 / Windows HMR):** во всех активных компонентах под `src/components/blocks/`, `src/components/workbench/`, `src/components/CheckModal.astro` и на `src/pages/index.astro` запрещены inline-теги `<style>`. Стили всегда выносятся в соседний `.css`-файл (`import './ComponentName.css';`) с уникальным неймспейсом классов на вариант.
+2. **Static-first (чистая статика по умолчанию):** никаких дефолтных анимаций появления (`fade-in-up`, `stagger`) и никакого бесцельного `@keyframes`-покачивания в компонентах блоков. Каждый блок сначала доводится до арт-дирекшн-качества в 100% статике; осмысленный моушн подключается позже по отдельному согласованию.
+3. **Паттерн поблочной проработки (Concept Workbench):** для каждого нового блока создаются 3–4 принципиально разных статичных варианта в `src/components/blocks/<block>/` и подключаются в `ConceptWorkbench.astro` + `src/pages/index.astro`, чтобы пользователь мог сравнивать их вживую на `http://localhost:4321/gipopo-promo/`.
+4. **Local-first:** не выполнять `git push` и не деплоить на GitHub Pages, пока пользователь явно не попросит выкладку.
 
 ## Главные принципы и красные линии (не нарушать)
 - **Единое полотно, без драфтовости:** сайт строится как цельное небесно-облачное путешествие с плавными облачными переходами и параллаксом — без резких «офисных» коробок и без эмодзи вместо графики.

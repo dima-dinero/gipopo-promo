@@ -1,0 +1,125 @@
+---
+import { assetUrl } from '../../../utils/asset';
+import './HeroV2PosterSplit.css';
+---
+
+<section class="hero-v2" aria-labelledby="hero-v2-title">
+  <!-- Soft static morning atmospheric light -->
+  <div class="hero-v2__sun" aria-hidden="true"></div>
+
+  <!-- Distant upper-right sky cloud for gentle depth -->
+  <img
+    src={assetUrl('assets/3d/cloud_cluster.png')}
+    alt=""
+    class="hero-v2__distant-cloud"
+    width="420"
+    height="179"
+    aria-hidden="true"
+  />
+
+  <div class="container hero-v2__container">
+    <div class="hero-v2__grid">
+      <!-- Left 6 columns: Editorial Poster Typography -->
+      <div class="hero-v2__copy">
+        <p class="hero-v2__kicker">АВИАКОМПАНИЯ «ПУЗОЛЁТИКИ!»</p>
+
+        <h1 class="hero-v2__title" id="hero-v2-title">
+          А вот и самолётик летит —
+          <br />
+          <span class="hero-v2__accent">в Сочи Парк!</span>
+        </h1>
+
+        <p class="hero-v2__subtitle">
+          Покупайте детское питание Gipopo, регистрируйте чеки и выигрывайте 7 дней семейного отдыха и призы в дорогу.
+        </p>
+
+        <div class="hero-v2__actions">
+          <button type="button" class="hero-v2__cta" data-open-check-modal>
+            Зарегистрировать чек
+          </button>
+          <a href="#prizes" class="hero-v2__link">Смотреть призы</a>
+        </div>
+
+        <dl class="hero-v2__facts" aria-label="Ключевые условия акции">
+          <div class="hero-v2__fact">
+            <dt class="hero-v2__fact-value">7 дней</dt>
+            <dd class="hero-v2__fact-label">в Сочи Парке на троих</dd>
+          </div>
+          <div class="hero-v2__fact">
+            <dt class="hero-v2__fact-value">Каждую неделю</dt>
+            <dd class="hero-v2__fact-label">коляски, автокресла и бонусы</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Right 6 columns: Commanding 3D Hero Stage (NO text over mascot) -->
+      <div class="hero-v2__stage">
+        <!-- Subtle dashed green flight arc connecting winged spoon to airplane -->
+        <svg
+          class="hero-v2__arc"
+          viewBox="0 0 420 260"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M 88 78 C 122 152, 198 188, 296 172"
+            stroke="#64A70B"
+            stroke-opacity="0.55"
+            stroke-width="2.75"
+            stroke-linecap="round"
+            stroke-dasharray="7 9"
+          />
+        </svg>
+
+        <img
+          src={assetUrl('assets/3d/winged_spoon.png')}
+          alt="Крылатая ложка с детским пюре"
+          class="hero-v2__spoon"
+          width="150"
+          height="136"
+        />
+
+        <div class="hero-v2__plane-wrap">
+          <div class="hero-v2__plane-shadow" aria-hidden="true"></div>
+          <img
+            src={assetUrl('assets/3d/hippo_plane.png')}
+            alt="Бегемотик-пилот Gipopo в игрушечном самолётике"
+            class="hero-v2__plane"
+            width="560"
+            height="520"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lush horizontal horizon ridge of overlapping 3D clouds along bottom edge -->
+  <div class="hero-v2__cloud-floor" aria-hidden="true">
+    <img
+      src={assetUrl('assets/3d/cloud_cluster.png')}
+      alt=""
+      class="hero-v2__ridge hero-v2__ridge--back-left"
+    />
+    <img
+      src={assetUrl('assets/3d/cloud_cluster.png')}
+      alt=""
+      class="hero-v2__ridge hero-v2__ridge--back-right"
+    />
+    <img
+      src={assetUrl('assets/3d/cloud_cluster.png')}
+      alt=""
+      class="hero-v2__ridge hero-v2__ridge--left"
+    />
+    <img
+      src={assetUrl('assets/3d/cloud_cluster.png')}
+      alt=""
+      class="hero-v2__ridge hero-v2__ridge--center"
+    />
+    <img
+      src={assetUrl('assets/3d/cloud_cluster.png')}
+      alt=""
+      class="hero-v2__ridge hero-v2__ridge--right"
+    />
+    <div class="hero-v2__cloud-seam"></div>
+  </div>
+</section>

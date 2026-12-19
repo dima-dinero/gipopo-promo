@@ -1,0 +1,62 @@
+---
+import { assetUrl } from '../../../utils/asset';
+import './NavbarV3.css';
+
+const navLinks = [
+  { label: 'О полёте', href: '#how-it-works' },
+  { label: 'Табло рейсов', href: '#flight-board' },
+  { label: 'Призы', href: '#prizes' },
+  { label: 'Продукты', href: '#products' },
+];
+---
+
+<header class="nav-v3__wrap" aria-label="Главная навигация">
+  <div class="nav-v3__grid">
+    <!-- Island 1: STRICT BRANDBOOK — Solid pure #FFFFFF island behind official puzzle logo -->
+    <a href={assetUrl('')} class="nav-v3__brand-island" aria-label="Gipopo Natural — Авиакомпания «Пузолётики!»">
+      <img
+        src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+        alt="Gipopo Natural"
+        class="nav-v3__logo"
+        width="68"
+        height="52"
+      />
+      <span class="nav-v3__sep" aria-hidden="true"></span>
+      <span class="nav-v3__campaign">
+        <span class="nav-v3__kicker">Авиакомпания</span>
+        <span class="nav-v3__name">«Пузолётики!»</span>
+      </span>
+    </a>
+
+    <!-- Island 2: Dead-centered white menu island -->
+    <nav class="nav-v3__nav-island" aria-label="Разделы акции">
+      {navLinks.map((link) => (
+        <a href={link.href} class="nav-v3__link">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Island 3: Floating action buttons over open sky -->
+    <div class="nav-v3__actions">
+      <button type="button" class="nav-v3__login">Войти</button>
+      <button type="button" class="nav-v3__cta" data-open-check-modal>
+        <span>Зарегистрировать чек</span>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>

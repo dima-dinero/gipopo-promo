@@ -1,0 +1,395 @@
+---
+import './ConceptWorkbench.css';
+
+export interface WorkbenchVariant {
+  id: string;
+  label: string;
+  approved?: boolean;
+}
+
+export interface WorkbenchBlock {
+  id: string;
+  label: string;
+  defaultVariant: string;
+  variants: WorkbenchVariant[];
+}
+
+export const WORKBENCH_BLOCKS: WorkbenchBlock[] = [
+  {
+    id: 'navbar',
+    label: 'Навбар',
+    defaultVariant: '1',
+    variants: [
+      { id: '1', label: 'Капсула', approved: true },
+      { id: '2', label: 'Полоса' },
+      { id: '3', label: 'Острова' },
+    ],
+  },
+  {
+    id: 'hero',
+    label: '1-й экран',
+    defaultVariant: '1',
+    variants: [
+      { id: '1', label: 'Облачный театр', approved: true },
+      { id: '2', label: 'Плакат' },
+      { id: '3', label: 'Постер' },
+      { id: '4', label: 'Продукт' },
+    ],
+  },
+];
+
+const configJson = JSON.stringify(WORKBENCH_BLOCKS);
+---
+
+<aside
+  class="wb-dock"
+  id="concept-workbench"
+  aria-label="Переключатель концептов блоков"
+  data-wb-config={configJson}
+>
+  <div class="wb-dock__bar" data-wb-bar>
+    <!-- Block Tabs -->
+    <div class="wb-dock__blocks" role="tablist" aria-label="Выбор блока">
+      {WORKBENCH_BLOCKS.map((block, index) => (
+        <button
+          type="button"
+          role="tab"
+          class={`wb-dock__block-btn ${index === 0 ? 'is-active' : ''}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          data-wb-block-tab={block.id}
+        >
+          {block.label}
+        </button>
+      ))}
+    </div>
+
+    <span class="wb-dock__sep" aria-hidden="true"></span>
+
+    <!-- Variant Switcher Controls -->
+    <div class="wb-dock__controls">
+      <button
+        type="button"
+        class="wb-dock__arrow"
+        data-wb-prev
+        aria-label="Предыдущий вариант"
+        title="Предыдущий вариант (←)"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+
+      {WORKBENCH_BLOCKS.map((block, bIdx) => (
+        <div
+          class={`wb-dock__variants ${bIdx === 0 ? 'is-active' : ''}`}
+          role="tabpanel"
+          data-wb-variant-group={block.id}
+        >
+          {block.variants.map((variant) => {
+            const isDefault = variant.id === block.defaultVariant;
+            return (
+              <div
+                class={`wb-dock__variant-pill ${isDefault ? 'is-active' : ''} ${variant.approved ? 'is-starred' : ''}`}
+                data-wb-pill-block={block.id}
+                data-wb-pill-variant={variant.id}
+              >
+                <button
+                  type="button"
+                  class="wb-dock__variant-select"
+                  aria-pressed={isDefault ? 'true' : 'false'}
+                  data-wb-select-block={block.id}
+                  data-wb-select-variant={variant.id}
+                >
+                  <span class="wb-dock__variant-num">{variant.id}</span>
+                  <span class="wb-dock__variant-label">{variant.label}</span>
+                </button>
+                <button
+                  type="button"
+                  class={`wb-dock__star-btn ${variant.approved ? 'is-starred' : ''}`}
+                  aria-pressed={variant.approved ? 'true' : 'false'}
+                  aria-label={`Выбрать вариант «${variant.label}» основным (★)`}
+                  title={variant.approved ? 'Выбран основным (★)' : 'Поставить ★ и выбрать основным'}
+                  data-wb-star-block={block.id}
+                  data-wb-star-variant={variant.id}
+                >
+                  <span class="wb-dock__star-icon" aria-hidden="true">{variant.approved ? '★' : '☆'}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+
+      <button
+        type="button"
+        class="wb-dock__arrow"
+        data-wb-next
+        aria-label="Следующий вариант"
+        title="Следующий вариант (→)"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+
+    <span class="wb-dock__sep" aria-hidden="true"></span>
+
+    <!-- Collapse Button -->
+    <button
+      type="button"
+      class="wb-dock__collapse"
+      data-wb-collapse
+      aria-label="Скрыть панель концептов"
+      title="Скрыть панель"
+    >
+      <span>Скрыть</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Minimized Pill -->
+  <button
+    type="button"
+    class="wb-dock__expand"
+    data-wb-expand
+    aria-label="Показать панель концептов"
+    hidden
+  >
+    <span class="wb-dock__expand-dot" aria-hidden="true"></span>
+    <span>Концепты</span>
+  </button>
+</aside>
+
+<script>
+  interface WorkbenchVariant {
+    id: string;
+    label: string;
+    approved?: boolean;
+  }
+
+  interface WorkbenchBlock {
+    id: string;
+    label: string;
+    defaultVariant: string;
+    variants: WorkbenchVariant[];
+  }
+
+  const root = document.getElementById('concept-workbench');
+
+  if (root) {
+    const blocks: WorkbenchBlock[] = JSON.parse(root.dataset.wbConfig || '[]');
+    const barEl = root.querySelector<HTMLElement>('[data-wb-bar]');
+    const expandBtn = root.querySelector<HTMLButtonElement>('[data-wb-expand]');
+    const collapseBtn = root.querySelector<HTMLButtonElement>('[data-wb-collapse]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-wb-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-wb-next]');
+
+    const KEY_PREFIX = 'gipopo_wb_';
+    const KEY_STAR_PREFIX = 'gipopo_wb_star_';
+    const KEY_ACTIVE_BLOCK = 'gipopo_wb_active_block';
+    const KEY_COLLAPSED = 'gipopo_wb_collapsed';
+
+    const state: Record<string, string> = {};
+    const starred: Record<string, string> = {};
+    let activeBlockId = blocks[0]?.id ?? '';
+
+    const safeGet = (key: string): string | null => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+
+    const safeSet = (key: string, value: string): void => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // ignore storage restrictions
+      }
+    };
+
+    const getBlock = (id: string) => blocks.find((b) => b.id === id);
+
+    const applyStarredVariant = (blockId: string, variantId: string, persist = true) => {
+      const block = getBlock(blockId);
+      if (!block) return;
+
+      const valid = block.variants.some((v) => v.id === variantId)
+        ? variantId
+        : block.defaultVariant;
+
+      starred[blockId] = valid;
+      if (persist) {
+        safeSet(`${KEY_STAR_PREFIX}${blockId}`, valid);
+      }
+
+      root.querySelectorAll<HTMLElement>(`[data-wb-pill-block="${blockId}"]`).forEach((pill) => {
+        const isMatch = pill.dataset.wbPillVariant === valid;
+        pill.classList.toggle('is-starred', isMatch);
+      });
+
+      root.querySelectorAll<HTMLButtonElement>(`[data-wb-star-block="${blockId}"]`).forEach((starBtn) => {
+        const isMatch = starBtn.dataset.wbStarVariant === valid;
+        starBtn.classList.toggle('is-starred', isMatch);
+        starBtn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        starBtn.title = isMatch ? 'Выбран основным (★)' : 'Поставить ★ и выбрать основным';
+        const icon = starBtn.querySelector('.wb-dock__star-icon');
+        if (icon) icon.textContent = isMatch ? '★' : '☆';
+      });
+    };
+
+    const applyBlockVariant = (blockId: string, variantId: string, persist = true) => {
+      const block = getBlock(blockId);
+      if (!block) return;
+
+      const valid = block.variants.some((v) => v.id === variantId)
+        ? variantId
+        : block.defaultVariant;
+
+      state[blockId] = valid;
+      if (persist) {
+        safeSet(`${KEY_PREFIX}${blockId}`, valid);
+      }
+
+      // Toggle DOM slots for this block
+      document.querySelectorAll<HTMLElement>(`[data-block="${blockId}"][data-variant]`).forEach((slot) => {
+        const isMatch = slot.dataset.variant === valid;
+        slot.classList.toggle('is-active', isMatch);
+      });
+
+      // Toggle pills & buttons inside dock
+      root.querySelectorAll<HTMLElement>(`[data-wb-pill-block="${blockId}"]`).forEach((pill) => {
+        const isMatch = pill.dataset.wbPillVariant === valid;
+        pill.classList.toggle('is-active', isMatch);
+      });
+
+      root.querySelectorAll<HTMLButtonElement>(`[data-wb-select-block="${blockId}"]`).forEach((btn) => {
+        const isMatch = btn.dataset.wbSelectVariant === valid;
+        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+      });
+    };
+
+    const setActiveBlockTab = (blockId: string, persist = true) => {
+      if (!getBlock(blockId)) return;
+      activeBlockId = blockId;
+      if (persist) {
+        safeSet(KEY_ACTIVE_BLOCK, blockId);
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('[data-wb-block-tab]').forEach((tab) => {
+        const isMatch = tab.dataset.wbBlockTab === blockId;
+        tab.classList.toggle('is-active', isMatch);
+        tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+
+      root.querySelectorAll<HTMLElement>('[data-wb-variant-group]').forEach((group) => {
+        const isMatch = group.dataset.wbVariantGroup === blockId;
+        group.classList.toggle('is-active', isMatch);
+      });
+    };
+
+    const setCollapsed = (collapsed: boolean, persist = true) => {
+      root.classList.toggle('is-collapsed', collapsed);
+      if (barEl) barEl.hidden = collapsed;
+      if (expandBtn) expandBtn.hidden = !collapsed;
+      if (persist) {
+        safeSet(KEY_COLLAPSED, collapsed ? '1' : '0');
+      }
+    };
+
+    const stepVariant = (delta: number) => {
+      const block = getBlock(activeBlockId);
+      if (!block || block.variants.length === 0) return;
+
+      const currentId = state[block.id] ?? block.defaultVariant;
+      const idx = block.variants.findIndex((v) => v.id === currentId);
+      const nextIdx = (idx + delta + block.variants.length) % block.variants.length;
+      applyBlockVariant(block.id, block.variants[nextIdx].id, true);
+    };
+
+    // Hydrate persisted stars & active variants
+    blocks.forEach((block) => {
+      const savedStar = safeGet(`${KEY_STAR_PREFIX}${block.id}`);
+      const initialStar = savedStar || block.defaultVariant;
+      applyStarredVariant(block.id, initialStar, false);
+
+      const savedVariant = safeGet(`${KEY_PREFIX}${block.id}`);
+      applyBlockVariant(block.id, savedVariant || initialStar, false);
+    });
+
+    const savedTab = safeGet(KEY_ACTIVE_BLOCK);
+    if (savedTab && getBlock(savedTab)) {
+      setActiveBlockTab(savedTab, false);
+    } else if (blocks[0]) {
+      setActiveBlockTab(blocks[0].id, false);
+    }
+
+    const savedCollapsed = safeGet(KEY_COLLAPSED) === '1';
+    setCollapsed(savedCollapsed, false);
+
+    // Event bindings
+    root.querySelectorAll<HTMLButtonElement>('[data-wb-block-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.wbBlockTab;
+        if (id) setActiveBlockTab(id, true);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-wb-select-block]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const blockId = btn.dataset.wbSelectBlock;
+        const variantId = btn.dataset.wbSelectVariant;
+        if (blockId && variantId) {
+          applyBlockVariant(blockId, variantId, true);
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-wb-star-block]').forEach((starBtn) => {
+      starBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const blockId = starBtn.dataset.wbStarBlock;
+        const variantId = starBtn.dataset.wbStarVariant;
+        if (blockId && variantId) {
+          applyStarredVariant(blockId, variantId, true);
+          applyBlockVariant(blockId, variantId, true);
+        }
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => stepVariant(-1));
+    nextBtn?.addEventListener('click', () => stepVariant(1));
+    collapseBtn?.addEventListener('click', () => setCollapsed(true, true));
+    expandBtn?.addEventListener('click', () => setCollapsed(false, true));
+
+    // Keyboard ← / → cycles active block variants
+    document.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const openModal = document.querySelector<HTMLElement>('.check-modal:not([hidden])');
+      if (openModal) return;
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepVariant(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepVariant(1);
+      }
+    });
+  }
+</script>

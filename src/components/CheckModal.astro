@@ -1,183 +1,74 @@
 ---
+import './CheckModal.css';
 ---
 
-<div class="demo-modal" id="check-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-  <div class="demo-modal__backdrop" data-close-check-modal></div>
-  <div class="demo-modal__card">
-    <button type="button" class="demo-modal__close" data-close-check-modal aria-label="Закрыть окно">
+<div class="check-modal" id="check-modal" role="dialog" aria-modal="true" aria-labelledby="check-modal-title" hidden>
+  <div class="check-modal__backdrop" data-close-check-modal></div>
+  <div class="check-modal__card">
+    <button type="button" class="check-modal__close" data-close-check-modal aria-label="Закрыть окно">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </svg>
     </button>
 
-    <span class="demo-modal__badge">Регистрация на рейс</span>
-    <h2 id="modal-title" class="demo-modal__title">Загрузите чек Gipopo</h2>
-    <p class="demo-modal__text">
+    <span class="check-modal__badge">Регистрация на рейс</span>
+    <h2 id="check-modal-title" class="check-modal__title">Загрузите чек Gipopo</h2>
+    <p class="check-modal__text">
       Отсканируйте QR-код бумажного чека или прикрепите электронный чек Ozon / Wildberries — и сразу получите посадочный талон.
     </p>
 
-    <div class="demo-ticket-preview" id="demo-ticket-preview">
-      <div class="demo-ticket-preview__head">
+    <div class="check-modal__ticket">
+      <div class="check-modal__ticket-head">
         <span>GIPOPO AIRLINES</span>
-        <span id="demo-ticket-code">GP-2027-0482</span>
+        <span>GP-2027-0482</span>
       </div>
-      <div class="demo-ticket-preview__grid">
+      <div class="check-modal__ticket-grid">
         <div>
-          <span class="demo-ticket-preview__cap">Маршрут</span>
-          <strong class="demo-ticket-preview__val">Дом → Сочи Парк</strong>
+          <span class="check-modal__ticket-cap">Маршрут</span>
+          <strong class="check-modal__ticket-val">Дом → Сочи Парк</strong>
         </div>
         <div>
-          <span class="demo-ticket-preview__cap">Начислено</span>
-          <strong class="demo-ticket-preview__val demo-ticket-preview__val--green">+50 Гипомиль</strong>
+          <span class="check-modal__ticket-cap">Начислено</span>
+          <strong class="check-modal__ticket-val check-modal__ticket-val--green">+50 Гипомиль</strong>
         </div>
       </div>
     </div>
 
-    <div class="demo-modal__actions">
-      <button type="button" class="demo-modal__primary" data-close-check-modal>
+    <div class="check-modal__actions">
+      <button type="button" class="check-modal__primary" data-close-check-modal>
         <span>Понятно, продолжить просмотр</span>
       </button>
     </div>
   </div>
 </div>
 
-<style>
-  .demo-modal[hidden] {
-    display: none;
-  }
+<script>
+  const modal = document.getElementById('check-modal');
 
-  .demo-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 900;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-  }
+  if (modal) {
+    const openModal = () => {
+      modal.hidden = false;
+    };
 
-  .demo-modal__backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 45, 114, 0.48);
-    backdrop-filter: blur(8px);
-  }
+    const closeModal = () => {
+      modal.hidden = true;
+    };
 
-  .demo-modal__card {
-    position: relative;
-    z-index: 2;
-    width: min(490px, 100%);
-    padding: 32px;
-    border-radius: 28px;
-    background: #ffffff;
-    box-shadow: 0 28px 70px -16px rgba(0, 45, 114, 0.36);
-  }
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('[data-open-check-modal]')) {
+        openModal();
+      } else if (target.closest('[data-close-check-modal]')) {
+        closeModal();
+      }
+    });
 
-  .demo-modal__close {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    border: none;
-    border-radius: 50%;
-    background: #f1f6fb;
-    color: var(--gp-blue-deep);
-    transition: background 0.2s ease;
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
   }
-
-  .demo-modal__close:hover {
-    background: #e1eef9;
-  }
-
-  .demo-modal__badge {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--gp-surface-mint);
-    color: var(--gp-green-dark);
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 12px;
-  }
-
-  .demo-modal__title {
-    font-size: 28px;
-    color: var(--gp-blue-deep);
-    margin-bottom: 10px;
-  }
-
-  .demo-modal__text {
-    margin: 0 0 22px;
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--gp-ink-muted);
-  }
-
-  .demo-ticket-preview {
-    border-radius: 18px;
-    overflow: hidden;
-    border: 1.5px dashed rgba(0, 45, 114, 0.18);
-    background: #f8fcff;
-    margin-bottom: 22px;
-  }
-
-  .demo-ticket-preview__head {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 16px;
-    background: var(--gp-blue-deep);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-  }
-
-  .demo-ticket-preview__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    padding: 16px;
-  }
-
-  .demo-ticket-preview__cap {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--gp-ink-muted);
-    margin-bottom: 4px;
-  }
-
-  .demo-ticket-preview__val {
-    font-family: var(--font-display);
-    letter-spacing: var(--tracking-display);
-    font-size: 17px;
-    color: var(--gp-blue-deep);
-  }
-
-  .demo-ticket-preview__val--green {
-    color: var(--gp-green-dark);
-  }
-
-  .demo-modal__primary {
-    width: 100%;
-    padding: 15px 24px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: var(--gp-green);
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 700;
-    box-shadow: var(--shadow-cta);
-    transition: background 0.2s ease, transform 0.2s ease;
-  }
-
-  .demo-modal__primary:hover {
-    background: #589408;
-    transform: translateY(-1px);
-  }
-</style>
+</script>

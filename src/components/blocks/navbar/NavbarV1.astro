@@ -1,0 +1,62 @@
+---
+import { assetUrl } from '../../../utils/asset';
+import './NavbarV1.css';
+
+const navLinks = [
+  { label: 'О полёте', href: '#how-it-works' },
+  { label: 'Табло рейсов', href: '#flight-board' },
+  { label: 'Призы', href: '#prizes' },
+  { label: 'Продукты', href: '#products' },
+];
+---
+
+<div class="nav-v1__wrap">
+  <header class="nav-v1__bar" aria-label="Главная навигация">
+    <!-- Col 1: STRICT BRANDBOOK — Official puzzle logo ONLY on solid pure #FFFFFF -->
+    <a href={assetUrl('')} class="nav-v1__brand" aria-label="Gipopo Natural — Авиакомпания «Пузолётики!»">
+      <img
+        src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+        alt="Gipopo Natural"
+        class="nav-v1__logo"
+        width="72"
+        height="56"
+      />
+      <span class="nav-v1__sep" aria-hidden="true"></span>
+      <span class="nav-v1__campaign">
+        <span class="nav-v1__kicker">Авиакомпания</span>
+        <span class="nav-v1__name">«Пузолётики!»</span>
+      </span>
+    </a>
+
+    <!-- Col 2: Truly dead-centered navigation -->
+    <nav class="nav-v1__nav" aria-label="Разделы акции">
+      {navLinks.map((link) => (
+        <a href={link.href} class="nav-v1__link">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Col 3: Right-aligned actions -->
+    <div class="nav-v1__actions">
+      <button type="button" class="nav-v1__login">Войти</button>
+      <button type="button" class="nav-v1__cta" data-open-check-modal>
+        <span>Зарегистрировать чек</span>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  </header>
+</div>

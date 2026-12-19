@@ -1,0 +1,180 @@
+---
+import { assetUrl } from '../../../utils/asset';
+import './HeroV1CloudStage.css';
+
+const retailers = [
+  'Детский мир',
+  'Ozon',
+  'Wildberries',
+  'Пятёрочка',
+  'Магнит',
+];
+---
+
+<section class="hero-v1" id="hero-v1" aria-labelledby="hero-v1-title">
+  <!-- Ambient high-altitude clouds -->
+  <img
+    src={assetUrl('assets/3d/cloud_cluster.png')}
+    alt=""
+    aria-hidden="true"
+    class="hero-v1__ambient hero-v1__ambient--top-left"
+  />
+  <img
+    src={assetUrl('assets/3d/cloud_cluster.png')}
+    alt=""
+    aria-hidden="true"
+    class="hero-v1__ambient hero-v1__ambient--top-right"
+  />
+
+  <div class="container hero-v1__container">
+    <!-- Centered High-Impact Typography Block -->
+    <div class="hero-v1__copy">
+      <div class="hero-v1__eyebrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"
+            fill="currentColor"
+          />
+        </svg>
+        <span>Авиакомпания Gipopo «Пузолётики!»</span>
+      </div>
+
+      <h1 id="hero-v1-title" class="hero-v1__title">
+        А вот и самолётик летит —<br class="hero-v1__title-br" />
+        <span class="hero-v1__title-accent">прямо в Сочи Парк!</span>
+      </h1>
+
+      <p class="hero-v1__subtitle">
+        Регистрируйте чеки Gipopo, запускайте игровые рейсы и выигрывайте семейные призы
+      </p>
+    </div>
+
+    <!-- Static Panoramic Sky Stage («Облачный театр», zero default animations) -->
+    <div class="hero-v1__viewport">
+      <div class="hero-v1__stage">
+        <!-- Soft sunlit cloud halo behind center plane -->
+        <div class="hero-v1__halo" aria-hidden="true">
+          <div class="hero-v1__halo-sun"></div>
+          <img
+            src={assetUrl('assets/3d/cloud_cluster.png')}
+            alt=""
+            class="hero-v1__halo-cloud hero-v1__halo-cloud--back-left"
+          />
+          <img
+            src={assetUrl('assets/3d/cloud_cluster.png')}
+            alt=""
+            class="hero-v1__halo-cloud hero-v1__halo-cloud--back-right"
+          />
+        </div>
+
+        <!-- Left Flank: Winged Spoon + curved dotted orbital trail -->
+        <div class="hero-v1__flank hero-v1__flank--left">
+          <svg
+            class="hero-v1__spoon-orbit"
+            viewBox="0 0 240 180"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 156 C 42 74, 128 32, 218 46"
+              stroke="url(#heroV1SpoonOrbitGrad)"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-dasharray="6 8"
+            />
+            <circle cx="218" cy="46" r="4.5" fill="#64A70B" />
+            <circle cx="20" cy="156" r="3" fill="#62A8E5" opacity="0.6" />
+            <defs>
+              <linearGradient id="heroV1SpoonOrbitGrad" x1="20" y1="156" x2="218" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#62A8E5" stop-opacity="0.25" />
+                <stop offset="0.55" stop-color="#FFE600" stop-opacity="0.9" />
+                <stop offset="1" stop-color="#64A70B" stop-opacity="0.85" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <img
+            src={assetUrl('assets/3d/winged_spoon.png')}
+            alt="Крылатая ложечка Gipopo"
+            class="hero-v1__spoon-img"
+          />
+        </div>
+
+        <!-- Center Stage: Canonical 3D Hippo in Airplane (NO text over mascot!) -->
+        <div class="hero-v1__center">
+          <img
+            src={assetUrl('assets/3d/hippo_plane.png')}
+            alt="Бегемотик-пилот Gipopo в самолётике"
+            class="hero-v1__plane-img"
+          />
+        </div>
+
+        <!-- Right Flank: Floating Superprize Pill Card -->
+        <div class="hero-v1__flank hero-v1__flank--right">
+          <a href="#prizes" class="hero-v1__prize-pill" aria-label="Суперприз: 7 дней в Сочи Парке для всей семьи">
+            <div class="hero-v1__prize-thumb">
+              <img
+                src={assetUrl('assets/3d/prize_sochi.jpg')}
+                alt="Главный приз — семейное путешествие в Сочи Парк"
+                width="64"
+                height="64"
+              />
+              <span class="hero-v1__prize-star" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8-5.1-4.7 6.9-.8L12 2Z" />
+                </svg>
+              </span>
+            </div>
+            <div class="hero-v1__prize-body">
+              <span class="hero-v1__prize-label">Суперприз</span>
+              <strong class="hero-v1__prize-title">7 дней в Сочи Парке</strong>
+              <span class="hero-v1__prize-sub">для всей семьи</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sunlit Cloud Shelf: Dual CTAs + Retail Strip -->
+    <div class="hero-v1__shelf">
+      <div class="hero-v1__cta-row">
+        <button type="button" class="hero-v1__btn-primary" data-open-check-modal>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M20 7V5a2 2 0 0 0-2-2h-2" />
+            <path d="M4 17v2a2 2 0 0 0 2 2h2" />
+            <path d="M20 17v2a2 2 0 0 1-2 2h-2" />
+            <rect x="7" y="7" width="10" height="10" rx="1.5" />
+          </svg>
+          <span>Зарегистрировать чек</span>
+        </button>
+
+        <button type="button" class="hero-v1__btn-secondary">
+          <span class="hero-v1__btn-secondary-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.86-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z" />
+            </svg>
+          </span>
+          <span>Смотреть демо-полёт</span>
+        </button>
+      </div>
+
+      <div class="hero-v1__retail" aria-label="Магазины-участники">
+        {retailers.map((name, idx) => (
+          <>
+            <span class="hero-v1__retail-item">{name}</span>
+            {idx < retailers.length - 1 && (
+              <span class="hero-v1__retail-dot" aria-hidden="true"></span>
+            )}
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Soft foreground cloud shelf along the lower frame edge -->
+  <div class="hero-v1__lower-clouds" aria-hidden="true">
+    <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="hero-v1__lower-cloud hero-v1__lower-cloud--left" />
+    <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="hero-v1__lower-cloud hero-v1__lower-cloud--right" />
+  </div>
+</section>
