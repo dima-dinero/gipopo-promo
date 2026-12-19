@@ -21,16 +21,17 @@
   - `navbar/` — `NavbarV1` (`★` утверждённый базовый), `NavbarV2`, `NavbarV3` (префиксы `.nav-v1__*` … `.nav-v3__*`).
   - `hero/` — `HeroV1CloudStage` (`★` утверждённый базовый), `HeroV2PosterSplit`, `HeroV3MagazinePoster`, `HeroV4ProductKeyVisual` (префиксы `.hero-v1__*` … `.hero-v4__*`).
   - `steps/` — `StepsV1Tickets` (подготовленный базовый вариант Блока 2, префикс `.steps-v1__*`).
-- `src/components/workbench/ConceptWorkbench.astro` + `ConceptWorkbench.css` — компактный нижний док переключения вариантов по каждому блоку (`Навбар`, `1-й экран`, далее новые блоки добавляются одной записью в `WORKBENCH_BLOCKS`), с независимым сохранением выбора в `localStorage`, стрелками `←`/`→` и кнопкой сворачивания «Скрыть».
+- `src/components/workbench/ConceptWorkbench.astro` + `ConceptWorkbench.css` — компактный нижний док переключения вариантов по каждому блоку (`Навбар`, `1-й экран`, далее новые блоки добавляются одной записью в `WORKBENCH_BLOCKS`), с ручной постановкой звёздочки `★` на любой вариант, независимым сохранением выбора в `localStorage`, стрелками `←`/`→`, переходом в чистовик и кнопкой «Скрыть».
 - `src/components/CheckModal.astro` + `CheckModal.css` — оверлей регистрации чека.
 - `src/styles/` — `tokens.css` (палитра, шрифты, сетка) и `main.css` (единое небесное полотно).
-- `src/pages/index.astro` — чистовой холст сборки с переключением вариантов через `[data-block][data-variant]` и `<ConceptWorkbench />`.
+- `src/pages/index.astro` — **100% чистая продакшен-страница** (`/`): импортирует **ТОЛЬКО** по одному утверждённому компоненту на каждый блок (никаких лишних вариантов, дублей CSS и панели `ConceptWorkbench` в финальном HTML/CSS!).
+- `src/pages/workbench.astro` — **изолированная примерочная** (`/workbench/`): монтирует все 3–4 варианта каждого блока через `[data-block][data-variant]` и `<ConceptWorkbench />` для живого сравнения и выбора звёздочкой `★`.
 - `src/pages/drafts/` — ранние архивные черновики (`hero-v1.astro`, `hero-v2.astro`, `hero-v3.astro`).
 
 ## Обязательные правила локальной разработки
-1. **ТОЛЬКО внешние `.css`-файлы (критично для Astro 5 / Windows HMR):** во всех активных компонентах под `src/components/blocks/`, `src/components/workbench/`, `src/components/CheckModal.astro` и на `src/pages/index.astro` запрещены inline-теги `<style>`. Стили всегда выносятся в соседний `.css`-файл (`import './ComponentName.css';`) с уникальным неймспейсом классов на вариант.
+1. **ТОЛЬКО внешние `.css`-файлы (критично для Astro 5 / Windows HMR):** во всех активных компонентах под `src/components/blocks/`, `src/components/workbench/`, `src/components/CheckModal.astro`, на `src/pages/index.astro` и `src/pages/workbench.astro` запрещены inline-теги `<style>`. Стили всегда выносятся в соседний `.css`-файл (`import './ComponentName.css';`) с уникальным неймспейсом классов на вариант.
 2. **Static-first (чистая статика по умолчанию):** никаких дефолтных анимаций появления (`fade-in-up`, `stagger`) и никакого бесцельного `@keyframes`-покачивания в компонентах блоков. Каждый блок сначала доводится до арт-дирекшн-качества в 100% статике; осмысленный моушн подключается позже по отдельному согласованию.
-3. **Паттерн поблочной проработки (Concept Workbench):** для каждого нового блока создаются 3–4 принципиально разных статичных варианта в `src/components/blocks/<block>/` и подключаются в `ConceptWorkbench.astro` + `src/pages/index.astro`, чтобы пользователь мог сравнивать их вживую на `http://localhost:4321/gipopo-promo/`.
+3. **Разделение чистовика и примерочной (Concept Workbench):** для каждого нового блока создаются 3–4 принципиально разных статичных варианта в `src/components/blocks/<block>/` и подключаются в `ConceptWorkbench.astro` + `src/pages/workbench.astro` (сравнение на `http://localhost:4321/gipopo-promo/workbench/`). В `src/pages/index.astro` переносится **только один утверждённый вариант** каждого блока — чтобы финальный CSS/HTML оставался 100% чистым без дублей.
 4. **Local-first:** не выполнять `git push` и не деплоить на GitHub Pages, пока пользователь явно не попросит выкладку.
 
 ## Главные принципы и красные линии (не нарушать)
