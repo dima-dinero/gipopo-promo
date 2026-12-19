@@ -2,195 +2,370 @@
 import { assetUrl } from '../utils/asset';
 
 const navLinks = [
-  { label: 'Как участвовать', href: '#how-it-works' },
-  { label: 'Табло рейсов', href: '#next-boarding' },
-  { label: 'Призы', href: '#sochi-prize' },
-  { label: 'Продукты', href: '#how-it-works' },
+  { label: 'Как участвовать', href: '#how' },
+  { label: 'Табло рейсов', href: '#board' },
+  { label: 'Призы', href: '#prizes' },
+  { label: 'Продукты', href: '#products' },
+  { label: 'Вопросы', href: '#faq' },
 ];
 ---
 
-<div class="header-wrap">
-  <header class="site-header" aria-label="Главная навигация">
-    <!-- STRICT BRANDBOOK: Official puzzle logo ONLY on solid pure #FFFFFF -->
-    <a href={assetUrl('')} class="header-logo" aria-label="Gipopo Natural — на главную">
+<!-- =========================================================
+     VARIANT 1: Full-width Crisp Editorial Bar (в духе gipopo-baby.ru)
+     ========================================================= -->
+<header class="nav-variant nav-v1 is-active" data-nav-variant="1" aria-label="Навигация — Вариант 1">
+  <div class="container nav-v1__inner">
+    <a href={assetUrl('')} class="nav-brand" aria-label="Gipopo Natural — на главную">
       <img
         src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
         alt="Gipopo Natural"
-        width="74"
-        height="60"
+        class="nav-brand__logo"
       />
-      <span class="header-logo__sep" aria-hidden="true"></span>
-      <span class="header-logo__campaign">
-        <span class="header-logo__kicker">Авиакомпания</span>
-        <span class="header-logo__name">«Пузолётики!»</span>
-      </span>
+      <span class="nav-v1__campaign">Пузолётики!</span>
     </a>
 
-    <nav class="header-nav" aria-label="Разделы акции">
+    <nav class="nav-v1__links" aria-label="Разделы акции">
       {navLinks.map((link) => (
-        <a href={link.href} class="header-nav__link">
-          {link.label}
-        </a>
+        <a href={link.href} class="nav-v1__link">{link.label}</a>
       ))}
     </nav>
 
-    <div class="header-actions">
-      <button type="button" class="btn-header" data-open-check-modal>
-        <span>Зарегистрировать чек</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14" />
-          <path d="m13 6 6 6-6 6" />
-        </svg>
-      </button>
+    <div class="nav-v1__actions">
+      <button type="button" class="nav-login-text">Войти</button>
+      <button type="button" class="nav-cta-primary">Зарегистрировать чек</button>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     VARIANT 2: Refined Floating Card Bar (воздух по центру, 2-зонный ритм)
+     ========================================================= -->
+<div class="nav-variant nav-v2-wrap" data-nav-variant="2">
+  <header class="nav-v2" aria-label="Навигация — Вариант 2">
+    <a href={assetUrl('')} class="nav-brand" aria-label="Gipopo Natural — на главную">
+      <img
+        src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+        alt="Gipopo Natural"
+        class="nav-brand__logo nav-brand__logo--lg"
+      />
+    </a>
+
+    <div class="nav-v2__right">
+      <nav class="nav-v2__links" aria-label="Разделы акции">
+        {navLinks.slice(0, 4).map((link) => (
+          <a href={link.href} class="nav-v2__link">{link.label}</a>
+        ))}
+      </nav>
+
+      <div class="nav-v2__actions">
+        <button type="button" class="nav-login-outline">Войти</button>
+        <button type="button" class="nav-cta-primary">Зарегистрировать чек</button>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- =========================================================
+     VARIANT 3: Modular White Islands (максимум открытого неба)
+     ========================================================= -->
+<div class="nav-variant nav-v3-wrap" data-nav-variant="3">
+  <header class="container nav-v3" aria-label="Навигация — Вариант 3">
+    <!-- Pure solid #FFFFFF brand island strictly for puzzle logo -->
+    <a href={assetUrl('')} class="nav-v3__logo-island" aria-label="Gipopo Natural — на главную">
+      <img
+        src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+        alt="Gipopo Natural"
+        class="nav-brand__logo nav-brand__logo--lg"
+      />
+    </a>
+
+    <nav class="nav-v3__menu-island" aria-label="Разделы акции">
+      {navLinks.slice(0, 4).map((link) => (
+        <a href={link.href} class="nav-v3__link">{link.label}</a>
+      ))}
+    </nav>
+
+    <div class="nav-v3__actions">
+      <button type="button" class="nav-v3__login">Личный кабинет</button>
+      <button type="button" class="nav-cta-primary nav-cta-primary--tall">Зарегистрировать чек</button>
     </div>
   </header>
 </div>
 
 <style>
-  .header-wrap {
+  /* Hide inactive variants cleanly (zero animations) */
+  .nav-variant {
+    display: none;
+  }
+
+  .nav-variant.is-active {
+    display: block;
+  }
+
+  /* Shared clean brand primitives */
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .nav-brand__logo {
+    height: 58px;
+    width: auto;
+  }
+
+  .nav-brand__logo--lg {
+    height: 62px;
+  }
+
+  .nav-cta-primary {
+    border: none;
+    border-radius: 999px;
+    background: var(--gp-green);
+    color: #ffffff;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition: background 0.16s ease;
+  }
+
+  .nav-cta-primary:hover {
+    background: #579308;
+  }
+
+  .nav-cta-primary--tall {
+    padding: 15px 24px;
+    font-size: 14.5px;
+    box-shadow: 0 10px 24px -8px rgba(100, 167, 11, 0.45);
+  }
+
+  /* =========================================================
+     VARIANT 1: Full-width Crisp Editorial Bar
+     ========================================================= */
+  .nav-v1 {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0, 45, 114, 0.07);
+  }
+
+  .nav-v1__inner {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  .nav-v1__campaign {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-display);
+    font-size: 17px;
+    color: var(--gp-blue-deep);
+    padding-left: 14px;
+    border-left: 1px solid rgba(0, 45, 114, 0.14);
+  }
+
+  .nav-v1__links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+
+  .nav-v1__link {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gp-ink);
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+
+  .nav-v1__link:hover {
+    color: var(--gp-green-dark);
+  }
+
+  .nav-v1__actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-login-text {
+    border: none;
+    background: transparent;
+    padding: 8px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gp-blue-deep);
+    transition: color 0.15s ease;
+  }
+
+  .nav-login-text:hover {
+    color: var(--gp-green-dark);
+  }
+
+  /* =========================================================
+     VARIANT 2: Refined Floating Bar (2-zone balance)
+     ========================================================= */
+  .nav-v2-wrap {
     position: fixed;
-    top: 16px;
+    top: 20px;
     left: 0;
     right: 0;
-    z-index: 120;
+    z-index: 100;
     padding-inline: 24px;
     pointer-events: none;
   }
 
-  .site-header {
+  .nav-v2 {
     pointer-events: auto;
     max-width: var(--container-max);
     margin-inline: auto;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 20px;
-    padding: 8px 12px 8px 20px;
-    /* STRICT BRANDBOOK: Solid pure #FFFFFF surface behind logo */
-    background: #ffffff;
-    border-radius: var(--radius-pill);
-    box-shadow:
-      0 14px 36px -12px rgba(0, 45, 114, 0.14),
-      0 2px 8px rgba(0, 45, 114, 0.05);
-    border: 1px solid rgba(0, 45, 114, 0.07);
-  }
-
-  .header-logo {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: #ffffff;
-  }
-
-  .header-logo img {
-    height: 58px;
-    width: auto;
-    flex-shrink: 0;
-  }
-
-  .header-logo__sep {
-    width: 1px;
-    height: 30px;
-    background: rgba(0, 45, 114, 0.14);
-  }
-
-  .header-logo__campaign {
+    height: 78px;
+    padding: 0 18px 0 24px;
     display: flex;
-    flex-direction: column;
-    line-height: 1.12;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: #ffffff;
+    border-radius: 22px;
+    border: 1px solid rgba(0, 45, 114, 0.06);
+    box-shadow: 0 12px 32px -14px rgba(0, 45, 114, 0.14);
   }
 
-  .header-logo__kicker {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .nav-v2__right {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .nav-v2__links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .nav-v2__link {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gp-ink);
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+
+  .nav-v2__link:hover {
     color: var(--gp-green-dark);
   }
 
-  .header-logo__name {
-    font-family: var(--font-display);
-    letter-spacing: var(--tracking-display);
-    font-size: 15px;
-    color: var(--gp-blue-deep);
-  }
-
-  .header-nav {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .header-nav__link {
-    padding: 9px 15px;
-    border-radius: var(--radius-pill);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--gp-ink);
-    transition: background 0.2s ease, color 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .header-nav__link:hover {
-    background: rgba(98, 168, 229, 0.14);
-    color: var(--gp-blue-deep);
-  }
-
-  .header-actions {
-    justify-self: end;
+  .nav-v2__actions {
     display: flex;
     align-items: center;
     gap: 10px;
   }
 
-  .btn-header {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: var(--gp-green);
-    color: #ffffff;
+  .nav-login-outline {
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 45, 114, 0.16);
+    background: #ffffff;
+    color: var(--gp-blue-deep);
     font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 8px 20px -6px rgba(100, 167, 11, 0.52);
-    transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .nav-login-outline:hover {
+    border-color: var(--gp-blue-deep);
+    background: #f5f9fe;
+  }
+
+  /* =========================================================
+     VARIANT 3: Modular White Islands
+     ========================================================= */
+  .nav-v3-wrap {
+    position: fixed;
+    top: 20px;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .nav-v3 {
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .nav-v3__logo-island {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 18px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px -12px rgba(0, 45, 114, 0.14);
+  }
+
+  .nav-v3__menu-island {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 16px 30px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px -12px rgba(0, 45, 114, 0.12);
+  }
+
+  .nav-v3__link {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--gp-ink);
     white-space: nowrap;
+    transition: color 0.15s ease;
   }
 
-  .btn-header:hover {
-    background: #589408;
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -6px rgba(100, 167, 11, 0.6);
+  .nav-v3__link:hover {
+    color: var(--gp-green-dark);
   }
 
-  @media (max-width: 1080px) {
-    .header-logo__sep,
-    .header-logo__campaign {
+  .nav-v3__actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-v3__login {
+    padding: 15px 20px;
+    border-radius: 999px;
+    border: none;
+    background: #ffffff;
+    color: var(--gp-blue-deep);
+    font-size: 14.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px -12px rgba(0, 45, 114, 0.12);
+    transition: background 0.15s ease;
+  }
+
+  .nav-v3__login:hover {
+    background: #f5f9fe;
+  }
+
+  @media (max-width: 1040px) {
+    .nav-v1__links,
+    .nav-v2__links,
+    .nav-v3__menu-island {
       display: none;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .header-wrap {
-      top: 10px;
-      padding-inline: 12px;
-    }
-    .site-header {
-      grid-template-columns: auto 1fr;
-      padding: 6px 10px 6px 14px;
-    }
-    .header-nav {
-      display: none;
-    }
-    .header-logo img {
-      height: 50px;
-    }
-    .btn-header {
-      padding: 10px 15px;
-      font-size: 13px;
     }
   }
 </style>

@@ -1,578 +1,118 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
-import HeroAndFlight from '../components/HeroAndFlight.astro';
-import HowToTickets from '../components/HowToTickets.astro';
-import CheckModal from '../components/CheckModal.astro';
-import { assetUrl } from '../utils/asset';
 ---
 
 <BaseLayout
-  title="Gipopo «Пузолётики!» — Авиакомпания семейных путешествий"
-  description="Покупайте детское питание Gipopo, регистрируйте чеки, запускайте игровые рейсы с бегемотиком-пилотом и выигрывайте 7 дней в Сочи Парке для всей семьи."
+  title="Gipopo «Пузолётики!» — Этап 1: Фон и Навбар"
+  description="Послойная сборка промо-лендинга Gipopo «Пузолётики!» — сначала чистое небо и навбар."
 >
   <Header />
 
-  <!-- Continuous Unified Sky Canvas -->
-  <main class="sky-canvas" id="sky-canvas">
-    <!-- Atmospheric sunlit sky lighting layers -->
-    <div class="sky-backdrop" aria-hidden="true">
-      <div class="sky-sun-glow"></div>
-      <div class="sky-sun-rays"></div>
-      <div class="sky-horizon-warmth"></div>
-    </div>
-
-    <HeroAndFlight />
-    <HowToTickets />
+  <!-- Чистый атмосферный небесный холст без лишнего шума и анимаций -->
+  <main class="sky-canvas" aria-label="Холст первого экрана">
+    <div class="sky-glow" aria-hidden="true"></div>
   </main>
 
-  <CheckModal />
-
-  <!-- Subtle bottom-right link to earlier V1-V3 comparison drafts -->
-  <div class="drafts-link-wrap">
-    <a href={assetUrl('drafts/hero-v1/')} class="drafts-link" title="Сравнить ранние черновики V1–V3">
-      <span>Черновики V1–V3</span>
-    </a>
-  </div>
+  <!-- Компактный переключатель 3 вариантов навбара на чистом холсте -->
+  <aside class="stage-picker" aria-label="Переключатель вариантов навбара">
+    <span class="stage-picker__label">Навбар:</span>
+    <button type="button" class="stage-picker__btn is-active" data-pick-nav="1">1 · Полоса</button>
+    <button type="button" class="stage-picker__btn" data-pick-nav="2">2 · Парящая панель</button>
+    <button type="button" class="stage-picker__btn" data-pick-nav="3">3 · Белые острова</button>
+  </aside>
 </BaseLayout>
 
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-pick-nav]');
+  const variants = document.querySelectorAll<HTMLElement>('[data-nav-variant]');
 
-  gsap.registerPlugin(ScrollTrigger);
-
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // =========================================================
-  // 1. Entrance Choreography
-  // =========================================================
-  if (!prefersReducedMotion) {
-    const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    introTl
-      .from('.site-header', { y: -24, opacity: 0, duration: 0.7 })
-      .from('.hero-eyebrow', { y: 16, opacity: 0, duration: 0.55 }, '-=0.45')
-      .from('.hero-title', { y: 22, opacity: 0, duration: 0.7 }, '-=0.4')
-      .from('.hero-subtitle', { y: 16, opacity: 0, duration: 0.55 }, '-=0.45')
-      .from('.plane-img', { y: 36, scale: 0.88, opacity: 0, duration: 0.9, ease: 'back.out(1.25)' }, '-=0.45')
-      .from('.diorama-flank--left', { x: -34, y: 14, opacity: 0, duration: 0.75 }, '-=0.6')
-      .from('.diorama-flank--right', { x: 34, y: 14, opacity: 0, duration: 0.75 }, '-=0.65')
-      .from('.hero-shelf', { y: 20, opacity: 0, duration: 0.65 }, '-=0.5');
+  function selectVariant(id: string) {
+    variants.forEach((el) => el.classList.toggle('is-active', el.dataset.navVariant === id));
+    buttons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.pickNav === id));
   }
 
-  // =========================================================
-  // 2. Interactive 2.5D Mouse Parallax Sky Diorama
-  // =========================================================
-  const heroStage = document.getElementById('hero-stage');
-  const dioramaStage = document.getElementById('diorama-stage');
-  const depthLayers = Array.from(document.querySelectorAll<HTMLElement>('[data-depth]'));
-
-  if (heroStage && dioramaStage && !prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-    const rotXTo = gsap.quickTo(dioramaStage, 'rotationX', { duration: 0.85, ease: 'power3.out' });
-    const rotYTo = gsap.quickTo(dioramaStage, 'rotationY', { duration: 0.85, ease: 'power3.out' });
-
-    const layerMovers = depthLayers.map((el) => {
-      const depth = parseFloat(el.dataset.depth || '0.3');
-      return {
-        depth,
-        xTo: gsap.quickTo(el, 'x', { duration: 0.95, ease: 'power3.out' }),
-        yTo: gsap.quickTo(el, 'y', { duration: 0.95, ease: 'power3.out' }),
-      };
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.pickNav) selectVariant(btn.dataset.pickNav);
     });
-
-    const handlePointerMove = (e: MouseEvent) => {
-      const rect = heroStage.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-
-      rotYTo(nx * 5.2);
-      rotXTo(-ny * 3.8);
-
-      for (const item of layerMovers) {
-        item.xTo(nx * 36 * item.depth);
-        item.yTo(ny * 24 * item.depth);
-      }
-    };
-
-    const handlePointerLeave = () => {
-      rotXTo(0);
-      rotYTo(0);
-      for (const item of layerMovers) {
-        item.xTo(0);
-        item.yTo(0);
-      }
-    };
-
-    heroStage.addEventListener('mousemove', handlePointerMove, { passive: true });
-    heroStage.addEventListener('mouseleave', handlePointerLeave, { passive: true });
-  }
-
-  // =========================================================
-  // 3. Dynamic 3D-Banked Flight Choreography + Cloud Dive
-  // =========================================================
-  const trailGlow = document.getElementById('flight-trail-glow') as SVGPathElement | null;
-  const trailSvg = document.querySelector<SVGSVGElement>('.flight-trail-svg');
-  const contrailLayer = document.getElementById('contrail-layer');
-  const planeRig = document.getElementById('plane-flight-rig');
-  const planeYaw = document.getElementById('plane-yaw');
-  const planeVelTilt = document.getElementById('plane-velocity-tilt');
-  const planeSlipstream = document.getElementById('plane-slipstream');
-
-  if (trailGlow) {
-    const length = trailGlow.getTotalLength();
-    trailGlow.style.strokeDasharray = `${length}`;
-    trailGlow.style.strokeDashoffset = `${length}`;
-  }
-
-  if (trailSvg && !prefersReducedMotion) {
-    gsap.set(trailSvg, { clipPath: 'inset(0% 0% 100% 0%)' });
-  }
-
-  // Spawns soft cloud-vapor puffs behind the airplane tail while flying
-  function spawnContrailPuff(facingLeft: boolean) {
-    if (!contrailLayer || !planeRig) return;
-    const layerRect = contrailLayer.getBoundingClientRect();
-    const planeRect = planeRig.getBoundingClientRect();
-
-    // Tail sits behind the plane depending on current 3D yaw direction
-    const tailX = (facingLeft ? planeRect.right - planeRect.width * 0.16 : planeRect.left + planeRect.width * 0.16) - layerRect.left;
-    const tailY = planeRect.top + planeRect.height * 0.62 - layerRect.top;
-
-    if (tailY < 0 || tailY > layerRect.height) return;
-
-    const size = 18 + Math.random() * 20;
-    const puff = document.createElement('div');
-    puff.className = 'contrail-puff';
-    puff.style.width = `${size}px`;
-    puff.style.height = `${size}px`;
-    puff.style.left = `${tailX - size / 2}px`;
-    puff.style.top = `${tailY - size / 2}px`;
-    contrailLayer.appendChild(puff);
-
-    gsap.fromTo(
-      puff,
-      { scale: 0.45, opacity: 0.78 },
-      {
-        scale: 2.2,
-        opacity: 0,
-        x: (facingLeft ? 1 : -1) * (18 + Math.random() * 18),
-        y: -12 + Math.random() * 24,
-        duration: 0.85,
-        ease: 'power2.out',
-        onComplete: () => puff.remove(),
-      }
-    );
-  }
-
-  if (!prefersReducedMotion) {
-    const mm = gsap.matchMedia();
-
-    const velTiltTo = planeVelTilt
-      ? gsap.quickTo(planeVelTilt, 'rotation', { duration: 0.45, ease: 'power3.out' })
-      : null;
-
-    let lastPuffProgress = 0;
-
-    // Desktop & Tablet: Full 3D-banked S-curve flight with nose-first yaw turns
-    mm.add('(min-width: 901px)', () => {
-      const diveTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#hero-stage',
-          start: 'top top',
-          endTrigger: '#how-it-works',
-          end: 'top 22%',
-          scrub: 0.85,
-          onUpdate: (self) => {
-            const vel = self.getVelocity();
-            const clampedBank = Math.max(-8, Math.min(8, vel / 320));
-            if (velTiltTo) velTiltTo(clampedBank);
-
-            if (planeSlipstream) {
-              const speedBoost = Math.min(1, Math.abs(vel) / 900);
-              planeSlipstream.style.opacity = `${0.24 + speedBoost * 0.72}`;
-            }
-
-            if (self.progress > 0.06 && self.progress < 0.96 && Math.abs(self.progress - lastPuffProgress) > 0.016) {
-              lastPuffProgress = self.progress;
-              const currentYaw = Number(gsap.getProperty(planeYaw, 'rotationY') || 0);
-              spawnContrailPuff(currentYaw > 90);
-            }
-          },
-        },
-      });
-
-      // --- Foreground & Mid Cloud Banks Burst Outward ---
-      diveTl
-        .to('.dive-cloud--front-left', {
-          xPercent: -48,
-          yPercent: -18,
-          scale: 1.52,
-          opacity: 0.1,
-          ease: 'power1.inOut',
-        }, 0.06)
-        .to('.dive-cloud--front-right', {
-          xPercent: 48,
-          yPercent: -16,
-          scale: 1.56,
-          opacity: 0.1,
-          ease: 'power1.inOut',
-        }, 0.06)
-        .to('.dive-cloud--far-left', {
-          xPercent: -28,
-          yPercent: 22,
-          scale: 1.26,
-          opacity: 0.3,
-          ease: 'power1.inOut',
-        }, 0.04)
-        .to('.dive-cloud--far-right', {
-          xPercent: 28,
-          yPercent: 20,
-          scale: 1.3,
-          opacity: 0.3,
-          ease: 'power1.inOut',
-        }, 0.04)
-        .to('.cloud-mist-veil', {
-          opacity: 0,
-          scaleY: 1.25,
-          ease: 'power1.out',
-        }, 0.16);
-
-      // --- Side Flanks Drift Upward Cleanly ---
-      diveTl
-        .to('.diorama-flank--left', {
-          y: -95,
-          x: -60,
-          rotate: -14,
-          opacity: 0.12,
-          ease: 'power1.in',
-        }, 0)
-        .to('.diorama-flank--right', {
-          y: -90,
-          x: 60,
-          opacity: 0.08,
-          ease: 'power1.in',
-        }, 0)
-        .to('#scroll-hint', {
-          opacity: 0,
-          y: 12,
-          duration: 0.16,
-        }, 0);
-
-      // --- 3D-BANKED NOSE-FIRST AIRPLANE FLIGHT CHOREOGRAPHY ---
-      // Phase 1 (0.00 -> 0.34): Takeoff lift & dive RIGHT-DOWN through foreground clouds
-      diveTl
-        .to('#plane-bank', { rotation: -9, duration: 0.07, ease: 'sine.out' }, 0)
-        .to('#plane-bank', { rotation: 21, duration: 0.2, ease: 'sine.inOut' }, 0.07)
-        .to('#plane-bank', { rotation: 10, duration: 0.07, ease: 'sine.out' }, 0.27)
-        .to('#plane-flight-rig', {
-          x: '25vw',
-          y: 255,
-          scale: 1.15,
-          ease: 'sine.inOut',
-          duration: 0.34,
-        }, 0.02);
-
-      // Phase 2 (0.34 -> 0.46): Crisp 3D Banked U-Turn at Right Apex (Nose turns RIGHT -> LEFT!)
-      diveTl
-        .to('#plane-flight-rig', {
-          x: '17vw',
-          y: 350,
-          scale: 1.04,
-          ease: 'sine.inOut',
-          duration: 0.12,
-        }, 0.34)
-        .to('#plane-yaw', {
-          rotationY: 180,
-          ease: 'power2.inOut',
-          duration: 0.12,
-        }, 0.34)
-        .to('#plane-yaw', {
-          rotationX: 16,
-          ease: 'sine.in',
-          duration: 0.06,
-        }, 0.34)
-        .to('#plane-yaw', {
-          rotationX: 0,
-          ease: 'sine.out',
-          duration: 0.06,
-        }, 0.4)
-        .to('#plane-bank', {
-          rotation: 20, // Inside rotationY=180deg, +20deg pitches NOSE DOWN-LEFT!
-          ease: 'sine.inOut',
-          duration: 0.12,
-        }, 0.34);
-
-      // Phase 3 (0.46 -> 0.72): Nose-First Swoop LEFT-DOWN across the open sky corridor
-      diveTl
-        .to('#plane-flight-rig', {
-          x: '-24vw',
-          y: 530,
-          scale: 0.9,
-          ease: 'sine.inOut',
-          duration: 0.26,
-        }, 0.46)
-        .to('#plane-bank', {
-          rotation: 12,
-          ease: 'sine.inOut',
-          duration: 0.26,
-        }, 0.46);
-
-      // Phase 4 (0.72 -> 0.84): Second 3D Banked Turn at Left Apex (Nose turns LEFT -> RIGHT!)
-      diveTl
-        .to('#plane-flight-rig', {
-          x: '-13vw',
-          y: 625,
-          scale: 0.8,
-          ease: 'sine.inOut',
-          duration: 0.12,
-        }, 0.72)
-        .to('#plane-yaw', {
-          rotationY: 0,
-          ease: 'power2.inOut',
-          duration: 0.12,
-        }, 0.72)
-        .to('#plane-yaw', {
-          rotationX: 14,
-          ease: 'sine.in',
-          duration: 0.06,
-        }, 0.72)
-        .to('#plane-yaw', {
-          rotationX: 0,
-          ease: 'sine.out',
-          duration: 0.06,
-        }, 0.78)
-        .to('#plane-bank', {
-          rotation: 10,
-          ease: 'sine.inOut',
-          duration: 0.12,
-        }, 0.72);
-
-      // Phase 5 (0.84 -> 1.00): Graceful level-out sweep RIGHT above Block 2 tickets
-      diveTl
-        .to('#plane-flight-rig', {
-          x: '27vw',
-          y: 715,
-          scale: 0.66,
-          ease: 'power1.out',
-          duration: 0.16,
-        }, 0.84)
-        .to('#plane-bank', {
-          rotation: -6,
-          ease: 'power1.out',
-          duration: 0.16,
-        }, 0.84);
-
-      // --- Draw Golden-Green Dotted Flight Trail in Sync ---
-      if (trailSvg) {
-        diveTl.to(trailSvg, {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          ease: 'none',
-          duration: 0.82,
-        }, 0.1);
-      }
-
-      if (trailGlow) {
-        diveTl.to(trailGlow, {
-          strokeDashoffset: 0,
-          ease: 'none',
-          duration: 0.82,
-        }, 0.1);
-      }
-    });
-
-    // Mobile: Clean cloud-parting dive without horizontal crowding
-    mm.add('(max-width: 900px)', () => {
-      const mobileDive = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#flight-teaser',
-          start: 'top 90%',
-          end: 'bottom 35%',
-          scrub: 0.9,
-        },
-      });
-
-      mobileDive
-        .to('.dive-cloud--front-left', { xPercent: -35, scale: 1.32, opacity: 0.2 }, 0)
-        .to('.dive-cloud--front-right', { xPercent: 35, scale: 1.32, opacity: 0.2 }, 0);
-
-      if (trailSvg) {
-        mobileDive.to(trailSvg, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none' }, 0);
-      }
-    });
-
-    // Block 2: Ticket Cards rise smoothly with staggered protruding 3D pop
-    gsap.from('.steps-header > *', {
-      y: 24,
-      opacity: 0,
-      duration: 0.7,
-      stagger: 0.1,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '#how-it-works',
-        start: 'top 80%',
-        once: true,
-      },
-    });
-
-    gsap.from('[data-ticket-card]', {
-      y: 52,
-      scale: 0.96,
-      opacity: 0,
-      duration: 0.85,
-      stagger: 0.16,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '#tickets-grid',
-        start: 'top 82%',
-        once: true,
-      },
-    });
-  }
-
-  // =========================================================
-  // 4. Cinematic Hands-Free «Запустить демо-полёт» Auto-Scroll
-  // =========================================================
-  const demoFlightBtn = document.getElementById('btn-demo-flight');
-  const howItWorksEl = document.getElementById('how-it-works');
-
-  demoFlightBtn?.addEventListener('click', () => {
-    if (!howItWorksEl) return;
-    if (prefersReducedMotion) {
-      howItWorksEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-
-    const targetY = howItWorksEl.getBoundingClientRect().top + window.scrollY - 64;
-    const proxy = { y: window.scrollY };
-    gsap.to(proxy, {
-      y: targetY,
-      duration: 2.9,
-      ease: 'power1.inOut',
-      onUpdate: () => window.scrollTo(0, proxy.y),
-    });
-  });
-
-  // =========================================================
-  // 5. Check Registration Demo Modal
-  // =========================================================
-  const modal = document.getElementById('check-modal');
-  const openModalBtns = document.querySelectorAll('[data-open-check-modal]');
-  const closeModalBtns = document.querySelectorAll('[data-close-check-modal]');
-
-  const openModal = () => {
-    if (!modal) return;
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-  };
-
-  const closeModal = () => {
-    if (!modal) return;
-    modal.hidden = true;
-    document.body.style.overflow = '';
-  };
-
-  openModalBtns.forEach((btn) => btn.addEventListener('click', openModal));
-  closeModalBtns.forEach((btn) => btn.addEventListener('click', closeModal));
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && !modal.hidden) {
-      closeModal();
-    }
   });
 </script>
 
 <style>
   .sky-canvas {
     position: relative;
+    min-height: 100svh;
+    width: 100%;
     overflow: hidden;
     background: linear-gradient(
       180deg,
-      #bee3fc 0%,
-      #d7effe 24%,
-      #edf7ff 52%,
-      #f8fcff 78%,
-      #eef7fe 100%
+      #c6e6fc 0%,
+      #dff1fe 46%,
+      #f2f9ff 100%
     );
   }
 
-  .sky-backdrop {
+  .sky-glow {
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 0;
-  }
-
-  .sky-sun-glow {
-    position: absolute;
-    top: 120px;
+    top: 14%;
     left: 50%;
     transform: translateX(-50%);
-    width: min(1120px, 118vw);
-    height: 760px;
+    width: min(1100px, 110vw);
+    height: 620px;
     border-radius: 50%;
     background: radial-gradient(
       ellipse at center,
-      rgba(255, 251, 224, 0.94) 0%,
-      rgba(255, 244, 186, 0.45) 36%,
-      rgba(255, 249, 235, 0) 72%
+      rgba(255, 252, 232, 0.85) 0%,
+      rgba(255, 248, 214, 0.3) 42%,
+      rgba(255, 255, 255, 0) 72%
     );
+    pointer-events: none;
   }
 
-  .sky-sun-rays {
-    position: absolute;
-    top: -120px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 1400px;
-    height: 1100px;
-    opacity: 0.28;
-    background: repeating-conic-gradient(
-      from 0deg at 50% 42%,
-      rgba(255, 255, 255, 0.55) 0deg 8deg,
-      transparent 8deg 24deg
-    );
-    mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 64%);
-    -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 64%);
-  }
-
-  .sky-horizon-warmth {
-    position: absolute;
-    top: 560px;
-    left: 0;
-    right: 0;
-    height: 460px;
-    background: radial-gradient(
-      ellipse 80% 55% at 50% 50%,
-      rgba(255, 248, 224, 0.72) 0%,
-      rgba(255, 248, 224, 0) 75%
-    );
-  }
-
-  /* Subtle Drafts Archive Switcher */
-  .drafts-link-wrap {
+  .stage-picker {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 95;
-  }
-
-  .drafts-link {
-    display: inline-flex;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
     align-items: center;
-    padding: 8px 14px;
+    gap: 6px;
+    padding: 6px 8px 6px 16px;
     border-radius: 999px;
-    background: rgba(0, 45, 114, 0.78);
-    backdrop-filter: blur(10px);
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 12px;
-    font-weight: 700;
-    box-shadow: 0 8px 20px rgba(0, 45, 114, 0.25);
-    transition: background 0.2s ease, transform 0.2s ease;
+    background: rgba(0, 45, 114, 0.92);
+    box-shadow: 0 12px 32px rgba(0, 45, 114, 0.28);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
   }
 
-  .drafts-link:hover {
-    background: var(--gp-blue-deep);
-    transform: translateY(-1px);
+  .stage-picker__label {
+    color: rgba(255, 255, 255, 0.7);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .stage-picker__btn {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .stage-picker__btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .stage-picker__btn.is-active {
+    background: var(--gp-green);
+    color: #ffffff;
   }
 </style>
