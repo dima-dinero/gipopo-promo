@@ -1,7 +1,9 @@
+/* Gipopo «Пузолётики!» — Unified Open-Sky Canvas */
+
 .sky-canvas {
   position: relative;
   min-height: 100svh;
-  overflow-x: clip;
+  overflow: clip;
   background: linear-gradient(
     180deg,
     #bee3fc 0%,
@@ -60,9 +62,4 @@
   mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 68%);
   -webkit-mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 68%);
   opacity: 0.7;
-}
-
-.wb-slot--stage {
-  position: relative;
-  z-index: 2;
 }

@@ -1,0 +1,37 @@
+/* Scroll-Scrubbed Flight Layer — Hero -> Steps («Маршрут») */
+
+.flight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+  user-select: none;
+}
+
+.flight-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.flight-actor__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  /* Matches .gp-hero__plane-img drop-shadow for a seamless visual handoff */
+  filter: drop-shadow(0 28px 34px rgba(0, 45, 114, 0.17));
+}
+
+@media (max-width: 1020px), (prefers-reduced-motion: reduce) {
+  .flight-layer {
+    display: none;
+  }
+}

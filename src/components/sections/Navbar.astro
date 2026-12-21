@@ -1,0 +1,50 @@
+---
+import { assetUrl } from '../../utils/asset';
+import './Navbar.css';
+
+const navLinks = [
+  { label: 'О полёте', href: '#how-it-works' },
+  { label: 'Табло рейсов', href: '#flight-board' },
+  { label: 'Призы', href: '#prizes' },
+  { label: 'Продукты', href: '#products' },
+];
+---
+
+<header class="gp-nav__wrap" aria-label="Главная навигация">
+  <div class="gp-nav__grid">
+    <!-- Island 1: STRICT BRANDBOOK — Solid pure #FFFFFF island behind official puzzle logo -->
+    <a href={assetUrl('')} class="gp-nav__brand-island" aria-label="Gipopo Natural — Авиакомпания «Пузолётики!»">
+      <img
+        src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+        alt="Gipopo Natural"
+        class="gp-nav__logo"
+        width="68"
+        height="52"
+      />
+      <span class="gp-nav__sep" aria-hidden="true"></span>
+      <span class="gp-nav__campaign">
+        <span class="gp-nav__kicker">Авиакомпания</span>
+        <span class="gp-nav__name">«Пузолётики!»</span>
+      </span>
+    </a>
+
+    <!-- Island 2: Dead-centered white menu island -->
+    <nav class="gp-nav__nav-island" aria-label="Разделы акции">
+      {navLinks.map((link) => (
+        <a href={link.href} class="gp-nav__link">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Island 3: Clean flat action pills over open sky -->
+    <div class="gp-nav__actions">
+      <button type="button" class="gp-nav__login" data-open-check-modal>
+        Войти
+      </button>
+      <button type="button" class="gp-btn-primary gp-nav__cta" data-open-check-modal>
+        Зарегистрировать чек
+      </button>
+    </div>
+  </div>
+</header>

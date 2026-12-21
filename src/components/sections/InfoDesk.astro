@@ -1,0 +1,233 @@
+---
+import {
+  DEMO_WINNERS,
+  FAQ_ITEMS,
+  HOTLINE_HREF,
+  HOTLINE_PHONE,
+  WINNER_TIER_FILTERS,
+  buildWinnerSearchText,
+  extractDigits,
+} from '../../lib/info/infoDeskData';
+import './InfoDesk.css';
+---
+
+<section
+  class="gp-section gp-info"
+  id="info-desk"
+  aria-labelledby="gp-info-title"
+  data-info-root
+  data-faq-mode="single"
+>
+  <div class="container gp-info__container">
+    <header class="gp-section-header gp-info__header">
+      <span class="gp-eyebrow">Стойка информации</span>
+      <h2 id="gp-info-title" class="gp-section-title">Победители и ответы на вопросы</h2>
+      <p class="gp-section-subtitle gp-info__subtitle">
+        Всё о результатах розыгрышей и правилах участия — выберите нужный раздел на стойке информации
+      </p>
+
+      <div class="gp-pill-group gp-info__tabs" role="tablist" aria-label="Разделы стойки информации">
+        <button
+          type="button"
+          role="tab"
+          id="gp-info-tab-winners"
+          class="gp-pill-btn gp-info__tab is-active"
+          aria-selected="true"
+          aria-controls="gp-info-panel-winners"
+          data-info-tab="winners"
+        >
+          Победители рейсов
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="gp-info-tab-faq"
+          class="gp-pill-btn gp-info__tab"
+          aria-selected="false"
+          aria-controls="gp-info-panel-faq"
+          data-info-tab="faq"
+        >
+          Вопросы и ответы
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel 1: Full-Width 12-Column Winners Arrival List -->
+    <div
+      id="gp-info-panel-winners"
+      class="gp-info__panel gp-info__panel--winners is-active"
+      role="tabpanel"
+      aria-labelledby="gp-info-tab-winners"
+      data-info-panel="winners"
+    >
+      <div class="gp-info__toolbar">
+        <div class="gp-info__search-wrap">
+          <svg
+            class="gp-info__search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            class="gp-info__search"
+            placeholder="Поиск по телефону, городу, имени или номеру рейса"
+            aria-label="Поиск победителя по телефону, городу, имени или номеру рейса"
+            data-winner-search
+          />
+          <button
+            type="button"
+            class="gp-info__search-clear"
+            aria-label="Очистить поиск"
+            data-winner-search-clear
+            hidden
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="gp-info__filters" role="group" aria-label="Фильтр победителей по уровню приза">
+          {WINNER_TIER_FILTERS.map((filter, idx) => (
+            <button
+              type="button"
+              class={`gp-info__filter-btn ${idx === 0 ? 'is-active' : ''}`}
+              data-winner-filter={filter.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="gp-info__head-row" aria-hidden="true">
+        <span>Дата</span>
+        <span>Участник и город</span>
+        <span>Рейс</span>
+        <span>Приз</span>
+      </div>
+
+      <div class="gp-info__list" role="list" aria-label="Список победителей">
+        {DEMO_WINNERS.map((winner) => (
+          <article
+            class="gp-info__row"
+            role="listitem"
+            data-winner-item
+            data-winner-tier={winner.tier}
+            data-search-text={buildWinnerSearchText(winner)}
+            data-search-digits={extractDigits(`${winner.phone}${winner.ticket}${winner.date}`)}
+          >
+            <span class="gp-info__cell-date">{winner.date}</span>
+
+            <div class="gp-info__cell-person">
+              <strong class="gp-info__person-name">{winner.name}</strong>
+              <span class="gp-info__person-sub">
+                {winner.phone} · {winner.city}
+              </span>
+            </div>
+
+            <div class="gp-info__cell-flight">
+              <span class="gp-info__ticket">{winner.ticket}</span>
+              <span class={`gp-info__tier gp-info__tier--${winner.tier}`}>
+                {winner.tierLabel}
+              </span>
+            </div>
+
+            <p class="gp-info__cell-prize">{winner.prize}</p>
+          </article>
+        ))}
+      </div>
+
+      <p class="gp-info__empty" data-winner-empty hidden>
+        По этому запросу совпадений не найдено — попробуйте ввести другие цифры телефона, город или сбросьте фильтр
+      </p>
+    </div>
+
+    <!-- Panel 2: Full-Width 12-Column Open-Sky FAQ Accordion -->
+    <div
+      id="gp-info-panel-faq"
+      class="gp-info__panel gp-info__panel--faq"
+      role="tabpanel"
+      aria-labelledby="gp-info-tab-faq"
+      data-info-panel="faq"
+      hidden
+    >
+      <div class="gp-info__faq-list" data-faq-list>
+        {FAQ_ITEMS.map((item, idx) => {
+          const isOpen = idx === 0;
+          const panelId = `gp-info-faq-${item.id}`;
+          return (
+            <div class={`gp-info__faq-item ${isOpen ? 'is-open' : ''}`} data-faq-item>
+              <button
+                type="button"
+                class="gp-info__faq-trigger"
+                aria-expanded={isOpen ? 'true' : 'false'}
+                aria-controls={panelId}
+                data-faq-trigger
+              >
+                <span class="gp-info__faq-q">{item.question}</span>
+                <span class="gp-info__faq-icon" aria-hidden="true">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  >
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+              <div
+                id={panelId}
+                class="gp-info__faq-panel"
+                data-faq-panel
+                hidden={!isOpen}
+              >
+                <p class="gp-info__faq-a">{item.answer}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <p class="gp-info__hotline">
+        Не нашли ответ? Бесплатная горячая линия Gipopo:{' '}
+        <a href={HOTLINE_HREF} class="gp-info__hotline-link">
+          {HOTLINE_PHONE}
+        </a>{' '}
+        ежедневно
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initInfoDesk } from '../../lib/info/infoDeskData';
+  initInfoDesk();
+</script>

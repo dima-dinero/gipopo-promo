@@ -1,0 +1,86 @@
+---
+import { assetUrl } from '../../utils/asset';
+import {
+  PRODUCTS_CATALOG,
+  PRODUCT_CATEGORY_FILTERS,
+  WHO_DISCLAIMER,
+} from '../../lib/products/productsCatalog';
+import './Products.css';
+---
+
+<section
+  class="gp-section gp-products"
+  id="products"
+  aria-labelledby="gp-products-title"
+  data-products-filter-root
+  data-filter-attr="category"
+>
+  <div class="container gp-products__container">
+    <header class="gp-section-header gp-products__header">
+      <span class="gp-eyebrow">Что берём на борт</span>
+      <h2 id="gp-products-title" class="gp-section-title">Продукты-участники</h2>
+      <p class="gp-section-subtitle">
+        От готовых блюд Gipopo Junior («Играть, не надо готовить») до пюре, каш, снеков и воды — участвует вся линейка
+      </p>
+    </header>
+
+    <div class="gp-pill-group gp-products__filters" role="group" aria-label="Фильтр продуктов по категориям">
+      {PRODUCT_CATEGORY_FILTERS.map((filter, idx) => (
+        <button
+          type="button"
+          class={`gp-pill-btn ${idx === 0 ? 'is-active' : ''}`}
+          data-filter-btn={filter.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {filter.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="gp-products__shelf">
+      {PRODUCTS_CATALOG.map((product) => (
+        <article
+          class="gp-products__item"
+          data-product-card
+          data-category={product.category}
+          data-age-stage={product.ageStage}
+        >
+          <div class="gp-products__stage">
+            <span class="gp-products__oval" aria-hidden="true"></span>
+            <span class={`gp-products__age gp-products__age--${product.ageTone}`}>
+              {product.ageBadge}
+            </span>
+            <img
+              src={assetUrl(product.image)}
+              alt={product.imageAlt}
+              class={`gp-products__pack gp-products__pack--${product.packShape}`}
+              loading="lazy"
+            />
+          </div>
+
+          <div class="gp-products__copy">
+            <h3 class="gp-products__name">{product.title}</h3>
+            <p class="gp-products__desc">{product.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="gp-products__empty" data-products-empty hidden>
+      В выбранной категории пока нет продуктов — выберите другую категорию
+    </p>
+
+    <div class="gp-products__footer">
+      <button type="button" class="gp-btn-primary" data-open-check-modal>
+        Зарегистрировать чек
+      </button>
+
+      <p class="gp-products__who">{WHO_DISCLAIMER}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initProductsFilter } from '../../lib/products/productsCatalog';
+  initProductsFilter();
+</script>

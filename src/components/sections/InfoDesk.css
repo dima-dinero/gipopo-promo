@@ -1,0 +1,367 @@
+/* InfoDesk — Full-Width 12-Col Tabbed Sky Lounge (Flat UI) */
+
+.gp-info__container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gp-info__header {
+  margin-bottom: var(--section-header-mb);
+}
+
+.gp-info__subtitle {
+  margin-bottom: var(--space-3);
+}
+
+.gp-info__tab {
+  padding: 11px 24px;
+  font-size: 15px;
+}
+
+.gp-info__panel {
+  width: 100%;
+  max-width: 100%;
+}
+
+.gp-info__panel[hidden] {
+  display: none;
+}
+
+/* Search + Filter Toolbar */
+.gp-info__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.gp-info__search-wrap {
+  position: relative;
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+}
+
+.gp-info__search-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--gp-ink-muted);
+  pointer-events: none;
+}
+
+.gp-info__search {
+  width: 100%;
+  height: 46px;
+  padding: 0 40px 0 42px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--gp-ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gp-info__search::placeholder {
+  color: rgba(70, 96, 124, 0.76);
+}
+
+.gp-info__search:focus {
+  outline: 2px solid var(--gp-green);
+  outline-offset: 2px;
+  border-color: var(--gp-green);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.gp-info__search::-webkit-search-cancel-button {
+  display: none;
+}
+
+.gp-info__search-clear {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 45, 114, 0.08);
+  color: var(--gp-blue-deep);
+}
+
+.gp-info__search-clear[hidden] {
+  display: none;
+}
+
+.gp-info__filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gp-info__filter-btn {
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--gp-blue-deep);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gp-info__filter-btn.is-active {
+  background: var(--gp-green);
+  border-color: var(--gp-green);
+  color: var(--gp-white);
+}
+
+.gp-info__filter-btn:focus-visible,
+.gp-info__faq-trigger:focus-visible,
+.gp-info__hotline-link:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 2px;
+}
+
+/* Horizontal Frosted Arrival Rows (100% 12-Col Container Width) */
+.gp-info__head-row {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1.35fr) 220px minmax(0, 1.65fr);
+  gap: 20px;
+  padding: 0 24px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(11, 37, 69, 0.56);
+}
+
+.gp-info__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.gp-info__row {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1.35fr) 220px minmax(0, 1.65fr);
+  gap: 20px;
+  align-items: center;
+  padding: 15px 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.gp-info__row[hidden],
+.gp-info__row.is-hidden {
+  display: none;
+}
+
+.gp-info__cell-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gp-ink-muted);
+  white-space: nowrap;
+}
+
+.gp-info__cell-person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gp-info__person-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gp-blue-deep);
+}
+
+.gp-info__person-sub {
+  font-size: 12.5px;
+  color: var(--gp-ink-muted);
+}
+
+.gp-info__cell-flight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.gp-info__ticket {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gp-blue-deep);
+  letter-spacing: 0.02em;
+}
+
+.gp-info__tier {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gp-info__tier--super {
+  background: rgba(255, 230, 0, 0.36);
+  color: #7c4700;
+}
+
+.gp-info__tier--weekly {
+  background: rgba(100, 167, 11, 0.16);
+  color: var(--gp-green-dark);
+}
+
+.gp-info__tier--mass {
+  background: rgba(98, 168, 229, 0.22);
+  color: var(--gp-blue-deep);
+}
+
+.gp-info__cell-prize {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gp-blue-deep);
+  text-wrap: pretty;
+}
+
+.gp-info__empty {
+  margin: 20px 0 0;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed var(--border-strong);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--gp-ink-muted);
+  text-align: center;
+}
+
+.gp-info__empty[hidden] {
+  display: none;
+}
+
+/* Panel 2: Full-Width Open-Sky FAQ Accordion */
+.gp-info__faq-list {
+  border-top: 1px solid rgba(0, 45, 114, 0.14);
+}
+
+.gp-info__faq-item {
+  border-bottom: 1px solid rgba(0, 45, 114, 0.14);
+}
+
+.gp-info__faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 4px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: var(--gp-blue-deep);
+}
+
+.gp-info__faq-q {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.38;
+}
+
+.gp-info__faq-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--border-subtle);
+  color: var(--gp-blue-deep);
+  transition: transform var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.gp-info__faq-item.is-open .gp-info__faq-icon {
+  transform: rotate(45deg);
+  background: var(--gp-blue-deep);
+  border-color: var(--gp-blue-deep);
+  color: var(--gp-white);
+}
+
+.gp-info__faq-panel {
+  padding: 0 44px 20px 4px;
+}
+
+.gp-info__faq-panel[hidden] {
+  display: none;
+}
+
+.gp-info__faq-a {
+  margin: 0;
+  max-width: 920px;
+  font-size: 15px;
+  line-height: 1.64;
+  color: var(--gp-ink-muted);
+  text-wrap: pretty;
+}
+
+.gp-info__hotline {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gp-ink-muted);
+}
+
+.gp-info__hotline-link {
+  font-weight: 800;
+  color: var(--gp-green-dark);
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(4, 106, 56, 0.32);
+}
+
+@media (max-width: 860px) {
+  .gp-info__head-row {
+    display: none;
+  }
+
+  .gp-info__row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+    padding: 15px 16px;
+  }
+
+  .gp-info__cell-flight {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .gp-info__tabs {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .gp-info__tab {
+    flex: 1 1 50%;
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+}

@@ -4,34 +4,30 @@
 
 ## С чего начать любому агенту
 1. **Прочитай [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)** — полный самодостаточный бриф из Jira, концепция №1 «Пузолётики!» (механики, призы, инсайты), выжимка из брендбука, разбор референсов и список удалённых архивов на Google Drive. Повторно открывать Jira и внешние ссылки не нужно.
-2. **Прочитай [`docs/SITE_CONCEPT.md`](docs/SITE_CONCEPT.md)** — **предварительный живой концепт** структуры сайта (единое небесно-облачное полотно, параллакс с раздвижением облаков, сквозной полёт 3D-бегемотика в самолётике, 12-колоночная сетка и Decision Log по утверждённым блокам). Учитывай, что концепт живой: отдельные блоки, переходы и идеи могут дорабатываться в процессе работы.
-3. **Ориентируйся на визуальный эталон и готовые ассеты в `assets/` (продублированы в `public/assets/` для Astro):**
-   - Визуальный референс стиля (1-й экран, Вариант A): `assets/references/hero_style_reference.jpg`.
-   - Готовые 3D-ассеты (`assets/3d/`):
-     - Прозрачные PNG для композиций и скролл-сцен: `hippo_plane.png`, `winged_spoon.png`, `cloud_cluster.png`, `step_receipt.png`, `step_plane.png`.
-     - 3D-иллюстрации призовых уровней: `prize_sochi.jpg`, `prize_comfort.jpg`, `prize_mass.jpg`.
-   - Бренд-ассеты (`assets/brand/`):
-     - Логотипы: `logo/GIPOPO_Logo_transparent.png` (готов для веба), `logo/GIPOPO_Logo+Natural.png`, векторы `GIPOPO_Logo.ai` и `GIPOPO_Logo+Natural.ai`.
-     - Фирменные шрифты: `fonts/SansRoundedC.otf` и `fonts/SansRoundedLightC.otf`.
-   - Продуктовые мокапы (прозрачный PNG `1535×1535`): `assets/products/GIPOPO_Junior_Grechotto_mockup.png` и `assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png`.
-   - Исходные PDF (брендбук, презентация креаторов, портфолио iNet): `materials/`.
+2. **Прочитай [`docs/SITE_CONCEPT.md`](docs/SITE_CONCEPT.md)** — живой концепт структуры сайта (единое небесно-облачное полотно, параллакс с раздвижением облаков, сквозной полёт 3D-бегемотика в самолётике, 12-колоночная сетка и Decision Log по утверждённым блокам).
+3. **Готовые продакшен-ассеты в `public/assets/`** (исходники и архивы также хранятся в `assets/` и `materials/`):
+   - 3D-ассеты (`public/assets/3d/`): `hippo_plane.png`, `winged_spoon.png`, `cloud_cluster.png`, `sochi_ticket_3d.png`, `step_receipt_v2.png`, `step_prize.png`, `sochi_park_view.jpg`, `prize_comfort.jpg`, `prize_mass.jpg`.
+   - Логотип (`public/assets/brand/logo/`): `GIPOPO_Logo_transparent.png`.
+   - Продукты (`public/assets/products/`): `GIPOPO_Junior_Grechotto_mockup.png`, `GIPOPO_Junior_PASTA_chiken_mockup.png`, `gipopo_pouch.png`, `gipopo_jar.png`, `gipopo_porridge.png`, `gipopo_yogurt.png`, `gipopo_cookie.png`, `gipopo_water.png`.
+   - Фирменные шрифты (`src/assets/fonts/`): `SansRoundedC.otf`, `SansRoundedLightC.otf`.
 
 ## Архитектура проекта Astro (`src/`)
-- `src/components/blocks/<block>/` — модульные варианты каждого блока с раздельным `.astro` и `.css` и собственным префиксом классов (без коллизий CSS при одновременном импорте):
-  - `navbar/` — `NavbarV1` (`★` утверждённый базовый), `NavbarV2`, `NavbarV3` (префиксы `.nav-v1__*` … `.nav-v3__*`).
-  - `hero/` — `HeroV1CloudStage` (`★` утверждённый базовый), `HeroV2PosterSplit`, `HeroV3MagazinePoster`, `HeroV4ProductKeyVisual` (префиксы `.hero-v1__*` … `.hero-v4__*`).
-  - `steps/` — `StepsV1Tickets` (подготовленный базовый вариант Блока 2, префикс `.steps-v1__*`).
-- `src/components/workbench/ConceptWorkbench.astro` + `ConceptWorkbench.css` — компактный нижний док переключения вариантов по каждому блоку (`Навбар`, `1-й экран`, далее новые блоки добавляются одной записью в `WORKBENCH_BLOCKS`), с ручной постановкой звёздочки `★` на любой вариант, независимым сохранением выбора в `localStorage`, стрелками `←`/`→`, переходом в чистовик и кнопкой «Скрыть».
-- `src/components/CheckModal.astro` + `CheckModal.css` — оверлей регистрации чека.
-- `src/styles/` — `tokens.css` (палитра, шрифты, сетка) и `main.css` (единое небесное полотно).
-- `src/pages/index.astro` — **100% чистая продакшен-страница** (`/`): импортирует **ТОЛЬКО** по одному утверждённому компоненту на каждый блок (никаких лишних вариантов, дублей CSS и панели `ConceptWorkbench` в финальном HTML/CSS!).
-- `src/pages/workbench.astro` — **изолированная примерочная** (`/workbench/`): монтирует все 3–4 варианта каждого блока через `[data-block][data-variant]` и `<ConceptWorkbench />` для живого сравнения и выбора звёздочкой `★`.
-- `src/pages/drafts/` — ранние архивные черновики (`hero-v1.astro`, `hero-v2.astro`, `hero-v3.astro`).
+- **`src/pages/index.astro`** — единственная чистая продакшен-страница (`/`), собирающая все 9 утверждённых блоков + скролл-полёт + модалку регистрации чека без черновиков и дублей.
+- **`src/styles/`** — единая дизайн-система:
+  - `tokens.css` — бренд-палитра, шрифты, 12-колоночная сетка (`1200px`, `24px` gutter), 8px-шкала отступов (`--space-*`, `--section-py: 72px`, `--section-header-mb: 40px`), плоские границы и **централизованные Motion Tokens** (`--dur-fast`, `--dur-base`, `--dur-slow`, `--ease-standard`, `--ease-out`, `--ease-in-out`).
+  - `ui.css` — общие примитивы (`.gp-grid-12`, `.gp-section`, `.gp-section-header`, `.gp-eyebrow`, `.gp-section-title`, `.gp-section-subtitle`, `.gp-btn-primary`, `.gp-btn-secondary`, `.gp-pill-group`, `.gp-pill-btn`, `.gp-badge`).
+  - `main.css` — единое небесное полотно (`.sky-canvas`, `.sky-backdrop`, `.sky-sun-glow`, `.sky-sun-rays`).
+- **`src/components/sections/`** — 9 модульных продакшен-секций (у каждой раздельный `.astro` + `.css` с собственным префиксом `.gp-<section>__*`):
+  - `Navbar` (`.gp-nav__*`), `Hero` (`#hero`), `Steps` (`#how-it-works`), `FlightGame` (`#flight-board`), `Prizes` (`#prizes`), `Passport` (`#passport`), `Products` (`#products`), `InfoDesk` (`#info-desk`), `SiteFooter` (`#site-footer`).
+- **`src/components/motion/HeroToStepsFlight.astro` + `.css`** и **`src/lib/motion/heroToStepsFlight.ts`** — скролл-параллакс облаков Hero и полёт бегемотика-пилота вдоль маршрута Блока 2 (`Steps`).
+- **`src/components/CheckModal.astro` + `.css`** — модальное окно регистрации чека (`[data-open-check-modal]`).
+- **`src/lib/`** — интерактивные контроллеры (`board/skyArcadeGame.ts`, `motion/heroToStepsFlight.ts`, `passport/passportDragBuilder.ts`, `products/productsCatalog.ts`, `info/infoDeskData.ts`).
+- **`_drafts/`** (в `.gitignore`) — локальный архив прошлых черновиков, примерочной `workbench` и неиспользуемых ассетов (вне продакшен-сборки `src/`).
 
 ## Обязательные правила локальной разработки
-1. **ТОЛЬКО внешние `.css`-файлы (критично для Astro 5 / Windows HMR):** во всех активных компонентах под `src/components/blocks/`, `src/components/workbench/`, `src/components/CheckModal.astro`, на `src/pages/index.astro` и `src/pages/workbench.astro` запрещены inline-теги `<style>`. Стили всегда выносятся в соседний `.css`-файл (`import './ComponentName.css';`) с уникальным неймспейсом классов на вариант.
-2. **Static-first (чистая статика по умолчанию):** никаких дефолтных анимаций появления (`fade-in-up`, `stagger`) и никакого бесцельного `@keyframes`-покачивания в компонентах блоков. Каждый блок сначала доводится до арт-дирекшн-качества в 100% статике; осмысленный моушн подключается позже по отдельному согласованию.
-3. **Разделение чистовика и примерочной (Concept Workbench):** для каждого нового блока создаются 3–4 принципиально разных статичных варианта в `src/components/blocks/<block>/` и подключаются в `ConceptWorkbench.astro` + `src/pages/workbench.astro` (сравнение на `http://localhost:4321/gipopo-promo/workbench/`). В `src/pages/index.astro` переносится **только один утверждённый вариант** каждого блока — чтобы финальный CSS/HTML оставался 100% чистым без дублей.
+1. **ТОЛЬКО внешние `.css`-файлы (критично для Astro 5 / Windows HMR):** во всех `.astro`-файлах под `src/` запрещены inline-теги `<style>`. Стили выносятся в соседний `.css`-файл (`import './ComponentName.css';`).
+2. **Единые Motion Tokens и чистая статика без `:hover`-анимаций и `box-shadow` на UI-плашках/кнопках:** все будущие анимации, микровзаимодействия и интерактивные состояния должны использовать централизованные токены из `src/styles/tokens.css` (`--dur-*`, `--ease-*`) и модули в `src/lib/motion/` — без ad-hoc таймингов и без бесцельных `@keyframes`-покачиваний.
+3. **Единая 12-колоночная сетка и переиспользуемый `ui.css`:** новые/изменяемые блоки должны переиспользовать `.gp-section`, `.gp-section-header`, `.gp-btn-primary`, `.gp-btn-secondary`, `.gp-pill-group`, `.gp-grid-12` и шкалу `--space-*` вместо дублирования стилей.
 4. **Local-first:** не выполнять `git push` и не деплоить на GitHub Pages, пока пользователь явно не попросит выкладку.
 
 ## Главные принципы и красные линии (не нарушать)
@@ -39,5 +35,5 @@
 - **Логотип:** только официальный `Gipopo NATURAL` в пазле, без искажений и замены текста внутри. Размещать **только на однотонном фоне** (`#FFFFFF` в хедере, `P349 #046A38` в футере) — **никаких градиентов, облаков, чёрного или серого за логотипом**.
 - **Палитра:** основные `#046A38` (`P349`), `#64A70B` (`P369`), `#8FC452` (`70% P369`), `#097607` (`P363`), `#002D72` (`P288` — высотное небо Табло и форма пилота); акценты — `#F59BC0`, `#FF9900`, `#62A8E5`, `#FFE600`, `#99C221`.
 - **Маскот:** розовый гладкий 3D-бегемотик **Gipopo** — единственный персонаж бренда (никаких других зверей), не разговаривает (без речевых пузырей), текст поверх него не накладывать, пропорции не искажать.
-- **Шрифты и тон:** для `SansRoundedC` задавать `letter-spacing: +0.02em` (по сл. 15 ББ для пар `У/Т/Л/А`); Tone of Voice — тёплый, экспертный, без приторных диминутивов.
+- **Шрифты и тон:** для `SansRoundedC` задавать `letter-spacing: +0.02em`, `font-kerning: none`, `font-feature-settings: "kern" 0` (по сл. 15 ББ для пар `У/Т/Л/А`); Tone of Voice — тёплый, экспертный, без приторных диминутивов.
 - **Юридический дисклеймер:** обязателен в футере и у продуктового блока (текст в `docs/PROJECT_CONTEXT.md`, раздел 4.6).

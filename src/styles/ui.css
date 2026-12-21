@@ -1,0 +1,163 @@
+/* Gipopo «Пузолётики!» — Shared Production UI Primitives & 12-Column Grid */
+/* Flat surfaces without hover rules or elevation shadows. Single source of truth for all sections. */
+
+/* 12-Column Grid System */
+.gp-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+/* Shared Transparent Open-Sky Section Shell */
+.gp-section {
+  position: relative;
+  z-index: 5;
+  background: transparent;
+  overflow: visible;
+  padding-block: var(--section-py);
+  scroll-margin-top: var(--scroll-offset);
+}
+
+/* Unified Section Header (Single Source of Truth across Steps, Prizes, Passport, Products, InfoDesk) */
+.gp-section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 660px;
+  margin-inline: auto;
+  margin-bottom: var(--section-header-mb);
+}
+
+.gp-eyebrow,
+.gp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-subtle);
+  color: var(--gp-green-dark);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gp-eyebrow {
+  margin-bottom: var(--space-2);
+}
+
+.gp-section-title {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.1;
+  color: var(--gp-blue-deep);
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+
+.gp-section-subtitle {
+  margin: 0 auto;
+  max-width: 560px;
+  font-size: 16.5px;
+  line-height: 1.54;
+  color: var(--gp-ink-muted);
+  text-wrap: balance;
+}
+
+/* Clean Text-Only Primary CTA (Pantone 369 C, Flat, Zero Icons, Zero Shadow) */
+.gp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 34px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--gp-green);
+  color: var(--gp-white);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gp-btn-primary:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 3px;
+}
+
+/* Clean Secondary Pill Button (Flat Crisp Border, Zero Shadow) */
+.gp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--gp-blue-deep);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gp-btn-secondary:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 3px;
+}
+
+/* Shared Translucent Sky-Pill Group (Products Filters & InfoDesk Mode Tabs) */
+.gp-pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.gp-pill-btn {
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--gp-blue-deep);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gp-pill-btn.is-active {
+  background: var(--gp-blue-deep);
+  color: var(--gp-white);
+}
+
+.gp-pill-btn:focus-visible {
+  outline: 2px solid var(--gp-green);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --section-py: 48px;
+    --section-header-mb: 32px;
+  }
+
+  .gp-pill-group {
+    border-radius: 22px;
+  }
+}

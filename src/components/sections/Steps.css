@@ -1,0 +1,383 @@
+/* Steps — Open Cloud-Stage Flight Route (12-Col Grid, Flat UI) */
+
+.gp-steps__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Open Cloud Stage */
+.gp-steps__stage {
+  position: relative;
+  width: 100%;
+  padding-top: var(--space-1);
+}
+
+.gp-steps__trajectory {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 260px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gp-steps__route-ghost {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.gp-steps.is-flight-active .gp-steps__route-ghost {
+  opacity: 0.25;
+}
+
+.gp-steps__marker {
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.gp-steps.is-flight-active .gp-steps__marker {
+  opacity: 0.3;
+}
+
+.gp-steps.is-flight-active .gp-steps__marker.is-passed {
+  opacity: 1;
+}
+
+.gp-steps__route {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-items: start;
+}
+
+.gp-steps__station {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Subtle organic wave offset matching the curved flight trajectory */
+.gp-steps__station--pos-2 {
+  margin-top: 34px;
+}
+
+.gp-steps__station--pos-3 {
+  margin-top: -6px;
+}
+
+/* Floating Sunlit Cloud Pedestal */
+.gp-steps__pedestal {
+  position: relative;
+  width: 280px;
+  height: 224px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-3);
+}
+
+.gp-steps__halo {
+  position: absolute;
+  inset: 10px 8px 18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 250, 232, 0.78) 42%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: transform var(--dur-slow) var(--ease-standard), opacity var(--dur-slow) var(--ease-standard);
+}
+
+.gp-steps.is-flight-active .gp-steps__halo {
+  opacity: 0.78;
+}
+
+.gp-steps.is-flight-active .gp-steps__station.is-passed .gp-steps__halo {
+  opacity: 0.96;
+}
+
+.gp-steps.is-flight-active .gp-steps__station.is-active-station .gp-steps__halo {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.gp-steps__station--green .gp-steps__halo {
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(232, 247, 255, 0.78) 44%,
+    rgba(255, 255, 255, 0) 74%
+  );
+}
+
+.gp-steps__station--gold .gp-steps__halo {
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 244, 206, 0.84) 45%,
+    rgba(255, 255, 255, 0) 75%
+  );
+}
+
+/* Real 3D Cloud Cluster pedestal grounding each 3D object */
+.gp-steps__cloud-3d {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  width: 286px;
+  max-width: none;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 18px 26px rgba(0, 45, 114, 0.13));
+}
+
+.gp-steps__cloud-3d--flip {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+/* Numbered Waypoint Badge (Flat Crisp Ring) */
+.gp-steps__num {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--gp-white);
+  background: var(--gp-blue-deep);
+  border: 3px solid var(--gp-white);
+  outline: 0 solid transparent;
+  transition: transform var(--dur-base) var(--ease-standard), outline-width var(--dur-base) var(--ease-standard), outline-color var(--dur-base) var(--ease-standard);
+}
+
+.gp-steps__station--green .gp-steps__num {
+  background: var(--gp-green);
+}
+
+.gp-steps__station--gold .gp-steps__num {
+  background: var(--gp-orange);
+}
+
+.gp-steps.is-flight-active .gp-steps__station.is-passed .gp-steps__num {
+  outline: 4px solid rgba(255, 255, 255, 0.78);
+}
+
+.gp-steps.is-flight-active .gp-steps__station--green.is-passed .gp-steps__num {
+  outline: 4px solid rgba(236, 250, 214, 0.9);
+}
+
+.gp-steps.is-flight-active .gp-steps__station--gold.is-passed .gp-steps__num {
+  outline: 4px solid rgba(255, 244, 206, 0.92);
+}
+
+.gp-steps.is-flight-active .gp-steps__station.is-active-station .gp-steps__num {
+  transform: scale(1.07);
+  outline: 6px solid rgba(255, 255, 255, 0.9);
+}
+
+.gp-steps.is-flight-active .gp-steps__station--green.is-active-station .gp-steps__num {
+  outline: 6px solid rgba(232, 249, 202, 0.95);
+}
+
+.gp-steps.is-flight-active .gp-steps__station--gold.is-active-station .gp-steps__num {
+  outline: 6px solid rgba(255, 240, 190, 0.96);
+}
+
+/* 3D Assets Layer */
+.gp-steps__art {
+  position: relative;
+  z-index: 3;
+  width: 248px;
+  height: 192px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gp-steps__product-duo {
+  position: relative;
+  width: 232px;
+  height: 178px;
+}
+
+.gp-steps__product-back {
+  position: absolute;
+  right: -2px;
+  top: 6px;
+  width: 158px;
+  height: auto;
+  transform: rotate(9deg);
+  filter: drop-shadow(0 18px 22px rgba(0, 45, 114, 0.2));
+}
+
+.gp-steps__product-front {
+  position: absolute;
+  left: -4px;
+  top: 14px;
+  width: 170px;
+  height: auto;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.24));
+}
+
+.gp-steps__art-receipt {
+  width: 162px;
+  height: auto;
+  transform: translateY(-6px) rotate(-3deg);
+  filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.22));
+}
+
+.gp-steps__art-prize {
+  width: 214px;
+  height: auto;
+  transform: translateY(-6px);
+  filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.22));
+}
+
+/* Open Editorial Typography */
+.gp-steps__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 284px;
+}
+
+.gp-steps__step-title {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 24px;
+  line-height: 1.16;
+  color: var(--gp-blue-deep);
+  margin-bottom: var(--space-1);
+}
+
+.gp-steps__step-desc {
+  margin: 0;
+  width: 100%;
+  max-width: 276px;
+  font-size: 15px;
+  line-height: 1.54;
+  color: var(--gp-ink-muted);
+}
+
+/* CTA & Accessible Click-Toggle Legal Footnote */
+.gp-steps__cta-wrap {
+  margin-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.gp-steps__legal-tip {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.gp-steps__legal-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(70, 96, 124, 0.82);
+  cursor: pointer;
+}
+
+.gp-steps__legal-trigger[aria-expanded='true'] {
+  color: var(--gp-blue-deep);
+  background: rgba(255, 255, 255, 0.8);
+  border-color: var(--border-subtle);
+}
+
+.gp-steps__legal-trigger:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 2px;
+}
+
+.gp-steps__legal-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 48px));
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--gp-ink-muted);
+  text-align: left;
+  z-index: 20;
+}
+
+.gp-steps__legal-popover[hidden] {
+  display: none;
+}
+
+@media (max-width: 1020px) {
+  .gp-steps__trajectory {
+    display: none;
+  }
+
+  .gp-steps__route {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+    margin-inline: auto;
+    gap: var(--space-5);
+  }
+
+  .gp-steps__station {
+    grid-column: span 1;
+    position: relative;
+  }
+
+  .gp-steps__station--pos-2,
+  .gp-steps__station--pos-3 {
+    margin-top: 0;
+  }
+
+  .gp-steps__station:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -30px;
+    width: 2px;
+    height: 22px;
+    transform: translateX(-50%);
+    border-left: 2px dashed rgba(100, 167, 11, 0.45);
+  }
+}

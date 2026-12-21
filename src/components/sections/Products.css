@@ -1,0 +1,234 @@
+/* Products — Open-Sky Floating Cloud Shelf (12-Col Rhythm, Flat UI) */
+
+.gp-products__container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gp-products__header {
+  margin-bottom: var(--space-3);
+}
+
+.gp-products__filters {
+  margin-bottom: var(--space-5);
+}
+
+/* 4×3 Columns on 1200px Grid (Flex-wrap auto-centers filtered subsets cleanly) */
+.gp-products__shelf {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5) var(--gutter);
+}
+
+.gp-products__item {
+  width: calc((100% - var(--gutter) * 3) / 4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.gp-products__item[hidden],
+.gp-products__item.is-hidden {
+  display: none;
+}
+
+/* Floating Stage with Delicate Soft-Sky Oval Pedestal */
+.gp-products__stage {
+  position: relative;
+  width: 100%;
+  height: 192px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 18px;
+  margin-bottom: 14px;
+}
+
+.gp-products__oval {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 176px;
+  height: 44px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(214, 237, 253, 0.54) 52%,
+    rgba(214, 237, 253, 0) 76%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gp-products__age {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.gp-products__age--green {
+  color: var(--gp-green-dark);
+}
+
+.gp-products__age--sky {
+  color: var(--gp-blue-deep);
+}
+
+.gp-products__age--gold {
+  color: #9a5200;
+}
+
+.gp-products__age--berry {
+  color: #a82864;
+}
+
+.gp-products__pack {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  max-width: 174px;
+  max-height: 164px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(0, 45, 114, 0.19));
+}
+
+.gp-products__pack--tray {
+  max-height: 158px;
+  max-width: 178px;
+}
+
+.gp-products__pack--pouch {
+  max-height: 168px;
+}
+
+.gp-products__pack--jar {
+  max-height: 146px;
+}
+
+.gp-products__pack--carton {
+  max-height: 158px;
+}
+
+.gp-products__pack--standup {
+  max-height: 162px;
+}
+
+.gp-products__pack--bottle {
+  max-height: 174px;
+}
+
+/* Uniform Editorial Copy */
+.gp-products__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 244px;
+}
+
+.gp-products__name {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 19px;
+  line-height: 1.18;
+  color: var(--gp-blue-deep);
+  margin-bottom: 7px;
+  text-wrap: balance;
+}
+
+.gp-products__desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--gp-ink-muted);
+  text-wrap: balance;
+}
+
+.gp-products__empty {
+  margin: var(--space-3) 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gp-ink-muted);
+}
+
+.gp-products__empty[hidden] {
+  display: none;
+}
+
+/* Text-Only CTA + Mandatory WHO Disclaimer */
+.gp-products__footer {
+  width: 100%;
+  max-width: 860px;
+  margin-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.gp-products__who {
+  margin: var(--space-4) 0 0;
+  padding-top: 18px;
+  max-width: 780px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  line-height: 1.54;
+  color: rgba(11, 37, 69, 0.62);
+  text-wrap: balance;
+}
+
+@media (max-width: 1080px) {
+  .gp-products__item {
+    width: calc((100% - var(--gutter) * 2) / 3);
+  }
+}
+
+@media (max-width: 760px) {
+  .gp-products__filters {
+    margin-bottom: var(--space-4);
+  }
+
+  .gp-products__shelf {
+    gap: var(--space-4) 18px;
+  }
+
+  .gp-products__item {
+    width: calc((100% - 18px) / 2);
+  }
+
+  .gp-products__stage {
+    height: 162px;
+  }
+
+  .gp-products__pack {
+    max-height: 138px;
+  }
+
+  .gp-products__footer .gp-btn-primary {
+    width: 100%;
+    max-width: 340px;
+  }
+}

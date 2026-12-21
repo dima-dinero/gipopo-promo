@@ -1,22 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import NavbarV1 from '../components/blocks/navbar/NavbarV1.astro';
-import HeroV1CloudStage from '../components/blocks/hero/HeroV1CloudStage.astro';
+import Navbar from '../components/sections/Navbar.astro';
+import Hero from '../components/sections/Hero.astro';
+import Steps from '../components/sections/Steps.astro';
+import FlightGame from '../components/sections/FlightGame.astro';
+import Prizes from '../components/sections/Prizes.astro';
+import Passport from '../components/sections/Passport.astro';
+import Products from '../components/sections/Products.astro';
+import InfoDesk from '../components/sections/InfoDesk.astro';
+import SiteFooter from '../components/sections/SiteFooter.astro';
+import HeroToStepsFlight from '../components/motion/HeroToStepsFlight.astro';
 import CheckModal from '../components/CheckModal.astro';
 import '../styles/main.css';
 ---
 
-<!--
-  ЧИСТОВАЯ ПРОДАКШЕН-СБОРКА (/)
-  Импортирует ТОЛЬКО по одному утверждённому компоненту на каждый блок.
-  Никаких лишних вариантов, дублей CSS и панели ConceptWorkbench в финальном билде!
-  Примерочная со всеми вариантами блоков живёт отдельно: /workbench/
--->
 <BaseLayout
   title="Gipopo «Пузолётики!» — Авиакомпания семейных путешествий"
   description="Покупайте детское питание Gipopo, регистрируйте чеки, запускайте игровые рейсы с бегемотиком-пилотом и выигрывайте 7 дней в Сочи Парке для всей семьи."
 >
-  <NavbarV1 />
+  <Navbar />
 
   <main class="sky-canvas">
     <div class="sky-backdrop" aria-hidden="true">
@@ -24,8 +26,17 @@ import '../styles/main.css';
       <div class="sky-sun-rays"></div>
     </div>
 
-    <HeroV1CloudStage />
+    <HeroToStepsFlight />
+
+    <Hero />
+    <Steps />
+    <FlightGame />
+    <Prizes />
+    <Passport />
+    <Products />
+    <InfoDesk />
   </main>
 
+  <SiteFooter />
   <CheckModal />
 </BaseLayout>

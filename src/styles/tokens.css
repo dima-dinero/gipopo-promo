@@ -45,6 +45,11 @@
   --gp-ink: #0B2545;
   --gp-ink-muted: #46607C;
 
+  /* Crisp Flat Borders (Zero UI Shadows) */
+  --border-subtle: rgba(0, 45, 114, 0.1);
+  --border-strong: rgba(0, 45, 114, 0.18);
+  --border-glass: rgba(255, 255, 255, 0.92);
+
   /* Typography */
   --font-display: 'SansRoundedC', 'Nunito', 'Manrope', sans-serif;
   --font-sub: 'SansRoundedLightC', 'Manrope', sans-serif;
@@ -53,18 +58,45 @@
   /* Mandatory tracking for SansRoundedC (Brandbook slide 15: У/Т/Л/А pairs) */
   --tracking-display: 0.02em;
 
-  /* Layout Grid (Desktop-first 1440px -> 1200px container, 12 cols, 24px gutter) */
+  /* 12-Column Layout Grid (1440px desktop -> 1200px container, 12 cols, 24px gutter) */
   --container-max: 1200px;
+  --grid-cols: 12;
   --gutter: 24px;
+
+  /* Consistent 8px Spacing Scale */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-10: 80px;
+  --space-12: 96px;
+
+  /* Unified Section Rhythm */
+  --section-py: 72px;
+  --section-header-mb: 40px;
+  --scroll-offset: 96px;
+
+  /* Radii */
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-pill: 999px;
 
-  /* Soft Cloud Elevation */
-  --shadow-soft: 0 14px 40px -12px rgba(0, 45, 114, 0.12);
-  --shadow-cta: 0 12px 28px -6px rgba(100, 167, 11, 0.42);
-  --shadow-card: 0 18px 44px -16px rgba(0, 45, 114, 0.14);
+  /* Flat UI Elevation (Shadows Intentionally Disabled for Motion/State Pass) */
+  --shadow-soft: none;
+  --shadow-cta: none;
+  --shadow-card: none;
+
+  /* Centralized Motion Tokens (Single Source of Truth for future motion/states system) */
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 360ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 *,
@@ -88,11 +120,18 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3, .font-display {
+h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-display);
   letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
   line-height: 1.12;
   margin: 0;
+  text-wrap: balance;
+}
+
+p, blockquote, figcaption {
+  text-wrap: balance;
 }
 
 img {

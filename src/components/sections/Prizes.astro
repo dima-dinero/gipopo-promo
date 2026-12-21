@@ -1,0 +1,114 @@
+---
+import { assetUrl } from '../../utils/asset';
+import './Prizes.css';
+
+interface PodiumPillar {
+  id: 'weekly' | 'super' | 'mass';
+  tone: 'green' | 'gold' | 'sky';
+  badge: string;
+  title: string;
+  desc: string;
+  itemsSummary: string;
+  image: string;
+  imageAlt: string;
+  imagePos: string;
+  isHero?: boolean;
+}
+
+const pillars: PodiumPillar[] = [
+  {
+    id: 'weekly',
+    tone: 'green',
+    badge: 'Еженедельные',
+    title: 'Комфорт на борту',
+    desc: 'Полезные подарки для комфортных поездок — каждую неделю',
+    itemsSummary: 'Автокресла · Коляски · Чемоданы-каталки · Сертификаты',
+    image: 'assets/3d/prize_comfort.jpg',
+    imageAlt: 'Еженедельные призы: автокресла, коляски и чемоданы-каталки',
+    imagePos: 'center 54%',
+  },
+  {
+    id: 'super',
+    tone: 'gold',
+    badge: 'Суперприз',
+    title: '7 дней в Сочи Парке',
+    desc: 'Перелёт, отель и билеты в Сочи Парк для семьи из 3 человек',
+    itemsSummary: 'Перелёт туда-обратно · Отель на 7 дней · Билеты на троих',
+    image: 'assets/3d/sochi_park_view.jpg',
+    imageAlt: 'Главный приз: семейное путешествие в Сочи Парк на 7 дней',
+    imagePos: '40% center',
+    isHero: true,
+  },
+  {
+    id: 'mass',
+    tone: 'sky',
+    badge: 'Гарантированные',
+    title: 'Подарки в ручной клади',
+    desc: 'Полезные дорожные помощники для прогулок и путешествий',
+    itemsSummary: 'Органайзеры · Поильники · Контейнеры · Нагрудники и игры',
+    image: 'assets/3d/prize_mass.jpg',
+    imageAlt: 'Гарантированные подарки: органайзер, поильник, контейнер, нагрудник и наклейки',
+    imagePos: 'center 52%',
+  },
+];
+---
+
+<section class="gp-section gp-prizes" id="prizes" aria-labelledby="gp-prizes-title">
+  <div class="container gp-prizes__container">
+    <header class="gp-section-header">
+      <span class="gp-eyebrow">Призовой фонд</span>
+      <h2 id="gp-prizes-title" class="gp-section-title">Призы каждого рейса</h2>
+      <p class="gp-section-subtitle">
+        Каждый зарегистрированный чек Gipopo приближает семью к дорожным подаркам и главному путешествию года
+      </p>
+    </header>
+
+    <div class="gp-grid-12 gp-prizes__podium">
+      {pillars.map((pillar) => (
+        <article
+          class={`gp-prizes__pillar gp-prizes__pillar--${pillar.tone} ${pillar.isHero ? 'gp-prizes__pillar--hero' : ''}`}
+        >
+          <div class="gp-prizes__arch-stage">
+            {pillar.isHero && <div class="gp-prizes__halo" aria-hidden="true"></div>}
+
+            <span class={`gp-prizes__tier gp-prizes__tier--${pillar.tone}`}>
+              {pillar.badge}
+            </span>
+
+            <div class="gp-prizes__arch">
+              <img
+                src={assetUrl(pillar.image)}
+                alt={pillar.imageAlt}
+                class="gp-prizes__photo"
+                style={`object-position: ${pillar.imagePos};`}
+                loading="lazy"
+              />
+            </div>
+
+            {pillar.isHero && (
+              <img
+                src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+                alt=""
+                aria-hidden="true"
+                class="gp-prizes__ticket"
+                loading="lazy"
+              />
+            )}
+          </div>
+
+          <div class="gp-prizes__copy">
+            <h3 class="gp-prizes__pillar-title">{pillar.title}</h3>
+            <p class="gp-prizes__pillar-desc">{pillar.desc}</p>
+            <p class="gp-prizes__pillar-items">{pillar.itemsSummary}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="gp-prizes__cta-wrap">
+      <button type="button" class="gp-btn-primary" data-open-check-modal>
+        Зарегистрировать чек
+      </button>
+    </div>
+  </div>
+</section>

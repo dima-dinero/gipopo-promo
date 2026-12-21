@@ -1,0 +1,122 @@
+---
+import { assetUrl } from '../../utils/asset';
+import './Hero.css';
+
+const retailers = [
+  'Детский мир',
+  'Ozon',
+  'Wildberries',
+  'Пятёрочка',
+  'Магнит',
+];
+---
+
+<section class="gp-hero" id="hero" aria-labelledby="gp-hero-title">
+  <!-- Ambient high-altitude clouds -->
+  <img
+    src={assetUrl('assets/3d/cloud_cluster.png')}
+    alt=""
+    aria-hidden="true"
+    class="gp-hero__ambient gp-hero__ambient--top-left"
+  />
+  <img
+    src={assetUrl('assets/3d/cloud_cluster.png')}
+    alt=""
+    aria-hidden="true"
+    class="gp-hero__ambient gp-hero__ambient--top-right"
+  />
+
+  <div class="container gp-hero__container">
+    <!-- Centered High-Impact Typography Block -->
+    <div class="gp-hero__copy">
+      <h1 id="gp-hero-title" class="gp-hero__title">
+        А вот и самолётик летит —<br class="gp-hero__title-br" />
+        <span class="gp-hero__title-accent">прямо в Сочи Парк!</span>
+      </h1>
+
+      <p class="gp-hero__subtitle">
+        Регистрируйте чеки Gipopo, запускайте игровые рейсы и выигрывайте семейные призы
+      </p>
+    </div>
+
+    <!-- Panoramic Sky Stage («Облачный театр») -->
+    <div class="gp-hero__viewport">
+      <div class="gp-hero__stage">
+        <!-- Soft sunlit cloud halo behind center plane -->
+        <div class="gp-hero__halo" aria-hidden="true">
+          <div class="gp-hero__halo-sun"></div>
+          <img
+            src={assetUrl('assets/3d/cloud_cluster.png')}
+            alt=""
+            class="gp-hero__halo-cloud gp-hero__halo-cloud--back-left"
+          />
+          <img
+            src={assetUrl('assets/3d/cloud_cluster.png')}
+            alt=""
+            class="gp-hero__halo-cloud gp-hero__halo-cloud--back-right"
+          />
+        </div>
+
+        <!-- Left Flank: Clean Floating 3D Winged Spoon -->
+        <div class="gp-hero__flank gp-hero__flank--left">
+          <img
+            src={assetUrl('assets/3d/winged_spoon.png')}
+            alt="Крылатая ложечка Gipopo"
+            class="gp-hero__spoon-img"
+          />
+        </div>
+
+        <!-- Center Stage: Canonical 3D Hippo in Airplane (NO text over mascot!) -->
+        <div class="gp-hero__center">
+          <img
+            src={assetUrl('assets/3d/hippo_plane.png')}
+            alt="Бегемотик-пилот Gipopo в самолётике"
+            class="gp-hero__plane-img"
+          />
+        </div>
+
+        <!-- Right Flank: Floating 3D Sochi Park Ticket + Airy Caption -->
+        <div class="gp-hero__flank gp-hero__flank--right">
+          <a href="#prizes" class="gp-hero__prize-float" aria-label="Суперприз: 7 дней в Сочи Парке для всей семьи">
+            <span class="gp-hero__prize-kicker">Суперприз</span>
+            <img
+              src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+              alt="Билет в Сочи Парк — главный приз акции"
+              class="gp-hero__ticket-3d"
+            />
+            <div class="gp-hero__prize-caption">
+              <strong class="gp-hero__prize-title">7 дней в Сочи Парке</strong>
+              <span class="gp-hero__prize-sub">для всей семьи</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sunlit Cloud Shelf: Retail Strip above Primary CTA -->
+    <div class="gp-hero__shelf">
+      <div class="gp-hero__retail" aria-label="Магазины-участники">
+        {retailers.map((name, idx) => (
+          <>
+            <span class="gp-hero__retail-item">{name}</span>
+            {idx < retailers.length - 1 && (
+              <span class="gp-hero__retail-dot" aria-hidden="true"></span>
+            )}
+          </>
+        ))}
+      </div>
+
+      <div class="gp-hero__cta-row">
+        <button type="button" class="gp-btn-primary" data-open-check-modal>
+          Зарегистрировать чек
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Soft foreground cloud shelf along the lower frame edge -->
+  <div class="gp-hero__lower-clouds" aria-hidden="true">
+    <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__lower-cloud gp-hero__lower-cloud--left" />
+    <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__lower-cloud gp-hero__lower-cloud--right" />
+  </div>
+</section>

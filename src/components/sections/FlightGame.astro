@@ -1,0 +1,189 @@
+---
+import { assetUrl } from '../../utils/asset';
+import './FlightGame.css';
+---
+
+<section
+  class="gp-game"
+  id="flight-board"
+  aria-labelledby="gp-game-title"
+  data-sky-arcade
+  data-arcade-state="ready"
+  data-asset-plane={assetUrl('assets/3d/hippo_plane.png')}
+  data-asset-spoon={assetUrl('assets/3d/winged_spoon.png')}
+  data-asset-pouch={assetUrl('assets/products/gipopo_pouch.png')}
+  data-asset-jar={assetUrl('assets/products/gipopo_jar.png')}
+  data-asset-porridge={assetUrl('assets/products/gipopo_porridge.png')}
+  data-asset-meal={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
+  data-asset-ticket={assetUrl('assets/3d/sochi_ticket_3d.png')}
+  data-asset-cloud={assetUrl('assets/3d/cloud_cluster.png')}
+  data-asset-sochi={assetUrl('assets/3d/sochi_park_view.jpg')}
+  data-asset-comfort={assetUrl('assets/3d/prize_comfort.jpg')}
+  data-asset-mass={assetUrl('assets/3d/prize_mass.jpg')}
+>
+  <!-- Transparent Edge-to-Edge Sky Canvas Sitting Directly on .sky-canvas (ZERO seams!) -->
+  <canvas
+    class="gp-game__canvas"
+    data-arcade-canvas
+    aria-label="Игровой полёт бегемотика-пилота Gipopo"
+  ></canvas>
+
+  <!-- Minimalist Floating Top HUD (cleanly below sticky navbar, visible during flight/pause) -->
+  <div class="gp-game__hud" data-arcade-hud hidden aria-label="Показатели полёта">
+    <!-- Left Pill: Live Hippo Miles + Active ×2 Badge -->
+    <div class="gp-game__hud-pill gp-game__hud-pill--miles" data-arcade-miles-pill aria-live="polite">
+      <span class="gp-game__hud-icon gp-game__hud-icon--green" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z" />
+        </svg>
+      </span>
+      <span class="gp-game__hud-label">Гипомили</span>
+      <strong class="gp-game__hud-val" data-arcade-miles>+0</strong>
+      <span class="gp-game__hud-mult" data-arcade-multiplier hidden>×2</span>
+    </div>
+
+    <!-- Center Pill: Locked Aerial Destination + Thin Progress Line + Remaining Time -->
+    <div class="gp-game__hud-pill gp-game__hud-pill--progress">
+      <span class="gp-game__hud-route" data-arcade-route-hud>Выбор маршрута…</span>
+      <div class="gp-game__progress-track" aria-hidden="true">
+        <div class="gp-game__progress-fill" data-arcade-progress></div>
+        <span class="gp-game__progress-plane" data-arcade-progress-plane>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.2c0-.7-.5-1.3-1.2-1.4l-5.6-.8-3.6-6.2c-.3-.5-.9-.8-1.5-.6-.6.2-.9.8-.8 1.4l1.1 5.1-4.1-.4-1.5-2.1c-.3-.4-.8-.6-1.3-.4-.5.2-.7.7-.6 1.2l.8 3.6-.8 3.6c-.1.5.1 1 .6 1.2.5.2 1 0 1.3-.4l1.5-2.1 4.1-.4-1.1 5.1c-.1.6.2 1.2.8 1.4.6.2 1.2-.1 1.5-.6l3.6-6.2 5.6-.8c.7-.1 1.2-.7 1.2-1.4z" />
+          </svg>
+        </span>
+      </div>
+      <span class="gp-game__hud-time" data-arcade-timer>20 сек</span>
+    </div>
+
+    <!-- Right Cluster: 3 Shield-Hearts + Pause & Stop Controls -->
+    <div class="gp-game__hud-right" data-arcade-hud-controls>
+      <div class="gp-game__hud-pill gp-game__hud-pill--shields" aria-label="Защита от тучек">
+        {[0, 1, 2].map((idx) => (
+          <span class="gp-game__shield" data-arcade-shield={idx} aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 20.6l-1.35-1.23C5.8 14.98 2.6 12.08 2.6 8.5 2.6 5.6 4.86 3.4 7.75 3.4c1.63 0 3.2.76 4.25 1.96 1.05-1.2 2.62-1.96 4.25-1.96 2.89 0 5.15 2.2 5.15 5.1 0 3.58-3.2 6.48-8.05 10.88L12 20.6z" />
+            </svg>
+          </span>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        class="gp-game__hud-btn"
+        data-arcade-pause-btn
+        aria-label="Поставить полёт на паузу (Esc)"
+        title="Пауза (Esc или P)"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+          <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+        </svg>
+        <span>Пауза</span>
+      </button>
+
+      <button
+        type="button"
+        class="gp-game__hud-btn gp-game__hud-btn--stop"
+        data-arcade-stop-btn
+        aria-label="Остановить игру"
+        title="Остановить игру"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span>Стоп</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Frosted Cloud-Glass Ready Card over Open Sky -->
+  <div class="gp-game__ready" data-arcade-ready>
+    <div class="gp-game__ready-inner">
+      <header class="gp-game__header">
+        <h2 id="gp-game-title" class="gp-game__title">Пристегните слюнявчики!</h2>
+        <p class="gp-game__subtitle">
+          Выберите призовой маршрут прямо в небе, ловите крылатые ложечки и соберите первые Гипомили
+        </p>
+      </header>
+
+      <div class="gp-game__ready-cta-group">
+        <button type="button" class="gp-btn-primary gp-game__launch-btn" data-arcade-start>
+          Начать демо-полёт
+        </button>
+
+        <button
+          type="button"
+          class="gp-game__instant-btn"
+          data-arcade-instant
+        >
+          Быстрый демо-полёт без анимации
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightweight Frosted Pause Overlay -->
+  <div class="gp-game__pause" data-arcade-pause hidden aria-live="polite">
+    <div class="gp-game__pause-card">
+      <div class="gp-game__pause-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+          <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+        </svg>
+      </div>
+      <h3 class="gp-game__pause-title">Полёт на паузе</h3>
+      <p class="gp-game__pause-meta" data-arcade-pause-meta>Собрано +0 Гипомиль</p>
+      <div class="gp-game__pause-actions">
+        <button type="button" class="gp-btn-primary gp-game__action-btn" data-arcade-resume>
+          Продолжить полёт
+        </button>
+        <button type="button" class="gp-btn-secondary gp-game__action-btn" data-arcade-stop-from-pause>
+          Завершить игру
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finish / Landing State (Clean Frosted Cloud Card) -->
+  <div class="gp-game__finish" data-arcade-finish hidden aria-live="polite">
+    <div class="gp-game__finish-card">
+      <h3 class="gp-game__finish-title" data-arcade-finish-title>
+        Посадка! Рейс «Коляски и автокресла»
+      </h3>
+
+      <div class="gp-game__finish-metric" data-arcade-finish-miles>+0 Гипомиль</div>
+
+      <p class="gp-game__finish-note" data-arcade-finish-note>
+        Загрузите чек Gipopo, чтобы сохранить мили и участвовать в розыгрыше
+      </p>
+
+      <div class="gp-game__finish-actions">
+        <button
+          type="button"
+          class="gp-btn-primary gp-game__action-btn"
+          data-open-check-modal
+        >
+          Зарегистрировать чек
+        </button>
+
+        <button
+          type="button"
+          class="gp-btn-secondary gp-game__action-btn"
+          data-arcade-replay
+        >
+          Сыграть ещё раз
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSkyArcadeGame } from '../../lib/board/skyArcadeGame';
+
+  document.querySelectorAll<HTMLElement>('[data-sky-arcade]').forEach((el) => {
+    initSkyArcadeGame(el);
+  });
+</script>

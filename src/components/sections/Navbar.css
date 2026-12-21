@@ -1,0 +1,282 @@
+/* Navbar — Modular White Brand Islands (Flat UI) */
+
+.gp-nav__wrap {
+  position: fixed;
+  top: var(--space-2);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.gp-nav__grid {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Island 1: Pure #FFFFFF Logo + Campaign Island */
+.gp-nav__brand-island {
+  pointer-events: auto;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 68px;
+  padding: 0 20px 0 16px;
+  /* STRICT BRANDBOOK: Solid pure #FFFFFF surface behind logo */
+  background: var(--gp-white);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.gp-nav__brand-island:focus-visible,
+.gp-nav__link:focus-visible,
+.gp-nav__login:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 2px;
+}
+
+.gp-nav__logo {
+  height: 52px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.gp-nav__sep {
+  width: 1px;
+  height: 26px;
+  background: rgba(0, 45, 114, 0.14);
+  flex-shrink: 0;
+}
+
+.gp-nav__campaign {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.12;
+}
+
+.gp-nav__kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gp-green-dark);
+  white-space: nowrap;
+}
+
+.gp-nav__name {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 15px;
+  color: var(--gp-blue-deep);
+  white-space: nowrap;
+}
+
+/* Island 2: Dead-centered white navigation pill */
+.gp-nav__nav-island {
+  pointer-events: auto;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 54px;
+  padding: 0 8px;
+  background: var(--gp-white);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.gp-nav__link {
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gp-blue-deep);
+  white-space: nowrap;
+}
+
+/* Island 3: Independent flat pills over sky */
+.gp-nav__actions {
+  pointer-events: auto;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.gp-nav__login {
+  height: 50px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--gp-white);
+  color: var(--gp-blue-deep);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gp-nav__cta {
+  height: 50px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+
+/* Compact desktop & split-pane (900px – 1239px) */
+@media (max-width: 1239px) and (min-width: 900px) {
+  .gp-nav__wrap {
+    padding-inline: 14px;
+  }
+
+  .gp-nav__grid {
+    gap: 10px;
+  }
+
+  .gp-nav__brand-island {
+    height: 60px;
+    padding: 0 14px 0 12px;
+    gap: 8px;
+  }
+
+  .gp-nav__logo {
+    height: 44px;
+  }
+
+  .gp-nav__sep {
+    height: 22px;
+  }
+
+  .gp-nav__kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .gp-nav__name {
+    font-size: 13.5px;
+  }
+
+  .gp-nav__nav-island {
+    height: 48px;
+    padding: 0 6px;
+    gap: 2px;
+  }
+
+  .gp-nav__link {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .gp-nav__actions {
+    gap: 6px;
+  }
+
+  .gp-nav__login {
+    height: 46px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .gp-nav__cta {
+    height: 46px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1019px) and (min-width: 900px) {
+  .gp-nav__wrap {
+    padding-inline: 10px;
+  }
+
+  .gp-nav__grid {
+    gap: 8px;
+  }
+
+  .gp-nav__brand-island {
+    height: 56px;
+    padding: 0 11px 0 10px;
+    gap: 6px;
+  }
+
+  .gp-nav__logo {
+    height: 40px;
+  }
+
+  .gp-nav__kicker {
+    font-size: 9px;
+  }
+
+  .gp-nav__name {
+    font-size: 13px;
+  }
+
+  .gp-nav__nav-island {
+    height: 44px;
+    padding: 0 4px;
+  }
+
+  .gp-nav__link {
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+
+  .gp-nav__login {
+    height: 44px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .gp-nav__cta {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* Tablet / Mobile (< 900px) */
+@media (max-width: 899px) {
+  .gp-nav__wrap {
+    top: 10px;
+    padding-inline: 12px;
+  }
+
+  .gp-nav__grid {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+
+  .gp-nav__nav-island,
+  .gp-nav__login {
+    display: none;
+  }
+
+  .gp-nav__brand-island {
+    height: 58px;
+    padding: 0 14px 0 12px;
+  }
+
+  .gp-nav__logo {
+    height: 44px;
+  }
+
+  .gp-nav__cta {
+    height: 46px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .gp-nav__sep,
+  .gp-nav__campaign {
+    display: none;
+  }
+}

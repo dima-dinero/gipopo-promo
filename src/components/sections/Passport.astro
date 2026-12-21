@@ -1,0 +1,254 @@
+---
+import { assetUrl } from '../../utils/asset';
+import {
+  BUILDER_PRODUCTS,
+  BUILDER_TIERS,
+} from '../../lib/passport/passportDragBuilder';
+import './Passport.css';
+
+const visaSlots = [
+  { index: 0, num: '01', tone: 'green', rot: '-6deg' },
+  { index: 1, num: '02', tone: 'navy', rot: '5deg' },
+  { index: 2, num: '03', tone: 'gold', rot: '-4deg' },
+  { index: 3, num: '04', tone: 'emerald', rot: '6deg' },
+  { index: 4, num: '05', tone: 'berry', rot: '-5deg' },
+] as const;
+---
+
+<section
+  class="gp-section gp-passport"
+  id="passport"
+  aria-labelledby="gp-passport-title"
+  data-drag-builder
+  data-count="0"
+>
+  <div class="container gp-passport__container">
+    <header class="gp-section-header">
+      <span class="gp-eyebrow">ГипоПаспорт</span>
+      <h2 id="gp-passport-title" class="gp-section-title">
+        Соберите штампы ГипоПаспорта
+      </h2>
+      <p class="gp-section-subtitle">
+        Перетащите продукты Gipopo прямо на страницы паспорта — или нажмите на них, чтобы увидеть свои бонусы
+      </p>
+    </header>
+
+    <!-- Open-Sky Floating Product Arc -->
+    <div class="gp-passport__sky-arc" role="group" aria-label="Категории продуктов Gipopo">
+      {BUILDER_PRODUCTS.map((product, idx) => (
+        <button
+          type="button"
+          class={`gp-passport__item gp-passport__item--pos-${idx + 1}`}
+          data-drag-item={product.id}
+          data-item-title={product.title}
+          data-stamp-code={product.stampCode}
+          data-is-tray={product.isSquareTray ? 'true' : 'false'}
+          aria-pressed="false"
+          draggable="false"
+        >
+          <span class="gp-passport__pack-stage">
+            <img
+              src={assetUrl(product.image)}
+              alt={product.imageAlt}
+              class={`gp-passport__pack ${product.isSquareTray ? 'gp-passport__pack--tray' : ''}`}
+              draggable="false"
+              loading="lazy"
+            />
+            <span class="gp-passport__item-check" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </span>
+          <span class="gp-passport__item-label">{product.shortTitle}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Tactile Physical Travel Passport Resting on the Open Sky -->
+    <div class="gp-passport__book-stage">
+      <!-- Protruding 3D Sochi Ticket sliding out of upper-right spine at 5/5 -->
+      <img
+        src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+        alt=""
+        aria-hidden="true"
+        class="gp-passport__ticket"
+        data-drag-ticket
+        draggable="false"
+        loading="lazy"
+      />
+
+      <div
+        class="gp-passport__cover"
+        data-drop-zone
+        data-count="0"
+        aria-label="Разворот ГипоПаспорта — перетащите продукты сюда"
+      >
+        <div class="gp-passport__spread">
+          <!-- Subtle Vintage Meridian & Compass Watermark SVG across ivory pages -->
+          <svg
+            class="gp-passport__watermark"
+            viewBox="0 0 900 440"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="220" cy="240" r="148" stroke="#002D72" stroke-opacity="0.06" stroke-width="1.2" stroke-dasharray="4 6" />
+            <circle cx="220" cy="240" r="98" stroke="#002D72" stroke-opacity="0.05" stroke-width="1" />
+            <path d="M 60 240 L 380 240 M 220 80 L 220 400" stroke="#002D72" stroke-opacity="0.05" stroke-width="1" />
+            <circle cx="670" cy="220" r="165" stroke="#002D72" stroke-opacity="0.055" stroke-width="1.2" stroke-dasharray="5 7" />
+            <ellipse cx="670" cy="220" rx="165" ry="64" stroke="#002D72" stroke-opacity="0.045" stroke-width="1" />
+            <ellipse cx="670" cy="220" rx="64" ry="165" stroke="#002D72" stroke-opacity="0.045" stroke-width="1" />
+          </svg>
+
+          <!-- Stitched Center Gutter Fold -->
+          <div class="gp-passport__spine" aria-hidden="true"></div>
+
+          <!-- LEFT PAGE: Passport ID Photo, Authentic Fields, Live Status & 3-Dot Track -->
+          <div class="gp-passport__page gp-passport__page--left">
+            <div class="gp-passport__page-top">
+              <div class="gp-passport__brand-line">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <path d="M12 2.5v19M2.5 12h19" />
+                  <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
+                </svg>
+                <span>GIPOPO AIRLINES · ПАСПОРТ</span>
+              </div>
+              <span class="gp-passport__serial">№ GP-2026</span>
+            </div>
+
+            <!-- Authentic Passport Photo + Credentials Row -->
+            <div class="gp-passport__id-row">
+              <div class="gp-passport__photo-frame" aria-hidden="true">
+                <img
+                  src={assetUrl('assets/3d/hippo_plane.png')}
+                  alt=""
+                  class="gp-passport__photo-img"
+                  draggable="false"
+                  loading="lazy"
+                />
+              </div>
+
+              <div class="gp-passport__fields">
+                <div class="gp-passport__field">
+                  <span class="gp-passport__field-label">Владелец</span>
+                  <span class="gp-passport__field-value">Юный Пузолётик</span>
+                </div>
+
+                <div class="gp-passport__counter-row">
+                  <div class="gp-passport__field">
+                    <span class="gp-passport__field-label">Штампов</span>
+                    <strong class="gp-passport__counter">
+                      <span data-drag-count data-count-format="slash">0 / 5</span>
+                    </strong>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="gp-passport__reset"
+                    data-drag-reset
+                    hidden
+                  >
+                    Очистить
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="gp-passport__divider" aria-hidden="true"></div>
+
+            <p class="gp-passport__status" data-drag-status data-tier-level="0" aria-live="polite">
+              Перетащите продукты
+            </p>
+
+            <!-- Horizontal 3-Dot Milestone Track -->
+            <div class="gp-passport__track-block">
+              <div class="gp-passport__rail">
+                <div
+                  class="gp-passport__fill"
+                  data-drag-bar
+                  role="progressbar"
+                  aria-label="Прогресс штампов ГипоПаспорта"
+                  aria-valuemin="0"
+                  aria-valuemax="5"
+                  aria-valuenow="0"
+                  style="width: 0%;"
+                ></div>
+                <span class="gp-passport__plane" data-drag-plane style="left: 0%;" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 14v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V7l-8 5v2l8-2.5V17l-2.5 1.5V20l4-1 4 1v-1.5L13 17v-5.5L21 14Z" transform="rotate(90 12 12)" />
+                  </svg>
+                </span>
+              </div>
+
+              <div class="gp-passport__milestones">
+                {BUILDER_TIERS.map((tier) => (
+                  <div
+                    class={`gp-passport__milestone gp-passport__milestone--${tier.min}`}
+                    data-drag-tier={tier.min}
+                  >
+                    <span class="gp-passport__dot" aria-hidden="true"></span>
+                    <span class="gp-passport__milestone-text">{tier.shortLabel}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="gp-passport__page-foot">
+              <button type="button" class="gp-btn-primary gp-passport__cta" data-open-check-modal>
+                Зарегистрировать чек
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT PAGE: 5 Organic Passport Visa Stamp Spaces -->
+          <div class="gp-passport__page gp-passport__page--right">
+            <div class="gp-passport__page-top">
+              <span class="gp-passport__micro-label">ВИЗЫ И ШТАМПЫ КАТЕГОРИЙ</span>
+              <span class="gp-passport__serial">СТР. 05</span>
+            </div>
+
+            <div class="gp-passport__visas" role="group" aria-label="Штампы в ГипоПаспорте">
+              {visaSlots.map((slot) => (
+                <button
+                  type="button"
+                  class={`gp-passport__visa gp-passport__visa--${slot.tone}`}
+                  style={`--stamp-rot: ${slot.rot};`}
+                  data-drop-slot={slot.index}
+                  disabled
+                  aria-label={`Свободное место под штамп ${slot.index + 1}`}
+                >
+                  <span class="gp-passport__corners" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="gp-passport__visa-num" aria-hidden="true">{slot.num}</span>
+
+                  <!-- Tilted Circular Ink Stamp revealed on drop -->
+                  <span class="gp-passport__stamp-seal" aria-hidden="true">
+                    <span class="gp-passport__stamp-ring"></span>
+                    <img
+                      class="gp-passport__stamp-pack"
+                      data-slot-img
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="gp-passport__stamp-code" data-slot-code></span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div class="gp-passport__mrz" aria-hidden="true">
+              <span>P&lt;RUSGIPOPO&lt;&lt;PUZOLETIKI&lt;&lt;SOCHI&lt;PARK&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPassportDragBuilder } from '../../lib/passport/passportDragBuilder';
+  initPassportDragBuilder();
+</script>

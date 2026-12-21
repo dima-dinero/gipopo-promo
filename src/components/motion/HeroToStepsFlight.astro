@@ -1,0 +1,21 @@
+---
+import { assetUrl } from '../../utils/asset';
+import './HeroToStepsFlight.css';
+---
+
+<div class="flight-layer" data-flight-layer aria-hidden="true">
+  <div class="flight-actor" data-flight-actor>
+    <img
+      src={assetUrl('assets/3d/hippo_plane.png')}
+      alt=""
+      decoding="async"
+      class="flight-actor__img"
+    />
+  </div>
+</div>
+
+<script>
+  import { initHeroToStepsFlight } from '../../lib/motion/heroToStepsFlight';
+
+  initHeroToStepsFlight();
+</script>

@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .astro/
+_drafts/
 
 # Large source materials & design originals (kept locally)
 materials/

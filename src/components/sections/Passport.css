@@ -1,0 +1,780 @@
+/* Passport — Tactile Travel Passport on Open Sky (Flat UI) */
+
+.gp-passport__container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Open-Sky Floating Product Arc */
+.gp-passport__sky-arc {
+  width: 100%;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+  align-items: end;
+  margin-bottom: var(--space-4);
+}
+
+.gp-passport__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  background: transparent;
+  border: none;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+/* Graceful open-sky arch curvature above the passport */
+.gp-passport__item--pos-1,
+.gp-passport__item--pos-5 {
+  transform: translateY(18px);
+}
+
+.gp-passport__item--pos-2,
+.gp-passport__item--pos-4 {
+  transform: translateY(6px);
+}
+
+.gp-passport__item--pos-3 {
+  transform: translateY(0);
+}
+
+.gp-passport__item:active {
+  cursor: grabbing;
+}
+
+.gp-passport__item.is-dragging-source {
+  opacity: 0.22;
+}
+
+.gp-passport__item.is-added {
+  cursor: pointer;
+}
+
+.gp-passport__pack-stage {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gp-passport__pack {
+  max-height: 112px;
+  max-width: 116px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 20px rgba(0, 45, 114, 0.2));
+  transition: opacity var(--dur-base) var(--ease-standard), filter var(--dur-base) var(--ease-standard);
+}
+
+.gp-passport__pack--tray {
+  max-height: 102px;
+}
+
+.gp-passport__item.is-added .gp-passport__pack {
+  opacity: 0.32;
+  filter: grayscale(0.4) drop-shadow(0 8px 12px rgba(0, 45, 114, 0.1));
+}
+
+.gp-passport__item-check {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gp-green);
+  color: var(--gp-white);
+  border: 2.5px solid var(--gp-white);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__item.is-added .gp-passport__item-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.gp-passport__item-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--gp-blue-deep);
+  max-width: 126px;
+  text-wrap: balance;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__item.is-added .gp-passport__item-label {
+  color: var(--gp-green-dark);
+  opacity: 0.66;
+}
+
+/* Tactile Physical Travel Passport Centerpiece */
+.gp-passport__book-stage {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+}
+
+/* 3D Sochi Ticket peeking from upper-right spine and sliding out at 5/5 */
+.gp-passport__ticket {
+  position: absolute;
+  top: -34px;
+  right: 26px;
+  width: 142px;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.42;
+  transform: translate(0, 26px) rotate(12deg) scale(0.88);
+  filter: grayscale(0.35) drop-shadow(0 14px 20px rgba(0, 45, 114, 0.2));
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out);
+}
+
+.gp-passport__ticket.is-unlocked {
+  opacity: 1;
+  z-index: 4;
+  transform: translate(18px, -14px) rotate(7deg) scale(1.04);
+  filter: grayscale(0) drop-shadow(0 20px 28px rgba(0, 45, 114, 0.28));
+}
+
+/* Deep Gipopo Navy Leather Binding Cover (Flat Crisp Outline) */
+.gp-passport__cover {
+  position: relative;
+  z-index: 2;
+  padding: 11px 13px 14px;
+  border-radius: 26px;
+  background: linear-gradient(155deg, #063c8f 0%, #002d72 52%, #001f52 100%);
+  border: 2px solid rgba(255, 224, 130, 0.34);
+  outline: 0 solid transparent;
+  transition: border-color var(--dur-base) var(--ease-standard), outline-width var(--dur-base) var(--ease-standard), outline-color var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
+}
+
+.gp-passport__cover.is-drag-over {
+  border-color: rgba(143, 196, 82, 0.92);
+  outline: 4px solid rgba(100, 167, 11, 0.26);
+  transform: translateY(-2px);
+}
+
+.gp-passport__cover.is-complete {
+  border-color: rgba(255, 214, 79, 0.78);
+  outline: 4px solid rgba(255, 214, 79, 0.3);
+}
+
+/* Warm Ivory-Cream Spread Pages */
+.gp-passport__spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  border-radius: 17px;
+  overflow: hidden;
+  border: 1px solid rgba(132, 108, 68, 0.22);
+  background:
+    radial-gradient(circle at 18% 14%, #fffdf8 0%, transparent 48%),
+    linear-gradient(
+      90deg,
+      #fbf6ea 0%,
+      #fdf9f0 42%,
+      #f2e9d6 49.6%,
+      #e6dbc4 50%,
+      #f3ead8 50.6%,
+      #fdf9f1 58%,
+      #f9f3e4 100%
+    );
+}
+
+.gp-passport__watermark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Stitched Center Spine Gutter */
+.gp-passport__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 47.1%;
+  width: 26px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 45, 114, 0) 0%,
+    rgba(64, 48, 22, 0.09) 42%,
+    rgba(38, 28, 12, 0.16) 50%,
+    rgba(64, 48, 22, 0.08) 58%,
+    rgba(0, 45, 114, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+.gp-passport__spine::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  border-left: 1.5px dashed rgba(94, 72, 38, 0.28);
+}
+
+.gp-passport__page {
+  position: relative;
+  z-index: 2;
+  padding: 28px 32px 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gp-passport__page--left {
+  padding-right: 36px;
+}
+
+.gp-passport__page--right {
+  padding-left: 38px;
+}
+
+.gp-passport__page-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid rgba(0, 45, 114, 0.12);
+}
+
+.gp-passport__brand-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--gp-blue-deep);
+}
+
+.gp-passport__micro-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 45, 114, 0.56);
+}
+
+.gp-passport__serial {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(138, 102, 42, 0.84);
+}
+
+/* Authentic Passport ID Photo + Holder Fields */
+.gp-passport__id-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.gp-passport__photo-frame {
+  position: relative;
+  width: 88px;
+  height: 106px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #dff1ff 0%, #c8e7ff 100%);
+  border: 3px solid var(--gp-white);
+  outline: 1px solid rgba(0, 45, 114, 0.18);
+  user-select: none;
+  pointer-events: none;
+}
+
+.gp-passport__photo-img {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 174px;
+  max-width: none;
+  height: auto;
+  transform: translateX(-46%);
+  filter: drop-shadow(0 4px 8px rgba(0, 45, 114, 0.14));
+}
+
+.gp-passport__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.gp-passport__counter-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gp-passport__field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gp-passport__field-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(0, 45, 114, 0.48);
+}
+
+.gp-passport__field-value {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--gp-blue-deep);
+}
+
+.gp-passport__counter {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--gp-green-dark);
+}
+
+.gp-passport__divider {
+  margin: 22px 0 20px;
+  border-top: 1px dashed rgba(0, 45, 114, 0.16);
+}
+
+.gp-passport__reset {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--gp-ink-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.gp-passport__reset[hidden] {
+  display: none;
+}
+
+/* One-Line Live Reward Headline */
+.gp-passport__status {
+  margin: 0 0 18px;
+  min-height: 24px;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--gp-blue-deep);
+  text-wrap: balance;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__status[data-tier-level='1'],
+.gp-passport__status[data-tier-level='3'] {
+  color: var(--gp-green-dark);
+}
+
+.gp-passport__status[data-tier-level='5'] {
+  color: #b45309;
+}
+
+/* Horizontal 3-Dot Milestone Bar */
+.gp-passport__track-block {
+  margin-bottom: 26px;
+}
+
+.gp-passport__rail {
+  position: relative;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 45, 114, 0.11);
+  margin-bottom: 14px;
+}
+
+.gp-passport__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--gp-green) 0%, #8fc452 60%, var(--gp-orange) 100%);
+  transition: width var(--dur-base) var(--ease-standard);
+}
+
+.gp-passport__plane {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gp-blue-deep);
+  color: var(--gp-yellow);
+  border: 2.5px solid #fdf9f0;
+  display: grid;
+  place-items: center;
+  transition: left var(--dur-base) var(--ease-standard);
+}
+
+.gp-passport__milestones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.gp-passport__milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(0, 45, 114, 0.48);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(0, 45, 114, 0.18);
+  outline: 0 solid transparent;
+  transition: background-color var(--dur-fast) var(--ease-standard), outline-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__milestone.is-unlocked {
+  color: var(--gp-green-dark);
+}
+
+.gp-passport__milestone.is-unlocked .gp-passport__dot {
+  background: var(--gp-green);
+  transform: scale(1.15);
+  outline: 4px solid rgba(100, 167, 11, 0.22);
+}
+
+.gp-passport__milestone--5.is-unlocked {
+  color: #b45309;
+}
+
+.gp-passport__milestone--5.is-unlocked .gp-passport__dot {
+  background: var(--gp-orange);
+  outline: 4px solid rgba(255, 153, 0, 0.26);
+}
+
+.gp-passport__page-foot {
+  margin-top: auto;
+}
+
+.gp-passport__cta {
+  width: 100%;
+  padding: 15px 26px;
+  font-size: 15.5px;
+}
+
+/* RIGHT PAGE: 5 Organic Visa Stamp Spaces (3 top + 2 bottom centered) */
+.gp-passport__visas {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px 12px;
+  align-items: center;
+  justify-items: center;
+  margin: 6px 0 18px;
+  flex: 1;
+}
+
+.gp-passport__visa {
+  --stamp-ink: #046a38;
+  --stamp-rot: -5deg;
+  position: relative;
+  grid-column: span 2;
+  width: 122px;
+  height: 122px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.gp-passport__visa:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.gp-passport__visa:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+.gp-passport__visa--green { --stamp-ink: #046a38; }
+.gp-passport__visa--navy { --stamp-ink: #002d72; }
+.gp-passport__visa--gold { --stamp-ink: #c26a00; }
+.gp-passport__visa--emerald { --stamp-ink: #4d8a06; }
+.gp-passport__visa--berry { --stamp-ink: #b93d76; }
+
+.gp-passport__corners {
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__corners i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: rgba(0, 45, 114, 0.22);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__corners i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.gp-passport__corners i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.gp-passport__corners i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.gp-passport__corners i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.gp-passport__visa.is-next-target .gp-passport__corners {
+  transform: scale(1.06);
+}
+
+.gp-passport__visa.is-next-target .gp-passport__corners i {
+  border-color: var(--gp-green);
+}
+
+.gp-passport__visa-num {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  font-size: 16px;
+  color: rgba(0, 45, 114, 0.22);
+  transition: color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__visa.is-next-target .gp-passport__visa-num {
+  color: var(--gp-green);
+}
+
+.gp-passport__visa.is-filled {
+  cursor: pointer;
+}
+
+.gp-passport__visa.is-filled .gp-passport__corners,
+.gp-passport__visa.is-filled .gp-passport__visa-num {
+  opacity: 0;
+}
+
+/* Tilted Circular Travel Ink Stamp + Mini Packshot */
+.gp-passport__stamp-seal {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid var(--stamp-ink);
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 252, 244, 0.16) 72%
+  );
+  opacity: 0;
+  transform: rotate(var(--stamp-rot)) scale(1.22);
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+
+.gp-passport__stamp-ring {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.2px dashed var(--stamp-ink);
+  opacity: 0.58;
+}
+
+.gp-passport__visa.is-filled .gp-passport__stamp-seal {
+  opacity: 1;
+  transform: rotate(var(--stamp-rot)) scale(1);
+}
+
+.gp-passport__visa.is-just-dropped .gp-passport__stamp-seal {
+  transform: rotate(var(--stamp-rot)) scale(1.09);
+}
+
+.gp-passport__stamp-pack {
+  position: relative;
+  z-index: 2;
+  max-height: 62px;
+  max-width: 62px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-top: -4px;
+  filter: drop-shadow(0 6px 8px rgba(0, 45, 114, 0.16));
+}
+
+.gp-passport__stamp-pack.is-tray {
+  max-height: 56px;
+}
+
+.gp-passport__stamp-code {
+  position: relative;
+  z-index: 2;
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--stamp-ink);
+}
+
+.gp-passport__mrz {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: rgba(0, 45, 114, 0.34);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  user-select: none;
+}
+
+.gp-passport__item:focus-visible,
+.gp-passport__visa:focus-visible,
+.gp-passport__reset:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+@media (max-width: 960px) {
+  .gp-passport__sky-arc {
+    gap: var(--space-1);
+  }
+
+  .gp-passport__item--pos-1,
+  .gp-passport__item--pos-2,
+  .gp-passport__item--pos-4,
+  .gp-passport__item--pos-5 {
+    transform: none;
+  }
+
+  .gp-passport__spread {
+    grid-template-columns: 1fr;
+    background: linear-gradient(180deg, #fdf9f0 0%, #f6eedc 100%);
+  }
+
+  .gp-passport__spine {
+    display: none;
+  }
+
+  .gp-passport__page--left {
+    padding: 26px 24px 22px;
+    border-bottom: 1.5px dashed rgba(94, 72, 38, 0.24);
+  }
+
+  .gp-passport__page--right {
+    padding: 22px 24px 24px;
+  }
+
+  .gp-passport__ticket {
+    width: 112px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .gp-passport__sky-arc {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+  }
+
+  .gp-passport__pack-stage {
+    width: 92px;
+    height: 92px;
+  }
+
+  .gp-passport__pack {
+    max-height: 86px;
+    max-width: 90px;
+  }
+
+  .gp-passport__visa {
+    width: 96px;
+    height: 96px;
+  }
+
+  .gp-passport__stamp-pack {
+    max-height: 48px;
+    max-width: 48px;
+  }
+
+  .gp-passport__milestones {
+    flex-wrap: wrap;
+  }
+}

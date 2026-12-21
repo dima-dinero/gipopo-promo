@@ -1,0 +1,239 @@
+---
+import { assetUrl } from '../../utils/asset';
+import { WHO_DISCLAIMER } from '../../lib/products/productsCatalog';
+import './Steps.css';
+
+const stations = [
+  {
+    num: '01',
+    tone: 'navy',
+    title: 'Купите Gipopo',
+    desc: 'Готовые блюда, пюре, каши или снеки в любимом магазине.',
+    visual: 'products',
+  },
+  {
+    num: '02',
+    tone: 'green',
+    title: 'Загрузите чек',
+    desc: 'Отсканируйте QR-код или чек из приложения за +50 миль.',
+    visual: 'receipt',
+  },
+  {
+    num: '03',
+    tone: 'gold',
+    title: 'Летите за призами',
+    desc: 'Запускайте игровые рейсы и выиграйте поездку в Сочи Парк.',
+    visual: 'prize',
+  },
+] as const;
+---
+
+<section class="gp-section gp-steps" id="how-it-works" aria-labelledby="gp-steps-title">
+  <div class="container gp-steps__container">
+    <header class="gp-section-header">
+      <span class="gp-eyebrow">Маршрут участника</span>
+      <h2 id="gp-steps-title" class="gp-section-title">Как отправиться в полёт</h2>
+      <p class="gp-section-subtitle">
+        Три воздушных этапа от покупки детского питания Gipopo до игрового рейса и розыгрыша семейного путешествия
+      </p>
+    </header>
+
+    <div class="gp-steps__stage">
+      <!-- Curved golden-green flight trajectory connecting steps 01 → 02 → 03 -->
+      <svg
+        class="gp-steps__trajectory"
+        viewBox="0 0 1200 280"
+        fill="none"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="gpStepsRouteGrad" x1="120" y1="120" x2="1080" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#64A70B" stop-opacity="0.88" />
+            <stop offset="50%" stop-color="#FF9900" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#046A38" stop-opacity="0.86" />
+          </linearGradient>
+          <mask id="gpStepsRouteMask" maskUnits="userSpaceOnUse">
+            <path
+              data-flight-route-mask
+              d="M 180 122 C 325 66, 440 174, 600 164 C 760 154, 875 68, 1020 112"
+              stroke="#FFFFFF"
+              stroke-width="28"
+              stroke-linecap="round"
+            />
+          </mask>
+        </defs>
+
+        <!-- Subtle ghost guide curve visible while scroll-scrubbed flight draws the primary route -->
+        <path
+          class="gp-steps__route-ghost"
+          d="M 180 122 C 325 66, 440 174, 600 164 C 760 154, 875 68, 1020 112"
+          stroke="url(#gpStepsRouteGrad)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-dasharray="7 10"
+        />
+
+        <!-- Progressive reveal group synced with the Hippo Pilot -->
+        <g mask="url(#gpStepsRouteMask)">
+          <path
+            d="M 180 122 C 325 66, 440 174, 600 164 C 760 154, 875 68, 1020 112"
+            stroke="rgba(255, 255, 255, 0.8)"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <path
+            data-flight-route-path
+            d="M 180 122 C 325 66, 440 174, 600 164 C 760 154, 875 68, 1020 112"
+            stroke="url(#gpStepsRouteGrad)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-dasharray="7 10"
+          />
+        </g>
+
+        <!-- Airplane marker between Step 01 and Step 02 -->
+        <g class="gp-steps__marker" data-flight-marker="1" transform="translate(392, 128) rotate(17)">
+          <circle cx="0" cy="0" r="15" fill="#FFFFFF" fill-opacity="0.94" stroke="rgba(100, 167, 11, 0.3)" stroke-width="1.4" />
+          <path
+            d="M 7.5 0 L -4.5 -5.2 L -2.1 0 L -4.5 5.2 Z M -2.2 0 L -6.8 0"
+            fill="#64A70B"
+          />
+        </g>
+
+        <!-- Airplane marker between Step 02 and Step 03 -->
+        <g class="gp-steps__marker" data-flight-marker="2" transform="translate(808, 124) rotate(-17)">
+          <circle cx="0" cy="0" r="15" fill="#FFFFFF" fill-opacity="0.94" stroke="rgba(255, 153, 0, 0.36)" stroke-width="1.4" />
+          <path
+            d="M 7.5 0 L -4.5 -5.2 L -2.1 0 L -4.5 5.2 Z M -2.2 0 L -6.8 0"
+            fill="#FF9900"
+          />
+        </g>
+      </svg>
+
+      <ol class="gp-grid-12 gp-steps__route">
+        {stations.map((item, idx) => (
+          <li
+            class={`gp-steps__station gp-steps__station--${item.tone} gp-steps__station--pos-${idx + 1}`}
+            data-flight-station={idx + 1}
+          >
+            <div class="gp-steps__pedestal">
+              <div class="gp-steps__halo" aria-hidden="true"></div>
+              <img
+                src={assetUrl('assets/3d/cloud_cluster.png')}
+                alt=""
+                aria-hidden="true"
+                class={`gp-steps__cloud-3d ${idx === 1 ? 'gp-steps__cloud-3d--flip' : ''}`}
+              />
+
+              <span class="gp-steps__num" aria-hidden="true">{item.num}</span>
+
+              <div class={`gp-steps__art gp-steps__art--${item.visual}`} aria-hidden="true">
+                {item.visual === 'products' && (
+                  <div class="gp-steps__product-duo">
+                    <img
+                      src={assetUrl('assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png')}
+                      alt=""
+                      class="gp-steps__product-back"
+                    />
+                    <img
+                      src={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
+                      alt=""
+                      class="gp-steps__product-front"
+                    />
+                  </div>
+                )}
+
+                {item.visual === 'receipt' && (
+                  <img
+                    src={assetUrl('assets/3d/step_receipt_v2.png')}
+                    alt=""
+                    class="gp-steps__art-receipt"
+                  />
+                )}
+
+                {item.visual === 'prize' && (
+                  <img
+                    src={assetUrl('assets/3d/step_prize.png')}
+                    alt=""
+                    class="gp-steps__art-prize"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div class="gp-steps__content">
+              <h3 class="gp-steps__step-title">{item.title}</h3>
+              <p class="gp-steps__step-desc">{item.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="gp-steps__cta-wrap">
+      <button type="button" class="gp-btn-primary" data-open-check-modal>
+        Загрузить первый чек
+      </button>
+
+      <div class="gp-steps__legal-tip" data-steps-legal>
+        <button
+          type="button"
+          class="gp-steps__legal-trigger"
+          aria-expanded="false"
+          aria-controls="gp-steps-who-popover"
+          data-steps-legal-trigger
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span>Возрастные рекомендации и информация о питании</span>
+        </button>
+        <div
+          id="gp-steps-who-popover"
+          class="gp-steps__legal-popover"
+          role="region"
+          aria-label="Возрастные рекомендации и информация о питании"
+          data-steps-legal-popover
+          hidden
+        >
+          {WHO_DISCLAIMER}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const legalRoot = document.querySelector<HTMLElement>('[data-steps-legal]');
+  const trigger = legalRoot?.querySelector<HTMLButtonElement>('[data-steps-legal-trigger]');
+  const popover = legalRoot?.querySelector<HTMLElement>('[data-steps-legal-popover]');
+
+  if (legalRoot && trigger && popover) {
+    const setOpen = (open: boolean) => {
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      popover.hidden = !open;
+    };
+
+    trigger.addEventListener('click', () => {
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      setOpen(!isOpen);
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node | null;
+      if (target && !legalRoot.contains(target) && !popover.hidden) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !popover.hidden) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+</script>

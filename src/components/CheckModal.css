@@ -1,4 +1,4 @@
-/* Check Registration Modal Overlay */
+/* Check Registration Modal Overlay (Flat UI) */
 
 .check-modal[hidden] {
   display: none;
@@ -24,10 +24,10 @@
   position: relative;
   z-index: 2;
   width: min(490px, 100%);
-  padding: 32px;
-  border-radius: 28px;
-  background: #ffffff;
-  box-shadow: 0 28px 70px -16px rgba(0, 45, 114, 0.36);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--gp-white);
+  border: 1px solid var(--border-subtle);
 }
 
 .check-modal__close {
@@ -38,22 +38,23 @@
   height: 38px;
   display: grid;
   place-items: center;
-  border: none;
+  border: 1px solid var(--border-subtle);
   border-radius: 50%;
   background: #f1f6fb;
   color: var(--gp-blue-deep);
-  transition: background-color 0.18s ease;
 }
 
-.check-modal__close:hover {
-  background: #e1eef9;
+.check-modal__close:focus-visible {
+  outline: 2px solid var(--gp-blue-deep);
+  outline-offset: 2px;
 }
 
 .check-modal__badge {
   display: inline-block;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--gp-surface-mint);
+  border: 1px solid rgba(4, 106, 56, 0.14);
   color: var(--gp-green-dark);
   font-size: 12px;
   font-weight: 700;
@@ -86,7 +87,7 @@
   justify-content: space-between;
   padding: 10px 16px;
   background: var(--gp-blue-deep);
-  color: #ffffff;
+  color: var(--gp-white);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -112,6 +113,8 @@
 .check-modal__ticket-val {
   font-family: var(--font-display);
   letter-spacing: var(--tracking-display);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
   font-size: 17px;
   color: var(--gp-blue-deep);
 }
@@ -122,17 +125,5 @@
 
 .check-modal__primary {
   width: 100%;
-  padding: 15px 24px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--gp-green);
-  color: #ffffff;
   font-size: 15px;
-  font-weight: 700;
-  box-shadow: var(--shadow-cta);
-  transition: background-color 0.18s ease;
-}
-
-.check-modal__primary:hover {
-  background: var(--gp-green-dark);
 }
