@@ -5,6 +5,7 @@ import {
   MOTION_EASE,
   MOTION_STAGGER,
   prefersReducedMotion,
+  scheduleScrollTriggerRefresh,
 } from './motionTokens';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,13 +58,8 @@ export function initProductsReveal(): () => void {
     });
   };
 
-  let refreshRaf = 0;
   const scheduleRefresh = () => {
-    if (refreshRaf) cancelAnimationFrame(refreshRaf);
-    refreshRaf = requestAnimationFrame(() => {
-      refreshRaf = 0;
-      ScrollTrigger.refresh();
-    });
+    scheduleScrollTriggerRefresh(120);
   };
 
   const isAlreadyScrolledPast = (el: HTMLElement): boolean =>
@@ -82,7 +78,6 @@ export function initProductsReveal(): () => void {
     };
     sectionEl.addEventListener('gp:products-filtered', onFilteredReduced);
     return () => {
-      if (refreshRaf) cancelAnimationFrame(refreshRaf);
       sectionEl.removeEventListener('gp:products-filtered', onFilteredReduced);
     };
   }
@@ -260,7 +255,6 @@ export function initProductsReveal(): () => void {
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
 
   return () => {
-    if (refreshRaf) cancelAnimationFrame(refreshRaf);
     sectionEl.removeEventListener('gp:products-filtered', onProductsFiltered);
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     ctx?.revert();

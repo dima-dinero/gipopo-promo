@@ -23,7 +23,7 @@ const pillars: PodiumPillar[] = [
     title: 'Комфорт на борту',
     desc: 'Полезные подарки для комфортных поездок — каждую неделю',
     itemsSummary: 'Автокресла · Коляски · Чемоданы-каталки · Сертификаты',
-    image: 'assets/3d/prize_comfort.jpg',
+    image: 'assets/3d/prize_comfort.webp',
     imageAlt: 'Еженедельные призы: автокресла, коляски и чемоданы-каталки',
     imagePos: 'center 54%',
   },
@@ -34,7 +34,7 @@ const pillars: PodiumPillar[] = [
     title: '7 дней в Сочи Парке',
     desc: 'Перелёт, отель и билеты в Сочи Парк для семьи из 3 человек',
     itemsSummary: 'Перелёт туда-обратно · Отель на 7 дней · Билеты на троих',
-    image: 'assets/3d/sochi_park_view.jpg',
+    image: 'assets/3d/sochi_park_view.webp',
     imageAlt: 'Главный приз: семейное путешествие в Сочи Парк на 7 дней',
     imagePos: '40% center',
     isHero: true,
@@ -46,7 +46,7 @@ const pillars: PodiumPillar[] = [
     title: 'Подарки в ручной клади',
     desc: 'Полезные дорожные помощники для прогулок и путешествий',
     itemsSummary: 'Органайзеры · Поильники · Контейнеры · Нагрудники и игры',
-    image: 'assets/3d/prize_mass.jpg',
+    image: 'assets/3d/prize_mass.webp',
     imageAlt: 'Гарантированные подарки: органайзер, поильник, контейнер, нагрудник и наклейки',
     imagePos: 'center 52%',
   },
@@ -93,9 +93,12 @@ const pillars: PodiumPillar[] = [
                   <img
                     src={assetUrl(pillar.image)}
                     alt={pillar.imageAlt}
+                    width={pillar.isHero ? 1120 : 960}
+                    height={pillar.isHero ? 630 : 540}
                     class="gp-prizes__photo"
                     style={`object-position: ${pillar.imagePos};`}
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -109,10 +112,13 @@ const pillars: PodiumPillar[] = [
                 >
                   <div class="gp-prizes__ticket-float" data-prizes-ticket-float>
                     <img
-                      src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+                      src={assetUrl('assets/3d/sochi_ticket_3d.webp')}
                       alt=""
+                      width="560"
+                      height="339"
                       class="gp-prizes__ticket"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 </div>

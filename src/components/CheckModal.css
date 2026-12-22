@@ -161,6 +161,8 @@
   grid-template-columns: 1fr 1fr;
   margin-bottom: 14px;
   background: #edf6fe;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-color: rgba(0, 45, 114, 0.09);
 }
 

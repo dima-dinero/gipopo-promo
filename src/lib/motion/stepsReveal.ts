@@ -64,42 +64,17 @@ export function initStepsReveal(): () => void {
   }
 
   let ctx: gsap.Context | null = null;
-  let floatTweens: gsap.core.Tween[] = [];
   let floatsStarted = false;
-  let isSectionInView = false;
 
-  const pauseAmbientFloat = () => {
-    floatTweens.forEach((t) => t.pause());
+  const setInView = (active: boolean) => {
+    stepsEl.classList.toggle('is-in-view', active);
   };
 
   const startAmbientFloat = () => {
     if (prefersReducedMotion()) return;
     if (!floatsStarted) {
       floatsStarted = true;
-
-      floatWraps.forEach((wrap, idx) => {
-        const amp = idx === 1 ? -7 : -6;
-        const dur = 3.2 + idx * 0.35;
-        const delay = idx * 0.42;
-
-        floatTweens.push(
-          gsap.to(wrap, {
-            y: amp,
-            rotation: idx === 1 ? -1.1 : 1.1,
-            duration: dur,
-            delay,
-            ease: MOTION_EASE.drift,
-            yoyo: true,
-            repeat: -1,
-            paused: !isSectionInView,
-          }),
-        );
-      });
-      return;
-    }
-
-    if (isSectionInView) {
-      floatTweens.forEach((t) => t.play());
+      stepsEl.classList.add('is-floating');
     }
   };
 
@@ -195,28 +170,16 @@ export function initStepsReveal(): () => void {
   ctx = gsap.context(() => {
     // Pause ambient levitation cleanly whenever Block 2 is scrolled off-screen
     const stepsRect = stepsEl.getBoundingClientRect();
-    isSectionInView = stepsRect.top < window.innerHeight && stepsRect.bottom > 0;
+    setInView(stepsRect.top < window.innerHeight && stepsRect.bottom > 0);
 
     ScrollTrigger.create({
       trigger: stepsEl,
       start: 'top bottom',
       end: 'bottom top',
-      onEnter: () => {
-        isSectionInView = true;
-        if (floatsStarted) floatTweens.forEach((t) => t.play());
-      },
-      onEnterBack: () => {
-        isSectionInView = true;
-        if (floatsStarted) floatTweens.forEach((t) => t.play());
-      },
-      onLeave: () => {
-        isSectionInView = false;
-        pauseAmbientFloat();
-      },
-      onLeaveBack: () => {
-        isSectionInView = false;
-        pauseAmbientFloat();
-      },
+      onEnter: () => setInView(true),
+      onEnterBack: () => setInView(true),
+      onLeave: () => setInView(false),
+      onLeaveBack: () => setInView(false),
     });
 
     // 1. Header glides in cleanly on downward scroll into Block 2
@@ -236,7 +199,7 @@ export function initStepsReveal(): () => void {
         stageEl,
         'top 74%',
         MOTION_STAGGER.relaxed,
-        { y: 18, scale: 0.96 },
+        { y: 20, scale: 1 },
         startAmbientFloat,
       );
       if (trajectoryEl) {
@@ -257,7 +220,7 @@ export function initStepsReveal(): () => void {
           inner,
           'top 78%',
           0,
-          { y: 18, scale: 0.96 },
+          { y: 20, scale: 1 },
           idx === 0 ? startAmbientFloat : undefined,
         );
       });
@@ -289,12 +252,8 @@ export function initStepsReveal(): () => void {
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const onReducedMotionChange = (event: MediaQueryListEvent) => {
     if (event.matches) {
-      floatTweens.forEach((t) => t.kill());
-      floatTweens = [];
       floatsStarted = false;
-      if (floatWraps.length > 0) {
-        gsap.set(floatWraps, { clearProps: 'transform' });
-      }
+      stepsEl.classList.remove('is-floating', 'is-in-view');
       ctx?.revert();
       ctx = null;
       revealImmediately(allReveals);
@@ -303,11 +262,7 @@ export function initStepsReveal(): () => void {
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
 
   return () => {
-    floatTweens.forEach((t) => t.kill());
-    floatTweens = [];
-    if (floatWraps.length > 0) {
-      gsap.set(floatWraps, { clearProps: 'transform' });
-    }
+    stepsEl.classList.remove('is-floating', 'is-in-view');
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     ctx?.revert();
     ctx = null;

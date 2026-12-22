@@ -85,7 +85,6 @@ export function initPrizesReveal(): () => void {
   }
 
   let ctx: gsap.Context | null = null;
-  let ticketFloatTween: gsap.core.Tween | null = null;
   let isTicketRevealed = false;
   let isSectionInView = false;
 
@@ -97,19 +96,17 @@ export function initPrizesReveal(): () => void {
   };
 
   const pauseTicketFloat = (resetToZero = false) => {
-    if (!ticketFloatTween) return;
+    prizesEl.classList.remove('is-in-view');
     if (resetToZero) {
-      ticketFloatTween.pause(0);
-    } else {
-      ticketFloatTween.pause();
+      prizesEl.classList.remove('is-ticket-floating');
     }
   };
 
   const resumeTicketFloatIfReady = () => {
-    if (!ticketFloatTween || !isTicketRevealed || !isSectionInView || prefersReducedMotion()) {
+    if (!isTicketRevealed || !isSectionInView || prefersReducedMotion()) {
       return;
     }
-    ticketFloatTween.play();
+    prizesEl.classList.add('is-ticket-floating', 'is-in-view');
   };
 
   const resetSimpleGroup = (els: HTMLElement[], spec: ResetSpec) => {
@@ -192,7 +189,7 @@ export function initPrizesReveal(): () => void {
     if (heroPillar) {
       gsap.killTweensOf(heroPillar);
       heroPillar.classList.remove('is-revealed');
-      gsap.set(heroPillar, { autoAlpha: 0, y: 22, scale: 0.96 });
+      gsap.set(heroPillar, { autoAlpha: 0, y: 20 });
     }
     if (haloEl) {
       gsap.killTweensOf(haloEl);
@@ -221,7 +218,7 @@ export function initPrizesReveal(): () => void {
     if (pillar) {
       gsap.killTweensOf(pillar);
       pillar.classList.remove('is-revealed');
-      gsap.set(pillar, { autoAlpha: 0, y: 22, scale: 0.96 });
+      gsap.set(pillar, { autoAlpha: 0, y: 20 });
     }
     if (zoomEl) {
       gsap.killTweensOf(zoomEl);
@@ -306,22 +303,10 @@ export function initPrizesReveal(): () => void {
       gsap.set(allZoomEls, { scale: PHOTO_ZOOM_INITIAL_SCALE });
     }
 
-    // Isolated inner ambient levitation tween for the 3D Sochi ticket (paused while off-screen)
-    if (ticketFloatEl) {
-      ticketFloatTween = gsap.to(ticketFloatEl, {
-        y: -7,
-        rotation: -1.4,
-        duration: 3.4,
-        ease: MOTION_EASE.drift,
-        yoyo: true,
-        repeat: -1,
-        paused: true,
-      });
-    }
-
-    // Track whether the Prizes section is currently visible in the viewport for ticket levitation
+    // Track whether the Prizes section is currently visible in the viewport for pure-GPU CSS ticket levitation
     const sectionRect = prizesEl.getBoundingClientRect();
     isSectionInView = sectionRect.top < window.innerHeight && sectionRect.bottom > 0;
+    prizesEl.classList.toggle('is-in-view', isSectionInView);
 
     ScrollTrigger.create({
       trigger: prizesEl,
@@ -603,8 +588,7 @@ export function initPrizesReveal(): () => void {
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const onReducedMotionChange = (event: MediaQueryListEvent) => {
     if (event.matches) {
-      ticketFloatTween?.kill();
-      ticketFloatTween = null;
+      prizesEl.classList.remove('is-ticket-floating', 'is-in-view');
       ctx?.revert();
       ctx = null;
       revealEverythingStatic();
@@ -613,8 +597,7 @@ export function initPrizesReveal(): () => void {
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
 
   return () => {
-    ticketFloatTween?.kill();
-    ticketFloatTween = null;
+    prizesEl.classList.remove('is-ticket-floating', 'is-in-view');
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     ctx?.revert();
     ctx = null;

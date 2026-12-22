@@ -13,8 +13,8 @@ const FLOAT_PRESETS: Record<
   string,
   { y: number; x: number; rotation: number; duration: number; delay: number }
 > = {
-  spoon: { y: -8, x: 2.5, rotation: 2.2, duration: 3.1, delay: 0.1 },
-  jar: { y: -6.5, x: -2, rotation: -1.8, duration: 3.6, delay: 0.45 },
+  spoon: { y: -12, x: 4, rotation: 3.2, duration: 2.8, delay: 0.1 },
+  jar: { y: -10, x: -3.5, rotation: -2.6, duration: 3.2, delay: 0.4 },
 };
 
 /**
@@ -64,11 +64,10 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
   };
 
   let entranceTl: gsap.core.Timeline | null = null;
-  let floatTweens: gsap.core.Tween[] = [];
   let floatsStarted = false;
   let hasTriggered = false;
   let hasCompleted = false;
-  let inViewport = true;
+  let inViewport = false;
 
   const revealImmediately = () => {
     entranceTl?.kill();
@@ -82,46 +81,26 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
   };
 
   const pauseFloats = () => {
-    floatTweens.forEach((t) => t.pause());
+    sectionEl.classList.remove('is-in-view');
   };
 
   const resumeFloats = () => {
     if (prefersReducedMotion()) return;
     if (sectionEl.dataset.arcadeState !== 'ready' || !inViewport) return;
     if (!floatsStarted) {
-      startAmbientFloat();
-      return;
+      floatsStarted = true;
+      sectionEl.classList.add('is-floating');
     }
-    floatTweens.forEach((t) => t.resume());
+    sectionEl.classList.add('is-in-view');
   };
 
   const startAmbientFloat = () => {
     if (floatsStarted || prefersReducedMotion()) return;
     floatsStarted = true;
-
-    floatEls.forEach((el, idx) => {
-      const key = el.dataset.flightFloat ?? '';
-      const preset = FLOAT_PRESETS[key] ?? {
-        y: -6.5,
-        x: idx % 2 === 0 ? 2 : -2,
-        rotation: idx % 2 === 0 ? 1.8 : -1.8,
-        duration: 3.3 + idx * 0.35,
-        delay: idx * 0.3,
-      };
-
-      const tween = gsap.to(el, {
-        y: preset.y,
-        x: preset.x,
-        rotation: preset.rotation,
-        duration: preset.duration,
-        delay: preset.delay,
-        ease: MOTION_EASE.drift,
-        yoyo: true,
-        repeat: -1,
-        paused: sectionEl.dataset.arcadeState !== 'ready' || !inViewport,
-      });
-      floatTweens.push(tween);
-    });
+    sectionEl.classList.add('is-floating');
+    if (inViewport && sectionEl.dataset.arcadeState === 'ready') {
+      sectionEl.classList.add('is-in-view');
+    }
   };
 
   if (prefersReducedMotion()) {
@@ -140,7 +119,7 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
     hasTriggered = false;
     hasCompleted = false;
     allReveals.forEach((el) => el.classList.remove('is-revealed'));
-    if (cardEl) gsap.set(cardEl, { autoAlpha: 0, y: 22, scale: 0.96 });
+    if (cardEl) gsap.set(cardEl, { autoAlpha: 0, y: 20 });
     if (copyEls.length > 0) gsap.set(copyEls, { autoAlpha: 0, y: 14 });
     if (ctaEls.length > 0) gsap.set(ctaEls, { autoAlpha: 0, y: 14 });
     if (accentEls.length > 0) {
@@ -177,7 +156,6 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
         {
           autoAlpha: 1,
           y: 0,
-          scale: 1,
           duration: MOTION_DUR.enter,
         },
         0,
@@ -303,10 +281,8 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
       trigger = null;
       rearmTrigger?.kill();
       rearmTrigger = null;
-      floatTweens.forEach((t) => t.kill());
-      floatTweens = [];
       floatsStarted = false;
-      floatEls.forEach((el) => gsap.set(el, { clearProps: 'transform' }));
+      sectionEl.classList.remove('is-floating', 'is-in-view');
       revealImmediately();
     } else if (hasCompleted && sectionEl.dataset.arcadeState === 'ready' && inViewport) {
       startAmbientFloat();
@@ -321,8 +297,7 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
     rearmTrigger = null;
     entranceTl?.kill();
     entranceTl = null;
-    floatTweens.forEach((t) => t.kill());
-    floatTweens = [];
+    sectionEl.classList.remove('is-floating', 'is-in-view');
     intersectionObserver.disconnect();
     stateObserver.disconnect();
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);

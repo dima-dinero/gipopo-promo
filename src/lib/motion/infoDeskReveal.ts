@@ -5,6 +5,7 @@ import {
   MOTION_EASE,
   MOTION_STAGGER,
   prefersReducedMotion,
+  scheduleScrollTriggerRefresh,
 } from './motionTokens';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -74,13 +75,8 @@ export function initInfoDeskReveal(): () => void {
     });
   };
 
-  let refreshRaf = 0;
   const scheduleRefresh = () => {
-    if (refreshRaf) cancelAnimationFrame(refreshRaf);
-    refreshRaf = requestAnimationFrame(() => {
-      refreshRaf = 0;
-      ScrollTrigger.refresh();
-    });
+    scheduleScrollTriggerRefresh(150);
   };
 
   const isAlreadyScrolledPast = (el: HTMLElement): boolean =>
@@ -104,7 +100,6 @@ export function initInfoDeskReveal(): () => void {
     sectionEl.addEventListener('gp:info-winners-filtered', onReducedLayoutChange);
     sectionEl.addEventListener('gp:info-faq-toggle', onReducedLayoutChange);
     return () => {
-      if (refreshRaf) cancelAnimationFrame(refreshRaf);
       sectionEl.removeEventListener('gp:info-tab-change', onReducedLayoutChange);
       sectionEl.removeEventListener('gp:info-winners-filtered', onReducedLayoutChange);
       sectionEl.removeEventListener('gp:info-faq-toggle', onReducedLayoutChange);
@@ -245,11 +240,10 @@ export function initInfoDeskReveal(): () => void {
           },
         );
       } else {
-        // Live search / clear: keep already-visible rows steady, gently reveal newly shown ones
+        // Live search / clear: avoid forced getComputedStyle reads via gsap.getProperty
         const newlyVisible: HTMLElement[] = [];
         visibleRows.forEach((row) => {
-          const opacity = Number(gsap.getProperty(row, 'opacity'));
-          if (!row.classList.contains('is-revealed') || opacity < 0.99) {
+          if (!row.classList.contains('is-revealed')) {
             newlyVisible.push(row);
           } else {
             gsap.set(row, { autoAlpha: 1, y: 0 });
@@ -395,7 +389,6 @@ export function initInfoDeskReveal(): () => void {
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
 
   return () => {
-    if (refreshRaf) cancelAnimationFrame(refreshRaf);
     sectionEl.removeEventListener('gp:info-tab-change', onTabChange);
     sectionEl.removeEventListener('gp:info-winners-filtered', onWinnersFiltered);
     sectionEl.removeEventListener('gp:info-faq-toggle', onFaqToggle);

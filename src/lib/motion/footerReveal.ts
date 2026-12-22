@@ -9,36 +9,29 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface DomeGeometry {
-  rx: number;
-  ry: number;
-  cy: number;
+interface DomeTransformSpec {
+  startScaleX: number;
+  startScaleY: number;
+  startYPercent: number;
 }
 
-const DESKTOP_DOME: { start: DomeGeometry; end: DomeGeometry } = {
-  start: { rx: 24, ry: 48, cy: 106 },
-  end: { rx: 115, ry: 96, cy: 100 },
+// 100% GPU-composited equivalent of the original ellipse(24% 48% at 50% 106%) -> ellipse(115% 96% at 50% 100%)
+// Uses a border-radius: 50% solid P349 surface scaled purely on the compositor thread (zero clip-path repaint!)
+const DESKTOP_DOME: DomeTransformSpec = {
+  startScaleX: 0.21,
+  startScaleY: 0.5,
+  startYPercent: 3.1,
 };
 
-const MOBILE_DOME: { start: DomeGeometry; end: DomeGeometry } = {
-  start: { rx: 64, ry: 82, cy: 103 },
-  end: { rx: 190, ry: 98.5, cy: 100 },
+const MOBILE_DOME: DomeTransformSpec = {
+  startScaleX: 0.34,
+  startScaleY: 0.83,
+  startYPercent: 1.5,
 };
-
-function formatEllipse(g: DomeGeometry): string {
-  return `ellipse(${g.rx.toFixed(2)}% ${g.ry.toFixed(2)}% at 50% ${g.cy.toFixed(2)}%)`;
-}
 
 /**
  * Scroll-scrubbed expanding solid P349 (#046A38) green dome («зелёненький шарик»)
  * and Zero-FOUC downward-only content reveals for Block 8 (`#site-footer`).
- *
- * Geometry guarantees:
- * - `start: 'top bottom'`, `end: 'bottom bottom'`, `scrub: 0.7` ensures progress always
- *   reaches `1.0` at the bottom of the page across all viewport heights (720p, 1080p, 4K, mobile).
- * - Pure `clip-path: ellipse(...)` anchored at `cy: 106% -> 100%` keeps bottom corners
- *   100% flush with zero gaps underneath, and keeps the official `Gipopo NATURAL` logo
- *   strictly on 100% solid Pantone 349 C (#046A38).
  */
 export function initFooterReveal(): () => void {
   const footerEl = document.querySelector<HTMLElement>('#site-footer');
@@ -62,7 +55,7 @@ export function initFooterReveal(): () => void {
       el.classList.add('is-revealed');
     });
     if (domeEl) {
-      domeEl.style.clipPath = '';
+      gsap.set(domeEl, { x: 0, y: 0, xPercent: 0, yPercent: 0, scaleX: 1, scaleY: 1 });
     }
   };
 
@@ -85,59 +78,48 @@ export function initFooterReveal(): () => void {
     );
   };
 
-  // 1. Responsive Scroll-Scrubbed Expanding Green Dome
+  // 1. Responsive Scroll-Scrubbed Expanding Green Dome (100% GPU transform, zero clip-path!)
   if (domeEl) {
     mm = gsap.matchMedia();
 
-    const mountDomeScrub = (
-      spec: { start: DomeGeometry; end: DomeGeometry },
-      endTrigger: string,
-    ) => {
-      const domeState: DomeGeometry = { ...spec.start };
-      const applyDome = () => {
-        domeEl.style.clipPath = formatEllipse(domeState);
-      };
-
-      applyDome();
-
-      let domeTween: gsap.core.Tween | null = null;
-      domeTween = gsap.to(domeState, {
-        rx: spec.end.rx,
-        ry: spec.end.ry,
-        cy: spec.end.cy,
-        ease: 'power1.out',
-        onUpdate: applyDome,
-        scrollTrigger: {
-          trigger: footerEl,
-          start: 'top bottom',
-          end: endTrigger,
-          scrub: 0.55,
-          invalidateOnRefresh: true,
-          onRefresh: (self) => {
-            if (domeTween) {
-              domeTween.progress(self.progress);
-              applyDome();
-            }
+    const mountDomeScrub = (spec: DomeTransformSpec, endTrigger: string) => {
+      const domeTween = gsap.fromTo(
+        domeEl,
+        {
+          x: 0,
+          y: 0,
+          xPercent: 0,
+          yPercent: spec.startYPercent,
+          scaleX: spec.startScaleX,
+          scaleY: spec.startScaleY,
+        },
+        {
+          x: 0,
+          y: 0,
+          xPercent: 0,
+          yPercent: 0,
+          scaleX: 1,
+          scaleY: 1,
+          ease: 'power1.out',
+          scrollTrigger: {
+            trigger: footerEl,
+            start: 'top bottom',
+            end: endTrigger,
+            scrub: 0.45,
+            invalidateOnRefresh: true,
           },
         },
-      });
+      );
 
-      // Immediately sync initial dome state if page loaded already scrolled near/at bottom (e.g. #site-footer)
-      const st = domeTween.scrollTrigger;
       const initialFooterRect = footerEl.getBoundingClientRect();
       if (initialFooterRect.bottom <= window.innerHeight + 2) {
         domeTween.progress(1);
-        applyDome();
-      } else if (st && st.progress > 0) {
-        domeTween.progress(st.progress);
-        applyDome();
       }
 
       return () => {
-        domeTween?.scrollTrigger?.kill();
-        domeTween?.kill();
-        domeTween = null;
-        domeEl.style.clipPath = '';
+        domeTween.scrollTrigger?.kill();
+        domeTween.kill();
+        gsap.set(domeEl, { clearProps: 'transform' });
       };
     };
 

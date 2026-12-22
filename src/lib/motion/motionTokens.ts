@@ -1,3 +1,5 @@
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
 /**
  * Centralized Motion System Tokens (Single Source of Truth for GSAP)
  * Strictly synced with CSS custom properties in `src/styles/tokens.css`
@@ -29,6 +31,61 @@ export const MOTION_STAGGER = {
   relaxed: 0.1,
 } as const;
 
+let reducedMotionQuery: MediaQueryList | null = null;
+let cachedReducedMotion = false;
+
+function ensureReducedMotionCache(): void {
+  if (reducedMotionQuery || typeof window === 'undefined' || !window.matchMedia) return;
+  reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  cachedReducedMotion = reducedMotionQuery.matches;
+  reducedMotionQuery.addEventListener('change', (e) => {
+    cachedReducedMotion = e.matches;
+  });
+}
+
+/**
+ * Cached check for prefers-reduced-motion (zero repeated matchMedia allocations in hot rAF loops).
+ */
 export function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ensureReducedMotionCache();
+  return cachedReducedMotion;
+}
+
+/**
+ * Shared debounced ScrollTrigger.refresh() that NEVER fires mid-scroll
+ * (defers until scrolling has been idle for >= 180ms so active scroll never freezes!).
+ */
+let sharedRefreshTimer: number | null = null;
+let lastScrollEventMs = 0;
+let scrollTrackerBound = false;
+
+function ensureScrollTracker(): void {
+  if (scrollTrackerBound || typeof window === 'undefined') return;
+  scrollTrackerBound = true;
+  window.addEventListener(
+    'scroll',
+    () => {
+      lastScrollEventMs = performance.now();
+    },
+    { passive: true },
+  );
+}
+
+export function scheduleScrollTriggerRefresh(delayMs = 150): void {
+  if (typeof window === 'undefined') return;
+  ensureScrollTracker();
+  if (sharedRefreshTimer !== null) {
+    window.clearTimeout(sharedRefreshTimer);
+  }
+  const run = () => {
+    sharedRefreshTimer = null;
+    if (prefersReducedMotion()) return;
+    const sinceScroll = performance.now() - lastScrollEventMs;
+    if (sinceScroll < 180) {
+      sharedRefreshTimer = window.setTimeout(run, 180 - sinceScroll + 20);
+      return;
+    }
+    ScrollTrigger.refresh();
+  };
+  sharedRefreshTimer = window.setTimeout(run, delayMs);
 }

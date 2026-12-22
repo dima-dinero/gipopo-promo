@@ -8,8 +8,8 @@ import {
 
 /**
  * Orchestrates the synchronized Zero-FOUC entrance of the Navbar & Hero (~1.05s total)
- * followed by continuous weightless levitation for the Hippo Plane,
- * Winged Spoon, and Sochi Park Ticket.
+ * followed by expressive yet airy offscreen-paused levitation for the Hippo Plane,
+ * Winged Spoon, and Sochi Park Ticket, plus offscreen CSS cloud pausing.
  */
 export function initHeroEntrance(): () => void {
   const heroEl = document.querySelector<HTMLElement>('#hero');
@@ -51,55 +51,20 @@ export function initHeroEntrance(): () => void {
     return () => {};
   }
 
-  let floatTweens: gsap.core.Tween[] = [];
   let ctx: gsap.Context | null = null;
   let rafId = 0;
+  let isHeroInView = true;
+  let isModalLocked = document.documentElement.classList.contains('gp-scroll-locked');
+
+  const syncHeroAmbientPlayback = () => {
+    const active = isHeroInView && !document.hidden && !isModalLocked && !prefersReducedMotion();
+    heroEl.classList.toggle('is-offscreen', !active);
+  };
 
   const startAmbientFloat = () => {
     if (prefersReducedMotion()) return;
-
-    if (planeFloatEl) {
-      floatTweens.push(
-        gsap.to(planeFloatEl, {
-          y: -8,
-          rotation: 1.25,
-          duration: 3.4,
-          ease: MOTION_EASE.drift,
-          yoyo: true,
-          repeat: -1,
-        }),
-      );
-    }
-
-    if (spoonFloatEl) {
-      floatTweens.push(
-        gsap.to(spoonFloatEl, {
-          y: -9,
-          x: 3.5,
-          rotation: 2.0,
-          duration: 3.0,
-          delay: 0.25,
-          ease: MOTION_EASE.drift,
-          yoyo: true,
-          repeat: -1,
-        }),
-      );
-    }
-
-    if (ticketFloatEl) {
-      floatTweens.push(
-        gsap.to(ticketFloatEl, {
-          y: -7,
-          x: -3,
-          rotation: -1.25,
-          duration: 3.8,
-          delay: 0.45,
-          ease: MOTION_EASE.drift,
-          yoyo: true,
-          repeat: -1,
-        }),
-      );
-    }
+    heroEl.classList.add('is-floating');
+    syncHeroAmbientPlayback();
   };
 
   const runTimeline = () => {
@@ -118,7 +83,6 @@ export function initHeroEntrance(): () => void {
         },
       });
 
-      // 0.00s — Sunlit halo & modular navbar islands open smoothly together
       if (sunEl) {
         tl.to(
           sunEl,
@@ -145,7 +109,6 @@ export function initHeroEntrance(): () => void {
         );
       }
 
-      // 0.07s — Title lines + subtitle lift smoothly into place
       if (copyLines.length > 0) {
         tl.to(
           copyLines,
@@ -159,7 +122,6 @@ export function initHeroEntrance(): () => void {
         );
       }
 
-      // 0.14s — Center Hippo Pilot glides smoothly onto stage
       if (planeRevealEl) {
         tl.to(
           planeRevealEl,
@@ -176,7 +138,6 @@ export function initHeroEntrance(): () => void {
         );
       }
 
-      // 0.24s — Winged Spoon (left) & Sochi Park Ticket (right) join smoothly
       if (leftFlankEl) {
         tl.to(
           leftFlankEl,
@@ -209,7 +170,6 @@ export function initHeroEntrance(): () => void {
         );
       }
 
-      // 0.36s — Retail strip & primary "Зарегистрировать чек" CTA
       if (shelfItems.length > 0) {
         tl.to(
           shelfItems,
@@ -223,10 +183,30 @@ export function initHeroEntrance(): () => void {
         );
       }
 
-      // Start seamless buoyant levitation right as the Hero elements settle (~0.94s)
       tl.add(startAmbientFloat, 0.94);
     });
   };
+
+  // Pause Hero's 3 GSAP floats + 6 CSS clouds automatically whenever #hero leaves the viewport!
+  const heroObserver = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      isHeroInView = entry.isIntersecting;
+      syncHeroAmbientPlayback();
+    },
+    { rootMargin: '120px 0px', threshold: 0.01 },
+  );
+  heroObserver.observe(heroEl);
+
+  const onVisibilityChange = () => syncHeroAmbientPlayback();
+  const onScrollLock = (event: Event) => {
+    const custom = event as CustomEvent<{ locked?: boolean }>;
+    isModalLocked = Boolean(custom.detail?.locked);
+    syncHeroAmbientPlayback();
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('gp:scroll-lock', onScrollLock);
 
   rafId = window.requestAnimationFrame(runTimeline);
 
@@ -238,11 +218,7 @@ export function initHeroEntrance(): () => void {
   const onReducedMotionChange = (e: MediaQueryListEvent) => {
     if (e.matches) {
       window.cancelAnimationFrame(rafId);
-      floatTweens.forEach((t) => t.kill());
-      floatTweens = [];
-      if (floatTargets.length > 0) {
-        gsap.set(floatTargets, { clearProps: 'transform' });
-      }
+      heroEl.classList.remove('is-floating');
       ctx?.revert();
       allReveals.forEach((el) => {
         el.style.opacity = '1';
@@ -256,11 +232,10 @@ export function initHeroEntrance(): () => void {
 
   return () => {
     window.cancelAnimationFrame(rafId);
-    floatTweens.forEach((t) => t.kill());
-    floatTweens = [];
-    if (floatTargets.length > 0) {
-      gsap.set(floatTargets, { clearProps: 'transform' });
-    }
+    heroObserver.disconnect();
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('gp:scroll-lock', onScrollLock);
+    heroEl.classList.remove('is-floating', 'is-offscreen');
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     ctx?.revert();
   };

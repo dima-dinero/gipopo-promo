@@ -52,9 +52,12 @@ const visaSlots = [
                 <img
                   src={assetUrl(product.image)}
                   alt={product.imageAlt}
+                  width={product.imageWidth}
+                  height={product.imageHeight}
                   class={`gp-passport__pack ${product.isSquareTray ? 'gp-passport__pack--tray' : ''}`}
                   draggable="false"
                   loading="lazy"
+                  decoding="async"
                 />
               </span>
               <span class="gp-passport__item-check" aria-hidden="true">
@@ -74,13 +77,16 @@ const visaSlots = [
       <div class="gp-passport__book-stage">
         <!-- Protruding 3D Sochi Ticket sliding out of upper-right spine at 5/5 -->
         <img
-          src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+          src={assetUrl('assets/3d/sochi_ticket_3d.webp')}
           alt=""
           aria-hidden="true"
+          width="560"
+          height="339"
           class="gp-passport__ticket"
           data-drag-ticket
           draggable="false"
           loading="lazy"
+          decoding="async"
         />
 
         <div
@@ -126,11 +132,14 @@ const visaSlots = [
               <div class="gp-passport__id-row">
                 <div class="gp-passport__photo-frame" aria-hidden="true">
                   <img
-                    src={assetUrl('assets/3d/hippo_plane.png')}
+                    src={assetUrl('assets/3d/hippo_plane.webp')}
                     alt=""
+                    width="783"
+                    height="757"
                     class="gp-passport__photo-img"
                     draggable="false"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
 
@@ -220,7 +229,7 @@ const visaSlots = [
                     class={`gp-passport__visa gp-passport__visa--${slot.tone}`}
                     style={`--stamp-rot: ${slot.rot};`}
                     data-drop-slot={slot.index}
-                    data-reveal="scale"
+                    data-reveal="fade"
                     data-passport-slot={slot.index}
                     disabled
                     aria-label={`Свободное место под штамп ${slot.index + 1}`}

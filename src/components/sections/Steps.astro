@@ -117,9 +117,13 @@ const stations = [
               <div class="gp-steps__pedestal">
                 <div class="gp-steps__halo" aria-hidden="true"></div>
                 <img
-                  src={assetUrl('assets/3d/cloud_cluster.png')}
+                  src={assetUrl('assets/3d/cloud_cluster.webp')}
                   alt=""
                   aria-hidden="true"
+                  width="920"
+                  height="396"
+                  loading="lazy"
+                  decoding="async"
                   class={`gp-steps__cloud-3d ${idx === 1 ? 'gp-steps__cloud-3d--flip' : ''}`}
                 />
 
@@ -130,13 +134,21 @@ const stations = [
                     {item.visual === 'products' && (
                       <div class="gp-steps__product-duo">
                         <img
-                          src={assetUrl('assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png')}
+                          src={assetUrl('assets/products/GIPOPO_Junior_PASTA_chiken_mockup.webp')}
                           alt=""
+                          width="440"
+                          height="440"
+                          loading="lazy"
+                          decoding="async"
                           class="gp-steps__product-back"
                         />
                         <img
-                          src={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
+                          src={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.webp')}
                           alt=""
+                          width="440"
+                          height="440"
+                          loading="lazy"
+                          decoding="async"
                           class="gp-steps__product-front"
                         />
                       </div>
@@ -144,16 +156,24 @@ const stations = [
 
                     {item.visual === 'receipt' && (
                       <img
-                        src={assetUrl('assets/3d/step_receipt_v2.png')}
+                        src={assetUrl('assets/3d/step_receipt_v2.webp')}
                         alt=""
+                        width="380"
+                        height="512"
+                        loading="lazy"
+                        decoding="async"
                         class="gp-steps__art-receipt"
                       />
                     )}
 
                     {item.visual === 'prize' && (
                       <img
-                        src={assetUrl('assets/3d/step_prize.png')}
+                        src={assetUrl('assets/3d/step_prize.webp')}
                         alt=""
+                        width="480"
+                        height="460"
+                        loading="lazy"
+                        decoding="async"
                         class="gp-steps__art-prize"
                       />
                     )}

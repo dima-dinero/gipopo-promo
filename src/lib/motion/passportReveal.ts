@@ -75,7 +75,6 @@ export function initPassportReveal(): () => void {
   }
 
   let ctx: gsap.Context | null = null;
-  let floatTweens: gsap.core.Tween[] = [];
   let floatsInitialized = false;
   let isSectionInView = false;
 
@@ -89,39 +88,15 @@ export function initPassportReveal(): () => void {
 
   const startOrResumeArcFloats = () => {
     if (prefersReducedMotion() || !isSectionInView) return;
-
     if (!floatsInitialized) {
       floatsInitialized = true;
-      const presets = [
-        { y: -6, rot: -1.4, dur: 3.1, delay: 0.05 },
-        { y: -7.5, rot: 1.2, dur: 2.85, delay: 0.35 },
-        { y: -8, rot: -1.0, dur: 3.35, delay: 0.15 },
-        { y: -7, rot: 1.5, dur: 2.95, delay: 0.5 },
-        { y: -6, rot: 1.3, dur: 3.25, delay: 0.25 },
-      ];
-
-      floatWraps.forEach((wrap, idx) => {
-        const p = presets[idx % presets.length];
-        floatTweens.push(
-          gsap.to(wrap, {
-            y: p.y,
-            rotation: p.rot,
-            duration: p.dur,
-            delay: p.delay,
-            ease: MOTION_EASE.drift,
-            yoyo: true,
-            repeat: -1,
-          }),
-        );
-      });
-      return;
+      passportEl.classList.add('is-arc-floating');
     }
-
-    floatTweens.forEach((t) => t.play());
+    passportEl.classList.add('is-in-view');
   };
 
   const pauseArcFloats = () => {
-    floatTweens.forEach((t) => t.pause());
+    passportEl.classList.remove('is-in-view');
   };
 
   const resetSimpleGroup = (els: HTMLElement[], spec: ResetSpec) => {
@@ -273,8 +248,7 @@ export function initPassportReveal(): () => void {
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
-            duration: MOTION_DUR.hero,
+            duration: MOTION_DUR.enter,
             ease: MOTION_EASE.enter,
             onComplete: () => bookRevealEl.classList.add('is-revealed'),
           },
@@ -286,15 +260,14 @@ export function initPassportReveal(): () => void {
             visaSlotEls,
             {
               autoAlpha: 1,
-              scale: 1,
-              duration: MOTION_DUR.slow,
+              duration: MOTION_DUR.base,
               stagger: MOTION_STAGGER.tight,
               ease: MOTION_EASE.enter,
               onComplete: () => {
                 visaSlotEls.forEach((el) => el.classList.add('is-revealed'));
               },
             },
-            0.18,
+            0.16,
           );
         }
       };
@@ -305,10 +278,10 @@ export function initPassportReveal(): () => void {
         bookTl?.kill();
         bookTl = null;
         bookRevealEl.classList.remove('is-revealed');
-        gsap.set(bookRevealEl, { autoAlpha: 0, y: 22, scale: 0.96 });
+        gsap.set(bookRevealEl, { autoAlpha: 0, y: 20 });
         if (visaSlotEls.length > 0) {
           visaSlotEls.forEach((el) => el.classList.remove('is-revealed'));
-          gsap.set(visaSlotEls, { autoAlpha: 0, scale: 0.95 });
+          gsap.set(visaSlotEls, { autoAlpha: 0 });
         }
       };
 
@@ -332,9 +305,8 @@ export function initPassportReveal(): () => void {
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const onReducedMotionChange = (event: MediaQueryListEvent) => {
     if (event.matches) {
-      floatTweens.forEach((t) => t.kill());
-      floatTweens = [];
       floatsInitialized = false;
+      passportEl.classList.remove('is-arc-floating', 'is-in-view');
       ctx?.revert();
       ctx = null;
       revealEverythingStatic();
@@ -343,8 +315,7 @@ export function initPassportReveal(): () => void {
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
 
   return () => {
-    floatTweens.forEach((t) => t.kill());
-    floatTweens = [];
+    passportEl.classList.remove('is-arc-floating', 'is-in-view');
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     ctx?.revert();
     ctx = null;

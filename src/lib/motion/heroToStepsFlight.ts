@@ -123,22 +123,29 @@ function buildRouteArcTable(
 ): { table: ArcTable; startTangent: Point2D; endTangent: Point2D } {
   const scaleX = svgWidth / 1200;
   const scaleY = svgHeight / 280;
-  const samples: ArcSample[] = [];
+  const rawPts: Point2D[] = new Array(steps + 1);
+
+  // Sample path ONCE per step (65 DOM calls instead of 195!) and compute tangents via finite differences
+  for (let i = 0; i <= steps; i++) {
+    const pt = routePathEl.getPointAtLength((i / steps) * routeLength);
+    rawPts[i] = {
+      x: svgLeft + pt.x * scaleX,
+      y: svgTop + pt.y * scaleY - elevation,
+    };
+  }
+
+  const samples: ArcSample[] = new Array(steps + 1);
   let accumS = 0;
   let startTangent: Point2D = { x: 1, y: 0 };
   let endTangent: Point2D = { x: 1, y: 0 };
 
   for (let i = 0; i <= steps; i++) {
-    const uSvg = i / steps;
-    const len = uSvg * routeLength;
-    const pt = routePathEl.getPointAtLength(len);
-    const ptPrev = routePathEl.getPointAtLength(Math.max(0, len - 3));
-    const ptNext = routePathEl.getPointAtLength(Math.min(routeLength, len + 3));
+    const pPrev = rawPts[Math.max(0, i - 1)];
+    const pCurr = rawPts[i];
+    const pNext = rawPts[Math.min(steps, i + 1)];
 
-    const x = svgLeft + pt.x * scaleX;
-    const y = svgTop + pt.y * scaleY - elevation;
-    const dx = (ptNext.x - ptPrev.x) * scaleX;
-    const dy = (ptNext.y - ptPrev.y) * scaleY;
+    const dx = pNext.x - pPrev.x;
+    const dy = pNext.y - pPrev.y;
     const mag = Math.hypot(dx, dy) || 1;
     const rawDeg = Math.atan2(dy, dx) * (180 / Math.PI);
     const rotDeg = clamp(rawDeg * 0.56, -12.5, 13.5);
@@ -152,10 +159,10 @@ function buildRouteArcTable(
 
     if (i > 0) {
       const prev = samples[i - 1];
-      accumS += Math.hypot(x - prev.x, y - prev.y);
+      accumS += Math.hypot(pCurr.x - prev.x, pCurr.y - prev.y);
     }
 
-    samples.push({ x, y, rotDeg, s: accumS, uSvg });
+    samples[i] = { x: pCurr.x, y: pCurr.y, rotDeg, s: accumS, uSvg: i / steps };
   }
 
   return {
@@ -234,9 +241,16 @@ export function initHeroToStepsFlight(): () => void {
   let trajectorySvgEl: SVGSVGElement | null = null;
   let actorEl: HTMLElement | null = null;
   let stationEls: HTMLElement[] = [];
+  let stationArtEls: Array<HTMLElement | null> = [];
+  let stationCloudEls: Array<HTMLElement | null> = [];
   let markerEls: SVGGElement[] = [];
+  let lastRenderPhase: 'none' | 'before' | 'flying' | 'after' = 'none';
+  let lastStationProx: number[] = [];
+  let lastRouteDashLength = -1;
 
-  const measureGeometry = (): FlightGeometry | null => {
+  let lastGeomKey = '';
+
+  const measureGeometry = (force = false): FlightGeometry | null => {
     if (
       !canvasEl ||
       !heroEl ||
@@ -248,8 +262,6 @@ export function initHeroToStepsFlight(): () => void {
     }
 
     const canvasRect = canvasEl.getBoundingClientRect();
-    // Measure from untransformed layout anchor (.gp-hero__center) and offsetWidth so
-    // entrance/float/scroll-exit transforms never skew geometry calculations.
     const anchorRect = (heroCenterEl ?? heroPlaneEl).getBoundingClientRect();
     const planeWidth = heroPlaneEl.offsetWidth || anchorRect.width;
     const svgRect = trajectorySvgEl.getBoundingClientRect();
@@ -262,6 +274,12 @@ export function initHeroToStepsFlight(): () => void {
     ) {
       return null;
     }
+
+    const geomKey = `${Math.round(canvasRect.width)}|${Math.round(planeWidth)}|${Math.round(svgRect.left - canvasRect.left)}|${Math.round(svgRect.top - canvasRect.top)}|${Math.round(svgRect.width)}|${Math.round(svgRect.height)}`;
+    if (!force && geometry && geomKey === lastGeomKey) {
+      return geometry;
+    }
+    lastGeomKey = geomKey;
 
     const routeLength = routePathEl.getTotalLength();
     if (!Number.isFinite(routeLength) || routeLength <= 0) {
@@ -403,13 +421,37 @@ export function initHeroToStepsFlight(): () => void {
       stationEl.classList.toggle('is-passed', passed);
       stationEl.classList.toggle('is-active-station', isActive);
 
-      // Smooth Gaussian buoyancy lift for the 3D object & cloud pedestal as the Hippo flies overhead
+      // Direct GPU transform on art + cloud ONLY (zero CSS custom property cascade across entire station subtree!)
+      let nextProx = 0;
       if (isFlying) {
         const dist = Math.abs(planeX - cx);
-        const prox = dist < 340 ? Math.exp(-(dist * dist) / (2 * 135 * 135)) : 0;
-        stationEl.style.setProperty('--flyby-prox', prox.toFixed(3));
-      } else {
-        stationEl.style.setProperty('--flyby-prox', '0');
+        if (dist < 340) {
+          const raw = Math.exp(-(dist * dist) / (2 * 135 * 135));
+          nextProx = raw > 0.003 ? Math.round(raw * 200) / 200 : 0;
+        }
+      }
+      if (lastStationProx[idx] !== nextProx) {
+        lastStationProx[idx] = nextProx;
+        const artEl = stationArtEls[idx];
+        const cloudEl = stationCloudEls[idx];
+        if (artEl) {
+          if (nextProx === 0) {
+            artEl.style.transform = '';
+          } else {
+            const tiltSign = idx === 1 ? -2.2 : 2.2;
+            artEl.style.transform = `translate3d(0, ${(-10 * nextProx).toFixed(2)}px, 0) scale(${(1 + 0.048 * nextProx).toFixed(4)}) rotate(${(tiltSign * nextProx).toFixed(2)}deg)`;
+          }
+        }
+        if (cloudEl) {
+          const isFlip = idx === 1;
+          if (nextProx === 0) {
+            cloudEl.style.transform = '';
+          } else {
+            const s = (1 + 0.025 * nextProx).toFixed(4);
+            const sx = isFlip ? `-${s}` : s;
+            cloudEl.style.transform = `translate3d(-50%, ${(3.5 * nextProx).toFixed(2)}px, 0) scale(${sx}, ${s})`;
+          }
+        }
       }
     });
 
@@ -421,21 +463,34 @@ export function initHeroToStepsFlight(): () => void {
     }
   };
 
-  const renderFlight = (rawProgress: number) => {
+  const syncRouteDashArray = () => {
+    if (!routeMaskEl || !geometry) return;
+    if (lastRouteDashLength !== geometry.routeLength) {
+      lastRouteDashLength = geometry.routeLength;
+      routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
+    }
+  };
+
+  const renderFlight = (rawProgress: number, force = false) => {
     if (!geometry || !actorEl) return;
 
     const p = clamp(rawProgress, 0, 1);
     currentProgress = p;
+    syncRouteDashArray();
 
     // Completely off-screen left before entry
     if (p <= 0.001) {
+      if (!force && lastRenderPhase === 'before') return;
+      lastRenderPhase = 'before';
       const first = geometry.entryTable.samples[0];
+      if (actorEl.dataset.flightActive !== '0') {
+        actorEl.dataset.flightActive = '0';
+      }
       actorEl.style.opacity = '0';
       actorEl.style.visibility = 'hidden';
       actorEl.style.transform = `translate3d(${first.x.toFixed(2)}px, ${first.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${first.rotDeg.toFixed(2)}deg) scale(${geometry.guideScale.toFixed(4)})`;
 
       if (routeMaskEl) {
-        routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
         routeMaskEl.style.strokeDashoffset = `${geometry.routeLength}`;
       }
       applyStationHighlights(first.x, 0, false, false);
@@ -444,18 +499,24 @@ export function initHeroToStepsFlight(): () => void {
 
     // Completely off-screen right after full exit
     if (p >= 0.999) {
+      if (!force && lastRenderPhase === 'after') return;
+      lastRenderPhase = 'after';
       const last = geometry.exitTable.samples[geometry.exitTable.samples.length - 1];
+      if (actorEl.dataset.flightActive !== '0') {
+        actorEl.dataset.flightActive = '0';
+      }
       actorEl.style.opacity = '0';
       actorEl.style.visibility = 'hidden';
       actorEl.style.transform = `translate3d(${last.x.toFixed(2)}px, ${last.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${last.rotDeg.toFixed(2)}deg) scale(${geometry.guideScale.toFixed(4)})`;
 
       if (routeMaskEl) {
-        routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
         routeMaskEl.style.strokeDashoffset = '0';
       }
       applyStationHighlights(last.x, 1, false, true);
       return;
     }
+
+    lastRenderPhase = 'flying';
 
     // Uniform arc-length sampling across all 3 segments -> constant screen-pixel speed
     const dist = p * geometry.totalArcLength;
@@ -484,12 +545,14 @@ export function initHeroToStepsFlight(): () => void {
     // Subtle organic breathing scale across the wave without distorting perceived velocity
     const waveScale = geometry.guideScale * (1 + Math.sin(p * Math.PI * 2) * 0.018);
 
-    actorEl.style.visibility = 'visible';
-    actorEl.style.opacity = '1';
+    if (actorEl.dataset.flightActive !== '1') {
+      actorEl.dataset.flightActive = '1';
+      actorEl.style.visibility = 'visible';
+      actorEl.style.opacity = '1';
+    }
     actorEl.style.transform = `translate3d(${sample.x.toFixed(2)}px, ${sample.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${sample.rotDeg.toFixed(2)}deg) scale(${waveScale.toFixed(4)})`;
 
     if (routeMaskEl) {
-      routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
       routeMaskEl.style.strokeDashoffset = `${(geometry.routeLength * (1 - trailU)).toFixed(2)}`;
     }
 
@@ -509,7 +572,11 @@ export function initHeroToStepsFlight(): () => void {
 
     masterTrigger = null;
     geometry = null;
+    lastGeomKey = '';
     currentProgress = 0;
+    lastRenderPhase = 'none';
+    lastStationProx = [];
+    lastRouteDashLength = -1;
 
     // Restore Hero plane scroll wrapper & scene departure wrappers cleanly
     const planeScroll =
@@ -555,6 +622,10 @@ export function initHeroToStepsFlight(): () => void {
       steps.querySelectorAll<HTMLElement>('[data-flight-station]').forEach((el) => {
         el.classList.remove('is-passed', 'is-active-station');
         el.style.removeProperty('--flyby-prox');
+        const art = el.querySelector<HTMLElement>('.gp-steps__art');
+        const cloud = el.querySelector<HTMLElement>('.gp-steps__cloud-3d');
+        if (art) art.style.transform = '';
+        if (cloud) cloud.style.transform = '';
       });
       steps.querySelectorAll<SVGGElement>('[data-flight-marker]').forEach((el) => {
         el.classList.remove('is-passed');
@@ -577,6 +648,8 @@ export function initHeroToStepsFlight(): () => void {
     routeMaskEl = null;
     actorEl = null;
     stationEls = [];
+    stationArtEls = [];
+    stationCloudEls = [];
     markerEls = [];
 
     if (active) {
@@ -618,6 +691,8 @@ export function initHeroToStepsFlight(): () => void {
     }
 
     stationEls = Array.from(stepsEl.querySelectorAll<HTMLElement>('[data-flight-station]'));
+    stationArtEls = stationEls.map((el) => el.querySelector<HTMLElement>('.gp-steps__art'));
+    stationCloudEls = stationEls.map((el) => el.querySelector<HTMLElement>('.gp-steps__cloud-3d'));
     markerEls = Array.from(stepsEl.querySelectorAll<SVGGElement>('[data-flight-marker]'));
 
     geometry = measureGeometry();
@@ -827,7 +902,7 @@ export function initHeroToStepsFlight(): () => void {
           trigger: stepsEl,
           start: 'top 50%',
           end: 'bottom 82%',
-          scrub: 0.85,
+          scrub: 0.55,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             const fresh = measureGeometry();
@@ -835,7 +910,7 @@ export function initHeroToStepsFlight(): () => void {
               geometry = fresh;
               actorEl.style.width = `${fresh.heroPlaneWidth}px`;
             }
-            renderFlight(self.progress);
+            renderFlight(self.progress, true);
           },
         },
       });
@@ -845,7 +920,6 @@ export function initHeroToStepsFlight(): () => void {
 
     active = true;
     ScrollTrigger.refresh();
-    renderFlight(masterTrigger?.progress ?? currentProgress);
   };
 
   const scheduleSync = () => {
@@ -872,13 +946,8 @@ export function initHeroToStepsFlight(): () => void {
         scheduleSync();
         return;
       }
-      const fresh = measureGeometry();
-      if (fresh && actorEl) {
-        geometry = fresh;
-        actorEl.style.width = `${fresh.heroPlaneWidth}px`;
-      }
+      // Single pass: ScrollTrigger.refresh() triggers onRefresh -> measureGeometry() + renderFlight()
       ScrollTrigger.refresh();
-      renderFlight(masterTrigger?.progress ?? currentProgress);
     }, 120);
   };
 
@@ -892,13 +961,7 @@ export function initHeroToStepsFlight(): () => void {
 
   const handleWindowLoad = () => {
     if (active) {
-      const fresh = measureGeometry();
-      if (fresh && actorEl) {
-        geometry = fresh;
-        actorEl.style.width = `${fresh.heroPlaneWidth}px`;
-      }
       ScrollTrigger.refresh();
-      renderFlight(masterTrigger?.progress ?? currentProgress);
     } else {
       scheduleSync();
     }

@@ -6,21 +6,21 @@ const gateItems = [
   {
     lane: 0,
     theme: 'gold',
-    hoop: 'assets/3d/gate_hoop_gold.png',
+    hoop: 'assets/3d/gate_hoop_gold.webp',
     title: 'Сочи Парк · 7 дней',
     badge: 'Суперприз',
   },
   {
     lane: 1,
     theme: 'green',
-    hoop: 'assets/3d/gate_hoop_green.png',
+    hoop: 'assets/3d/gate_hoop_green.webp',
     title: 'Коляски и автокресла',
     badge: 'Рейс недели · ×2',
   },
   {
     lane: 2,
     theme: 'sky',
-    hoop: 'assets/3d/gate_hoop_sky.png',
+    hoop: 'assets/3d/gate_hoop_sky.webp',
     title: 'Подарки в дорогу',
     badge: 'Дорожный набор',
   },
@@ -33,13 +33,13 @@ const gateItems = [
   aria-labelledby="gp-game-title"
   data-sky-arcade
   data-arcade-state="ready"
-  data-asset-plane={assetUrl('assets/3d/hippo_plane.png')}
-  data-asset-pouch={assetUrl('assets/products/gipopo_pouch.png')}
-  data-asset-jar={assetUrl('assets/products/gipopo_jar.png')}
-  data-asset-porridge={assetUrl('assets/products/gipopo_porridge.png')}
-  data-asset-meal={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
-  data-asset-ticket={assetUrl('assets/3d/sochi_ticket_3d.png')}
-  data-asset-cloud={assetUrl('assets/3d/cloud_cluster.png')}
+  data-asset-plane={assetUrl('assets/3d/hippo_plane.webp')}
+  data-asset-pouch={assetUrl('assets/products/gipopo_pouch.webp')}
+  data-asset-jar={assetUrl('assets/products/gipopo_jar.webp')}
+  data-asset-porridge={assetUrl('assets/products/gipopo_porridge.webp')}
+  data-asset-meal={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.webp')}
+  data-asset-ticket={assetUrl('assets/3d/sochi_ticket_3d.webp')}
+  data-asset-cloud={assetUrl('assets/3d/cloud_cluster.webp')}
 >
   <!-- Transparent Edge-to-Edge Sky Canvas Sitting Directly on .sky-canvas (ZERO seams!) -->
   <canvas
@@ -58,8 +58,11 @@ const gateItems = [
         <img
           src={assetUrl(gate.hoop)}
           alt=""
-          class="gp-game__gate-hoop"
+          width="240"
+          height="296"
+          loading="lazy"
           decoding="async"
+          class="gp-game__gate-hoop"
         />
         <div class="gp-game__gate-label">
           <strong class="gp-game__gate-title">{gate.title}</strong>
@@ -147,10 +150,13 @@ const gateItems = [
         <div class="gp-game__accent-reveal" data-reveal="right" data-flight-reveal="accent">
           <div class="gp-game__accent-float" data-flight-float="spoon">
             <img
-              src={assetUrl('assets/3d/winged_spoon.png')}
+              src={assetUrl('assets/3d/winged_spoon.webp')}
               alt=""
-              class="gp-game__accent-img gp-game__accent-img--spoon"
+              width="480"
+              height="435"
+              loading="lazy"
               decoding="async"
+              class="gp-game__accent-img gp-game__accent-img--spoon"
             />
           </div>
         </div>
@@ -160,10 +166,13 @@ const gateItems = [
         <div class="gp-game__accent-reveal" data-reveal="right" data-flight-reveal="accent">
           <div class="gp-game__accent-float" data-flight-float="jar">
             <img
-              src={assetUrl('assets/products/gipopo_jar.png')}
+              src={assetUrl('assets/products/gipopo_jar.webp')}
               alt=""
-              class="gp-game__accent-img gp-game__accent-img--jar"
+              width="340"
+              height="401"
+              loading="lazy"
               decoding="async"
+              class="gp-game__accent-img gp-game__accent-img--jar"
             />
           </div>
         </div>

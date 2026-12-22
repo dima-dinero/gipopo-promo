@@ -148,27 +148,22 @@
   );
 }
 
-/* Real 3D Cloud Cluster pedestal grounding each 3D object */
+/* Real 3D Cloud Cluster pedestal grounding each 3D object (transform driven directly by JS during flyby — zero CSS var cascade!) */
 .gp-steps__cloud-3d {
   position: absolute;
   left: 50%;
   bottom: -4px;
-  transform: translate3d(-50%, calc(var(--flyby-prox, 0) * 3.5px), 0)
-    scale(calc(1 + var(--flyby-prox, 0) * 0.025));
+  transform: translate3d(-50%, 0, 0);
   width: 286px;
   max-width: none;
   height: auto;
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 18px 26px rgba(0, 45, 114, 0.13));
-  will-change: transform;
 }
 
 .gp-steps__cloud-3d--flip {
-  transform: translate3d(-50%, calc(var(--flyby-prox, 0) * 3.5px), 0)
-    scaleX(calc(-1 - var(--flyby-prox, 0) * 0.025))
-    scaleY(calc(1 + var(--flyby-prox, 0) * 0.025));
+  transform: translate3d(-50%, 0, 0) scaleX(-1);
 }
 
 /* Numbered Waypoint Badge (Flat Crisp Ring) */
@@ -238,21 +233,58 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  transform: translate3d(0, calc(var(--flyby-prox, 0) * -10px), 0)
-    scale(calc(1 + var(--flyby-prox, 0) * 0.048))
-    rotate(calc(var(--flyby-prox, 0) * var(--flyby-tilt, 2.2deg)));
+}
+
+.gp-steps.is-flight-active .gp-steps__art,
+.gp-steps.is-flight-active .gp-steps__cloud-3d {
   will-change: transform;
 }
 
-.gp-steps__station--pos-2 {
-  --flyby-tilt: -2.2deg;
+@keyframes gpStepsFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(1.8deg); }
+}
+
+@keyframes gpStepsFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -11.5px, 0) rotate(-1.8deg); }
 }
 
 .gp-steps__art-float {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.gp-steps.is-floating [data-steps-float='1'] {
+  animation: gpStepsFloatA 5.8s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.gp-steps.is-floating [data-steps-float='2'] {
+  animation: gpStepsFloatB 6.4s ease-in-out 0.38s infinite;
+  animation-play-state: paused;
+}
+
+.gp-steps.is-floating [data-steps-float='3'] {
+  animation: gpStepsFloatA 7.0s ease-in-out 0.76s infinite;
+  animation-play-state: paused;
+}
+
+.gp-steps.is-floating.is-in-view .gp-steps__art-float {
+  animation-play-state: running;
   will-change: transform;
+}
+
+html.gp-scroll-locked .gp-steps__art-float {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-steps__art-float {
+    animation: none !important;
+    will-change: auto !important;
+  }
 }
 
 .gp-steps__product-duo {
@@ -268,7 +300,7 @@
   width: 158px;
   height: auto;
   transform: rotate(9deg);
-  filter: drop-shadow(0 18px 22px rgba(0, 45, 114, 0.2));
+  filter: drop-shadow(0 6px 8px rgba(0, 45, 114, 0.14));
 }
 
 .gp-steps__product-front {
@@ -278,21 +310,21 @@
   width: 170px;
   height: auto;
   transform: rotate(-8deg);
-  filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.24));
+  filter: drop-shadow(0 7px 9px rgba(0, 45, 114, 0.17));
 }
 
 .gp-steps__art-receipt {
   width: 162px;
   height: auto;
   transform: translateY(-6px) rotate(-3deg);
-  filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.22));
+  filter: drop-shadow(0 7px 9px rgba(0, 45, 114, 0.15));
 }
 
 .gp-steps__art-prize {
   width: 214px;
   height: auto;
   transform: translateY(-6px);
-  filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.22));
+  filter: drop-shadow(0 7px 9px rgba(0, 45, 114, 0.15));
 }
 
 /* Open Editorial Typography */
@@ -413,9 +445,7 @@
   width: min(460px, calc(100vw - 48px));
   padding: 14px 18px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.98);
   border: 1px solid var(--border-subtle);
   font-size: 12.5px;
   line-height: 1.5;

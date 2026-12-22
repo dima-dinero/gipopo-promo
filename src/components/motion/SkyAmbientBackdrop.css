@@ -38,20 +38,9 @@
   visibility: visible;
 }
 
-/* Soft bottom fade before the expanding green footer dome */
+/* Band 7 (#info-desk) — clean fade without costly full-band alpha mask-image */
 .gp-sky-ambient__band--info {
-  mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 72%,
-    rgba(0, 0, 0, 0) 98%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 72%,
-    rgba(0, 0, 0, 0) 98%
-  );
+  overflow: hidden;
 }
 
 /* Pure CSS Atmospheric Light Washes */
@@ -126,88 +115,88 @@
   left: 0;
   pointer-events: none;
   user-select: none;
+  animation-play-state: paused;
+}
+
+.gp-sky-ambient__band.is-in-view .gp-sky-ambient__cloud-lane {
+  animation-play-state: running;
   will-change: transform;
+}
+
+html.gp-scroll-locked .gp-sky-ambient__cloud-lane {
+  animation-play-state: paused !important;
 }
 
 .gp-sky-ambient__cloud-lane--prizes-ltr {
   top: 4%;
   width: clamp(190px, 15.5vw, 255px);
   opacity: 0.44;
-  filter: blur(1.8px);
-  animation: gpAmbientCloudLtr 126s linear infinite;
-  animation-delay: -32s;
+  animation: gpAmbientCloudLtr 126s linear -32s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--prizes-rtl {
   top: 72%;
   width: clamp(210px, 17vw, 275px);
   opacity: 0.48;
-  filter: blur(0.8px);
-  animation: gpAmbientCloudRtl 112s linear infinite;
-  animation-delay: -74s;
+  animation: gpAmbientCloudRtl 112s linear -74s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--passport-rtl {
   top: 6%;
   width: clamp(180px, 14.8vw, 240px);
   opacity: 0.38;
-  filter: blur(2px);
-  animation: gpAmbientCloudRtl 138s linear infinite;
-  animation-delay: -82s;
+  animation: gpAmbientCloudRtl 138s linear -82s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--passport-ltr {
   top: 78%;
   width: clamp(195px, 16vw, 255px);
   opacity: 0.42;
-  filter: blur(1.4px);
-  animation: gpAmbientCloudLtr 122s linear infinite;
-  animation-delay: -18s;
+  animation: gpAmbientCloudLtr 122s linear -18s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--products-ltr {
   top: 10%;
   width: clamp(200px, 16.5vw, 265px);
   opacity: 0.42;
-  filter: blur(1.6px);
-  animation: gpAmbientCloudLtr 132s linear infinite;
-  animation-delay: -54s;
+  animation: gpAmbientCloudLtr 132s linear -54s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--products-rtl {
   top: 66%;
   width: clamp(185px, 15.2vw, 245px);
   opacity: 0.38;
-  filter: blur(1.2px);
-  animation: gpAmbientCloudRtl 118s linear infinite;
-  animation-delay: -96s;
+  animation: gpAmbientCloudRtl 118s linear -96s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--info-ltr-top {
   top: 7%;
   width: clamp(195px, 16vw, 260px);
   opacity: 0.44;
-  filter: blur(1.5px);
-  animation: gpAmbientCloudLtr 124s linear infinite;
-  animation-delay: -22s;
+  animation: gpAmbientCloudLtr 124s linear -22s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--info-rtl-mid {
   top: 44%;
   width: clamp(215px, 17.5vw, 280px);
   opacity: 0.46;
-  filter: blur(0.9px);
-  animation: gpAmbientCloudRtl 110s linear infinite;
-  animation-delay: -66s;
+  animation: gpAmbientCloudRtl 110s linear -66s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-lane--info-ltr-low {
   top: 74%;
   width: clamp(180px, 15vw, 240px);
   opacity: 0.36;
-  filter: blur(1.9px);
-  animation: gpAmbientCloudLtr 136s linear infinite;
-  animation-delay: -102s;
+  animation: gpAmbientCloudLtr 136s linear -102s infinite;
+  animation-play-state: paused;
 }
 
 .gp-sky-ambient__cloud-img {
@@ -228,10 +217,32 @@
   user-select: none;
 }
 
+@keyframes gpAmbientBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, var(--float-y, 9px), 0) rotate(var(--float-rot, 1.6deg));
+  }
+}
+
 .gp-sky-ambient__parallax,
 .gp-sky-ambient__float {
   width: 100%;
+}
+
+.gp-sky-ambient__float {
+  animation: gpAmbientBob var(--float-dur, 5.4s) ease-in-out var(--float-delay, 0s) infinite;
+  animation-play-state: paused;
+}
+
+.gp-sky-ambient__band.is-in-view .gp-sky-ambient__float {
+  animation-play-state: running;
   will-change: transform;
+}
+
+html.gp-scroll-locked .gp-sky-ambient__float {
+  animation-play-state: paused !important;
 }
 
 .gp-sky-ambient__3d-img {
@@ -240,7 +251,7 @@
   height: auto;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 16px 22px rgba(0, 45, 114, 0.12));
+  filter: drop-shadow(0 12px 16px rgba(0, 45, 114, 0.11));
 }
 
 .gp-sky-ambient__svg {
@@ -258,7 +269,6 @@
   right: clamp(14px, 3vw, 62px);
   width: clamp(104px, 9.2vw, 146px);
   opacity: 0.88;
-  filter: blur(0.35px);
 }
 
 .gp-sky-ambient__p-sparkles-l {
@@ -293,7 +303,6 @@
   left: clamp(12px, 2.8vw, 58px);
   width: clamp(76px, 6.8vw, 108px);
   opacity: 0.8;
-  filter: blur(0.6px);
 }
 
 .gp-sky-ambient__leaves-tilt-l {
@@ -305,7 +314,6 @@
   right: clamp(14px, 3vw, 62px);
   width: clamp(68px, 6vw, 96px);
   opacity: 0.7;
-  filter: blur(1px);
 }
 
 .gp-sky-ambient__leaves-tilt-r {
@@ -420,6 +428,7 @@
 
   .gp-sky-ambient__parallax,
   .gp-sky-ambient__float {
+    animation: none !important;
     transform: none !important;
     will-change: auto !important;
   }

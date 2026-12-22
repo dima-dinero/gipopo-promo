@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/ui.css';
 import '../styles/motion.css';
 import { assetUrl } from '../utils/asset';
+import sansRoundedWoff2 from '../assets/fonts/SansRoundedC.woff2?url';
 
 interface Props {
   title?: string;
@@ -78,6 +79,8 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
+    <link rel="preload" as="font" type="font/woff2" href={sansRoundedWoff2} crossorigin />
+    <link rel="preload" as="image" type="image/webp" href={assetUrl('assets/3d/hippo_plane.webp')} fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -98,6 +101,42 @@ const jsonLd = {
 
       initSmoothScroll();
       initCursorDomeHover();
+
+      // Gently pre-decode below-the-fold WebP images during idle time after load so
+      // scrolling into Steps, FlightGame, Prizes & Passport has ZERO decode/GPU-upload freezes!
+      const warmLazyImages = () => {
+        const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')).filter((img) => {
+          if (img.closest('[hidden]')) return false;
+          const style = window.getComputedStyle(img);
+          return style.display !== 'none';
+        });
+        let idx = 0;
+        const step = () => {
+          if (idx >= imgs.length) return;
+          const img = imgs[idx++];
+          img.loading = 'eager';
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {});
+          }
+          window.setTimeout(step, 70);
+        };
+        step();
+      };
+
+      const scheduleWarm = () => {
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+        if (ric) {
+          ric(warmLazyImages, { timeout: 1500 });
+        } else {
+          window.setTimeout(warmLazyImages, 600);
+        }
+      };
+
+      if (document.readyState === 'complete') {
+        scheduleWarm();
+      } else {
+        window.addEventListener('load', scheduleWarm, { once: true });
+      }
     </script>
   </body>
 </html>

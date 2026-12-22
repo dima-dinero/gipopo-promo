@@ -61,8 +61,11 @@ import './Products.css';
             <img
               src={assetUrl(product.image)}
               alt={product.imageAlt}
+              width={product.imageWidth}
+              height={product.imageHeight}
               class={`gp-products__pack gp-products__pack--${product.packShape}`}
               loading="lazy"
+              decoding="async"
             />
           </div>
 

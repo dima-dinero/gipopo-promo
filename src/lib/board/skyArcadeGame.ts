@@ -243,6 +243,138 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
+// Pre-rendered offscreen sprite caches (ZERO per-frame shadowBlur or createRadialGradient!)
+let cachedStormCloudCanvas: HTMLCanvasElement | null = null;
+let cachedTicketAuraCanvas: HTMLCanvasElement | null = null;
+let cachedProductAuraCanvas: HTMLCanvasElement | null = null;
+
+function getStormCloudSprite(): HTMLCanvasElement | null {
+  if (cachedStormCloudCanvas || typeof document === 'undefined') return cachedStormCloudCanvas;
+  const cw = 260;
+  const ch = 170;
+  const c = document.createElement('canvas');
+  c.width = cw;
+  c.height = ch;
+  const g = c.getContext('2d');
+  if (!g) return null;
+
+  g.translate(cw * 0.5, ch * 0.46);
+  const rx = 92;
+  const ry = 54;
+
+  g.save();
+  g.shadowColor = 'rgba(18, 36, 68, 0.24)';
+  g.shadowBlur = 18;
+  g.shadowOffsetY = 8;
+
+  g.beginPath();
+  g.arc(-rx * 0.52, ry * 0.08, ry * 0.52, Math.PI * 0.5, Math.PI * 1.48);
+  g.arc(-rx * 0.22, -ry * 0.26, ry * 0.62, Math.PI * 1.05, Math.PI * 1.88);
+  g.arc(rx * 0.22, -ry * 0.22, ry * 0.56, Math.PI * 1.15, Math.PI * 1.95);
+  g.arc(rx * 0.54, ry * 0.08, ry * 0.48, Math.PI * 1.45, Math.PI * 0.5);
+  g.closePath();
+
+  const bodyGrad = g.createLinearGradient(0, -ry * 0.9, 0, ry * 0.72);
+  bodyGrad.addColorStop(0, '#5376AB');
+  bodyGrad.addColorStop(0.45, '#3B5B8E');
+  bodyGrad.addColorStop(1, '#27406D');
+  g.fillStyle = bodyGrad;
+  g.fill();
+  g.restore();
+
+  g.beginPath();
+  g.arc(-rx * 0.22, -ry * 0.26, ry * 0.57, Math.PI * 1.18, Math.PI * 1.78);
+  g.strokeStyle = 'rgba(220, 238, 255, 0.52)';
+  g.lineWidth = 3.2;
+  g.lineCap = 'round';
+  g.stroke();
+
+  g.beginPath();
+  g.arc(rx * 0.22, -ry * 0.22, ry * 0.51, Math.PI * 1.25, Math.PI * 1.82);
+  g.strokeStyle = 'rgba(220, 238, 255, 0.42)';
+  g.lineWidth = 2.6;
+  g.lineCap = 'round';
+  g.stroke();
+
+  const innerShade = g.createRadialGradient(-rx * 0.08, ry * 0.22, ry * 0.1, 0, ry * 0.22, rx * 0.72);
+  innerShade.addColorStop(0, 'rgba(20, 38, 72, 0.24)');
+  innerShade.addColorStop(1, 'rgba(20, 38, 72, 0)');
+  g.fillStyle = innerShade;
+  g.beginPath();
+  g.ellipse(0, ry * 0.16, rx * 0.72, ry * 0.34, 0, 0, Math.PI * 2);
+  g.fill();
+
+  g.save();
+  g.translate(rx * 0.02, ry * 0.44);
+  g.beginPath();
+  g.moveTo(6, -12);
+  g.lineTo(-9, 8);
+  g.lineTo(1.5, 8);
+  g.lineTo(-4.5, 27);
+  g.lineTo(15, 3);
+  g.lineTo(4.5, 3);
+  g.closePath();
+  g.shadowColor = 'rgba(255, 196, 0, 0.45)';
+  g.shadowBlur = 12;
+  g.fillStyle = '#FFE600';
+  g.fill();
+  g.lineWidth = 2.2;
+  g.lineJoin = 'round';
+  g.strokeStyle = '#FF9900';
+  g.stroke();
+  g.restore();
+
+  cachedStormCloudCanvas = c;
+  return c;
+}
+
+function getCollectibleAuraSprite(isTicket: boolean): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  if (isTicket && cachedTicketAuraCanvas) return cachedTicketAuraCanvas;
+  if (!isTicket && cachedProductAuraCanvas) return cachedProductAuraCanvas;
+
+  const size = 128;
+  const r = size * 0.5;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const g = c.getContext('2d');
+  if (!g) return null;
+
+  const aura = g.createRadialGradient(r, r, 4, r, r, r);
+  if (isTicket) {
+    aura.addColorStop(0, 'rgba(255, 230, 0, 0.48)');
+    aura.addColorStop(0.58, 'rgba(255, 184, 0, 0.18)');
+    aura.addColorStop(1, 'rgba(255, 230, 0, 0)');
+  } else {
+    aura.addColorStop(0, 'rgba(255, 255, 255, 0.84)');
+    aura.addColorStop(0.55, 'rgba(143, 196, 82, 0.2)');
+    aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  }
+  g.fillStyle = aura;
+  g.beginPath();
+  g.arc(r, r, r, 0, Math.PI * 2);
+  g.fill();
+
+  if (isTicket) cachedTicketAuraCanvas = c;
+  else cachedProductAuraCanvas = c;
+  return c;
+}
+
+function compactInPlace<T>(arr: T[], keep: (item: T) => boolean): void {
+  let write = 0;
+  for (let read = 0; read < arr.length; read++) {
+    const item = arr[read];
+    if (keep(item)) {
+      arr[write++] = item;
+    }
+  }
+  arr.length = write;
+}
+
+const KITE_BOW_COLORS = ['#FFE600', '#F59BC0', '#64A70B'] as const;
+const KITE_BOW_TS = [0.34, 0.66, 0.94] as const;
+
 function drawStormCloudSprite(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -251,85 +383,13 @@ function drawStormCloudSprite(
   height: number,
   alpha = 1,
 ): void {
+  const sprite = getStormCloudSprite();
+  if (!sprite) return;
+  const drawW = width * 1.41;
+  const drawH = height * 1.57;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.translate(cx, cy);
-
-  const rx = width * 0.5;
-  const ry = height * 0.5;
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(18, 36, 68, 0.24)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetY = 8;
-
-  ctx.beginPath();
-  ctx.arc(-rx * 0.52, ry * 0.08, ry * 0.52, Math.PI * 0.5, Math.PI * 1.48);
-  ctx.arc(-rx * 0.22, -ry * 0.26, ry * 0.62, Math.PI * 1.05, Math.PI * 1.88);
-  ctx.arc(rx * 0.22, -ry * 0.22, ry * 0.56, Math.PI * 1.15, Math.PI * 1.95);
-  ctx.arc(rx * 0.54, ry * 0.08, ry * 0.48, Math.PI * 1.45, Math.PI * 0.5);
-  ctx.closePath();
-
-  const bodyGrad = ctx.createLinearGradient(0, -ry * 0.9, 0, ry * 0.72);
-  bodyGrad.addColorStop(0, '#5376AB');
-  bodyGrad.addColorStop(0.45, '#3B5B8E');
-  bodyGrad.addColorStop(1, '#27406D');
-  ctx.fillStyle = bodyGrad;
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(-rx * 0.22, -ry * 0.26, ry * 0.57, Math.PI * 1.18, Math.PI * 1.78);
-  ctx.strokeStyle = 'rgba(220, 238, 255, 0.52)';
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = 'round';
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(rx * 0.22, -ry * 0.22, ry * 0.51, Math.PI * 1.25, Math.PI * 1.82);
-  ctx.strokeStyle = 'rgba(220, 238, 255, 0.42)';
-  ctx.lineWidth = 2;
-  ctx.lineCap = 'round';
-  ctx.stroke();
-
-  const innerShade = ctx.createRadialGradient(
-    -rx * 0.08,
-    ry * 0.22,
-    ry * 0.1,
-    0,
-    ry * 0.22,
-    rx * 0.72,
-  );
-  innerShade.addColorStop(0, 'rgba(20, 38, 72, 0.24)');
-  innerShade.addColorStop(1, 'rgba(20, 38, 72, 0)');
-  ctx.fillStyle = innerShade;
-  ctx.beginPath();
-  ctx.ellipse(0, ry * 0.16, rx * 0.72, ry * 0.34, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(rx * 0.02, ry * 0.44);
-  ctx.beginPath();
-  ctx.moveTo(4, -8);
-  ctx.lineTo(-6, 5);
-  ctx.lineTo(1, 5);
-  ctx.lineTo(-3, 18);
-  ctx.lineTo(10, 2);
-  ctx.lineTo(3, 2);
-  ctx.closePath();
-
-  ctx.shadowColor = 'rgba(255, 196, 0, 0.45)';
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = '#FFE600';
-  ctx.fill();
-  ctx.lineWidth = 1.6;
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#FF9900';
-  ctx.stroke();
-  ctx.restore();
-
+  ctx.drawImage(sprite, cx - drawW * 0.5, cy - drawH * 0.46, drawW, drawH);
   ctx.restore();
 }
 
@@ -372,8 +432,8 @@ function drawSkyKiteSprite(
   ctx.strokeStyle = 'rgba(0, 45, 114, 0.55)';
   ctx.stroke();
 
-  const bowColors = ['#FFE600', '#F59BC0', '#64A70B'];
-  [0.34, 0.66, 0.94].forEach((t, idx) => {
+  for (let idx = 0; idx < KITE_BOW_TS.length; idx++) {
+    const t = KITE_BOW_TS[idx];
     const u = 1 - t;
     const bx =
       u * u * u * tailStartX +
@@ -389,7 +449,7 @@ function drawSkyKiteSprite(
     ctx.save();
     ctx.translate(bx, by);
     ctx.rotate(sway * 0.28 + idx * 0.3);
-    ctx.fillStyle = bowColors[idx];
+    ctx.fillStyle = KITE_BOW_COLORS[idx];
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(-7, -4.5);
@@ -405,15 +465,12 @@ function drawSkyKiteSprite(
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.restore();
-  });
+  }
   ctx.restore();
 
-  // 2. Vivid 4-Quadrant Toy Kite Diamond Body (Brandbook accents)
+  // 2. Vivid 4-Quadrant Toy Kite Diamond Body (zero shadowBlur!)
   ctx.save();
   ctx.rotate(tilt);
-  ctx.shadowColor = 'rgba(0, 45, 114, 0.22)';
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 7;
 
   const topPt = { x: 0, y: -kh * 0.56 };
   const rightPt = { x: kw * 0.54, y: -kh * 0.08 };
@@ -421,13 +478,14 @@ function drawSkyKiteSprite(
   const leftPt = { x: -kw * 0.54, y: -kh * 0.08 };
   const centerPt = { x: 0, y: -kh * 0.08 };
 
+  // Lightweight crisp shadow offset instead of expensive 16px shadowBlur
   ctx.beginPath();
-  ctx.moveTo(topPt.x, topPt.y);
-  ctx.lineTo(rightPt.x, rightPt.y);
-  ctx.lineTo(botPt.x, botPt.y);
-  ctx.lineTo(leftPt.x, leftPt.y);
+  ctx.moveTo(topPt.x, topPt.y + 7);
+  ctx.lineTo(rightPt.x, rightPt.y + 7);
+  ctx.lineTo(botPt.x, botPt.y + 7);
+  ctx.lineTo(leftPt.x, leftPt.y + 7);
   ctx.closePath();
-  ctx.fillStyle = '#FF9900';
+  ctx.fillStyle = 'rgba(0, 45, 114, 0.14)';
   ctx.fill();
   ctx.restore();
 
@@ -644,7 +702,18 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   let lastObstacleKind: ObstacleKind | null = null;
   let lastCollectibleLane = -1;
 
-  // Preload real 3D PNG & photo assets via data-asset-* attributes
+  // Defer loading game collectibles/clouds until #flight-board approaches viewport (preserves Hero LCP!)
+  let gameAssetsRequested = false;
+  const assets: LoadedAssets = {
+    plane: null,
+    pouch: null,
+    jar: null,
+    porridge: null,
+    meal: null,
+    ticket: null,
+    cloud: null,
+  };
+
   const handleAssetLoaded = (): void => {
     if (phase === 'ready') {
       drawReadyScene();
@@ -655,35 +724,56 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     }
   };
 
-  const assets: LoadedAssets = {
-    plane: loadImage(rootEl.dataset.assetPlane, handleAssetLoaded),
-    pouch: loadImage(rootEl.dataset.assetPouch, handleAssetLoaded),
-    jar: loadImage(rootEl.dataset.assetJar, handleAssetLoaded),
-    porridge: loadImage(rootEl.dataset.assetPorridge, handleAssetLoaded),
-    meal: loadImage(rootEl.dataset.assetMeal, handleAssetLoaded),
-    ticket: loadImage(rootEl.dataset.assetTicket, handleAssetLoaded),
-    cloud: loadImage(rootEl.dataset.assetCloud, handleAssetLoaded),
+  const ensureGameAssetsLoaded = (): void => {
+    if (gameAssetsRequested) return;
+    gameAssetsRequested = true;
+    assets.plane = loadImage(rootEl.dataset.assetPlane, handleAssetLoaded);
+    assets.pouch = loadImage(rootEl.dataset.assetPouch, handleAssetLoaded);
+    assets.jar = loadImage(rootEl.dataset.assetJar, handleAssetLoaded);
+    assets.porridge = loadImage(rootEl.dataset.assetPorridge, handleAssetLoaded);
+    assets.meal = loadImage(rootEl.dataset.assetMeal, handleAssetLoaded);
+    assets.ticket = loadImage(rootEl.dataset.assetTicket, handleAssetLoaded);
+    assets.cloud = loadImage(rootEl.dataset.assetCloud, handleAssetLoaded);
+    if (!prefersReducedMotion()) {
+      void preloadHippoRigAssets();
+    }
   };
 
   const unsubHippoRig = onHippoRigReady(handleAssetLoaded);
-  if (!prefersReducedMotion()) {
-    void preloadHippoRigAssets();
-  }
 
-  function getStageBounds(): { left: number; right: number; width: number } {
-    const stageW = Math.min(Math.max(width - 48, 320), 1200);
-    const left = (width - stageW) * 0.5;
-    return { left, right: left + stageW, width: stageW };
-  }
+  // Pre-indexed DOM gates by laneIndex (eliminates new Map() allocation per frame!)
+  const gateNodesByLane: Array<HTMLElement | null> = [null, null, null];
+  gateNodeEls.forEach((el) => {
+    const laneIdx = Number(el.dataset.arcadeGate);
+    if (laneIdx >= 0 && laneIdx < 3) {
+      gateNodesByLane[laneIdx] = el;
+    }
+  });
 
-  function getReadyCardLayout(): {
-    left: number;
-    right: number;
-    top: number;
-    centerY: number;
-    width: number;
-    height: number;
-  } {
+  // Cached ready card geometry & sunlit mist canvas (eliminates 18 DOM layout reads/frame & per-frame radial gradient!)
+  let cachedReadyCardLayout = {
+    left: 0,
+    right: 600,
+    top: 120,
+    centerY: 265,
+    width: 600,
+    height: 290,
+  };
+  let cachedRootTop = 0;
+  let cachedTrackWidth = 0;
+  let skyMistCanvas: HTMLCanvasElement | null = null;
+  let skyMistCenterYRatio = -1;
+  let modalLocked = document.documentElement.classList.contains('gp-scroll-locked');
+
+  // Dirty-checked HUD state
+  let hudLastMiles = -1;
+  let hudLastMultVisible: boolean | null = null;
+  let hudLastRouteText = '';
+  let hudLastTimerSec = -1;
+  let hudLastShields = -1;
+  let hudLastRatio = -1;
+
+  function refreshReadyCardLayoutCache(): void {
     if (
       readyInnerEl &&
       readyOverlay &&
@@ -695,12 +785,23 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       const left = (width - cardW) * 0.5;
       const top = readyInnerEl.offsetTop;
       const centerY = top + cardH * 0.5;
-      return { left, right: left + cardW, top, centerY, width: cardW, height: cardH };
+      cachedReadyCardLayout = { left, right: left + cardW, top, centerY, width: cardW, height: cardH };
+      return;
     }
     const cardW = Math.min(600, Math.max(280, width - 48));
     const left = (width - cardW) * 0.5;
     const centerY = height * 0.4;
-    return { left, right: left + cardW, top: centerY - 145, centerY, width: cardW, height: 290 };
+    cachedReadyCardLayout = { left, right: left + cardW, top: centerY - 145, centerY, width: cardW, height: 290 };
+  }
+
+  function getStageBounds(): { left: number; right: number; width: number } {
+    const stageW = Math.min(Math.max(width - 48, 320), 1200);
+    const left = (width - stageW) * 0.5;
+    return { left, right: left + stageW, width: stageW };
+  }
+
+  function getReadyCardLayout() {
+    return cachedReadyCardLayout;
   }
 
   function getReadyHippoX(): number {
@@ -807,8 +908,11 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   function resizeCanvas(): void {
     const rect = rootEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
+    cachedRootTop = rect.top;
 
-    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 1.5 on wide viewports (cuts GPU fill-rate ~44% on Retina 4K/2x with crisp visuals!)
+    const rawDpr = window.devicePixelRatio || 1;
+    const nextDpr = Math.min(rawDpr, rect.width >= 1100 ? 1.5 : 1.75);
     const nextPixelW = Math.round(rect.width * nextDpr);
     const nextPixelH = Math.round(rect.height * nextDpr);
     if (
@@ -817,6 +921,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       canvas!.width === nextPixelW &&
       canvas!.height === nextPixelH
     ) {
+      refreshReadyCardLayoutCache();
       return;
     }
 
@@ -829,6 +934,8 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     canvas!.width = nextPixelW;
     canvas!.height = nextPixelH;
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    refreshReadyCardLayoutCache();
 
     playerX = phase === 'ready' ? getReadyHippoX() : getPlayHippoX();
     const { minY, maxY } = getPlayableVerticalBounds();
@@ -853,61 +960,99 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     }
   }
 
-  function syncHud(): void {
-    if (milesHudEl) {
+  function syncHud(force = false): void {
+    if (milesHudEl && (force || miles !== hudLastMiles)) {
+      hudLastMiles = miles;
       milesHudEl.textContent = `+${miles}`;
     }
 
-    if (multiplierBadgeEl) {
-      multiplierBadgeEl.hidden = !(routeLocked && selectedRoute.multiplier === 2);
+    const showMult = routeLocked && selectedRoute.multiplier === 2;
+    if (multiplierBadgeEl && (force || showMult !== hudLastMultVisible)) {
+      hudLastMultVisible = showMult;
+      multiplierBadgeEl.hidden = !showMult;
     }
 
-    if (routeHudEl) {
-      routeHudEl.textContent = routeLocked
-        ? selectedRoute.hudLabel
-        : 'Выберите рейс';
+    const nextRouteText = routeLocked ? selectedRoute.hudLabel : 'Выберите рейс';
+    if (routeHudEl && (force || nextRouteText !== hudLastRouteText)) {
+      hudLastRouteText = nextRouteText;
+      routeHudEl.textContent = nextRouteText;
     }
 
     const remaining = Math.max(0, Math.ceil(FLIGHT_DURATION_SEC - elapsedSec));
-    if (timerHudEl) {
+    if (timerHudEl && (force || remaining !== hudLastTimerSec)) {
+      hudLastTimerSec = remaining;
       timerHudEl.textContent = `${remaining} сек`;
     }
 
     const ratio = clamp(elapsedSec / FLIGHT_DURATION_SEC, 0, 1);
-    const pct = (ratio * 100).toFixed(1);
-    if (progressBarEl) {
-      progressBarEl.style.width = `${pct}%`;
-    }
-    if (progressPlaneEl) {
-      progressPlaneEl.style.left = `${pct}%`;
+    const qRatio = Math.round(ratio * 400) / 400;
+    if (force || qRatio !== hudLastRatio) {
+      hudLastRatio = qRatio;
+      if (progressBarEl) {
+        progressBarEl.style.transform = `scaleX(${qRatio})`;
+      }
+      if (progressPlaneEl) {
+        if (cachedTrackWidth <= 0 && progressPlaneEl.parentElement) {
+          cachedTrackWidth = progressPlaneEl.parentElement.clientWidth;
+        }
+        const tx = cachedTrackWidth > 0 ? qRatio * cachedTrackWidth - 11 : 0;
+        progressPlaneEl.style.transform = `translate3d(${tx.toFixed(1)}px, -50%, 0)`;
+      }
     }
 
-    shieldIcons.forEach((icon, idx) => {
-      const intact = idx < shields;
-      icon.classList.toggle('is-lost', !intact);
-    });
+    if (force || shields !== hudLastShields) {
+      hudLastShields = shields;
+      shieldIcons.forEach((icon, idx) => {
+        const intact = idx < shields;
+        icon.classList.toggle('is-lost', !intact);
+      });
+    }
   }
 
   function pulseMilesHud(): void {
     if (!milesPillEl) return;
-    milesPillEl.classList.remove('is-popped');
-    void milesPillEl.offsetWidth;
-    milesPillEl.classList.add('is-popped');
+    if (typeof milesPillEl.animate === 'function') {
+      milesPillEl.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.08)' },
+          { transform: 'scale(1)' },
+        ],
+        { duration: 220, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' },
+      );
+    }
+  }
+
+  function ensureSkyMistCanvas(sunYRatio: number): HTMLCanvasElement | null {
+    if (skyMistCanvas && Math.abs(sunYRatio - skyMistCenterYRatio) < 0.02) {
+      return skyMistCanvas;
+    }
+    const c = skyMistCanvas ?? document.createElement('canvas');
+    c.width = 320;
+    c.height = 180;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.clearRect(0, 0, c.width, c.height);
+    const sx = c.width * 0.5;
+    const sy = c.height * sunYRatio;
+    const sr = Math.min(c.width * 0.48, c.height * 0.52);
+    const grad = g.createRadialGradient(sx, sy, 4, sx, sy, sr);
+    grad.addColorStop(0, 'rgba(255, 251, 238, 0.42)');
+    grad.addColorStop(0.52, 'rgba(255, 249, 228, 0.16)');
+    grad.addColorStop(1, 'rgba(255, 249, 228, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, c.width, c.height);
+    skyMistCanvas = c;
+    skyMistCenterYRatio = sunYRatio;
+    return c;
   }
 
   function drawSkyAtmosphere(): void {
-    // Transparent canvas over .sky-canvas — ZERO opaque background fill or horizontal seam!
-    // Soft luminous radial sunlit mist in the center so gameplay & typography pop gently
-    const sunX = width * 0.5;
-    const sunY = phase === 'ready' ? getReadyCardCenterY() : height * 0.48;
-    const sunRadius = Math.min(width * 0.48, height * 0.52);
-    const sunGrad = ctx!.createRadialGradient(sunX, sunY, 16, sunX, sunY, sunRadius);
-    sunGrad.addColorStop(0, 'rgba(255, 251, 238, 0.42)');
-    sunGrad.addColorStop(0.52, 'rgba(255, 249, 228, 0.16)');
-    sunGrad.addColorStop(1, 'rgba(255, 249, 228, 0)');
-    ctx!.fillStyle = sunGrad;
-    ctx!.fillRect(0, 0, width, height);
-
+    const sunYRatio = height > 0 ? (phase === 'ready' ? getReadyCardCenterY() / height : 0.48) : 0.48;
+    const mist = ensureSkyMistCanvas(sunYRatio);
+    if (mist) {
+      ctx!.drawImage(mist, 0, 0, width, height);
+    }
     drawBgCloudLayer('far');
   }
 
@@ -941,10 +1086,6 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     ctx!.rotate((pitchDeg * Math.PI) / 180);
     ctx!.globalAlpha = alpha;
 
-    ctx!.shadowColor = 'rgba(0, 45, 114, 0.18)';
-    ctx!.shadowBlur = 22;
-    ctx!.shadowOffsetY = 12;
-
     if (isHippoRigReady() || isImageReady(assets.plane)) {
       drawAnimatedHippoPlane(ctx!, {
         x: 0,
@@ -955,6 +1096,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         throttle: phase === 'playing' ? 1.45 : 1.0,
         seed: 2,
         fallbackImage: assets.plane,
+        drawSoftShadow: true,
       });
     } else {
       ctx!.fillStyle = '#F59BC0';
@@ -1006,26 +1148,12 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
 
     const auraRadius =
       kind === 'ticket' ? Math.max(w, h) * 0.62 : Math.max(w, h) * 0.56;
-    const aura = ctx!.createRadialGradient(0, 0, 4, 0, 0, auraRadius);
-    if (kind === 'ticket') {
-      aura.addColorStop(0, 'rgba(255, 230, 0, 0.46)');
-      aura.addColorStop(0.58, 'rgba(255, 184, 0, 0.18)');
-      aura.addColorStop(1, 'rgba(255, 230, 0, 0)');
-    } else {
-      aura.addColorStop(0, 'rgba(255, 255, 255, 0.82)');
-      aura.addColorStop(0.55, 'rgba(143, 196, 82, 0.2)');
-      aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    const auraSprite = getCollectibleAuraSprite(kind === 'ticket');
+    if (auraSprite) {
+      ctx!.drawImage(auraSprite, -auraRadius, -auraRadius, auraRadius * 2, auraRadius * 2);
     }
-    ctx!.fillStyle = aura;
-    ctx!.beginPath();
-    ctx!.arc(0, 0, auraRadius, 0, Math.PI * 2);
-    ctx!.fill();
 
     ctx!.rotate(rotation);
-    ctx!.shadowColor =
-      kind === 'ticket' ? 'rgba(217, 119, 6, 0.25)' : 'rgba(0, 45, 114, 0.16)';
-    ctx!.shadowBlur = 14;
-    ctx!.shadowOffsetY = 6;
 
     if (isImageReady(img)) {
       ctx!.drawImage(img, -w * 0.5, -h * 0.5, w, h);
@@ -1052,8 +1180,9 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     if (width >= 900) {
       return getReadyCardCenterY();
     }
-    if (readyInnerEl && readyOverlay && !readyOverlay.hidden && readyInnerEl.offsetHeight > 40) {
-      return Math.max(76, readyInnerEl.offsetTop * 0.52);
+    const card = getReadyCardLayout();
+    if (card.height > 40) {
+      return Math.max(76, card.top * 0.52);
     }
     return height * 0.14;
   }
@@ -1070,12 +1199,13 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     const planeW = getReadyPlaneWidth();
     const startX = -planeW * 0.68;
     const startY = targetY + 26;
-    const eased = prefersReducedMotion() ? 1 : easeOutFlight(readyArrivalProgress);
-    const hoverBlend = prefersReducedMotion()
+    const reduced = prefersReducedMotion();
+    const eased = reduced ? 1 : easeOutFlight(readyArrivalProgress);
+    const hoverBlend = reduced
       ? 0
       : clamp((readyArrivalProgress - 0.72) / 0.28, 0, 1);
-    const hoverY = Math.sin(readyIdleTime * 1.85) * 6.5 * hoverBlend;
-    const hoverPitch = Math.sin(readyIdleTime * 1.85 - 0.5) * 1.35 * hoverBlend;
+    const hoverY = Math.sin(readyIdleTime * 2.05) * 10.5 * hoverBlend;
+    const hoverPitch = Math.sin(readyIdleTime * 2.05 - 0.5) * 2.1 * hoverBlend;
 
     const x = startX + (targetX - startX) * eased;
     const arcLift = Math.sin(eased * Math.PI) * -10;
@@ -1092,16 +1222,17 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
 
     drawBgCloudLayer('near');
 
+    const reduced = prefersReducedMotion();
     const stage = getStageBounds();
     const card = getReadyCardLayout();
     const cardCenterY = card.centerY;
-    const idleAmp = prefersReducedMotion() ? 0 : 4.8;
+    const idleAmp = reduced ? 0 : 8.5;
 
     // Single airy floating pouch in the right sky flank, forming a clean 3-item triangle
     // with the card's top-right winged spoon and lower-right puree jar (zero clutter)
     if (width >= 980) {
       const rightReveal =
-        prefersReducedMotion() || readyRightClusterRevealed
+        reduced || readyRightClusterRevealed
           ? 1
           : easeOutFlight(readyArrivalProgress);
 
@@ -1111,7 +1242,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         const scale = clamp(rightFlankW / 285, 0.74, 1.04);
         const slideIn = (1 - rightReveal) * 26;
 
-        const bob = Math.sin(readyIdleTime * 1.55 + 1.2) * idleAmp;
+        const bob = Math.sin(readyIdleTime * 1.75 + 1.2) * idleAmp;
         const pouchW = Math.round(78 * scale);
         const pouchX =
           Math.min(
@@ -1125,7 +1256,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     }
 
     // Charismatic Hippo Pilot glides cleanly in from off-screen left & hovers beside (desktop) or above (mobile) the ready card
-    if (!prefersReducedMotion() && !readyHasEntered && readyArrivalProgress <= 0.001) {
+    if (!reduced && !readyHasEntered && readyArrivalProgress <= 0.001) {
       return;
     }
 
@@ -1134,12 +1265,12 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       drawPlayer(pose.x, pose.y, pose.pitch, 1, pose.planeW);
     } else {
       const mobilePlaneW = clamp(width * 0.46, 158, 194);
-      const eased = prefersReducedMotion() ? 1 : easeOutFlight(readyArrivalProgress);
+      const eased = reduced ? 1 : easeOutFlight(readyArrivalProgress);
       const startX = -mobilePlaneW * 0.6;
       const targetX = width * 0.5;
       const x = startX + (targetX - startX) * eased;
-      const bob = prefersReducedMotion() ? 0 : Math.sin(readyIdleTime * 2.05) * 4.5;
-      const hoverPitch = prefersReducedMotion() ? 0 : Math.cos(readyIdleTime * 2.05) * 1.4;
+      const bob = reduced ? 0 : Math.sin(readyIdleTime * 2.15) * 7.5;
+      const hoverPitch = reduced ? 0 : Math.cos(readyIdleTime * 2.15) * 2.1;
       const targetY = Math.max(82, card.top - mobilePlaneW * 0.48);
       const y = targetY + Math.sin(eased * Math.PI) * -10 + bob;
       const pitch = -8 + (-3.5 - -8) * eased + hoverPitch;
@@ -1155,7 +1286,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   }
 
   function readyLoop(now: number): void {
-    if (phase !== 'ready' || !readyInViewport || prefersReducedMotion()) {
+    if (phase !== 'ready' || !readyInViewport || modalLocked || document.hidden || prefersReducedMotion()) {
       readyRafId = 0;
       return;
     }
@@ -1191,17 +1322,22 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   function triggerReadyArrival(): void {
     if (phase !== 'ready') return;
 
-    if (prefersReducedMotion()) {
+    const r = rootEl.getBoundingClientRect();
+    const actuallyVisible = r.top < window.innerHeight && r.bottom > 0;
+    readyInViewport = actuallyVisible;
+
+    if (prefersReducedMotion() || r.bottom <= 0) {
       readyHasEntered = true;
       readyArrivalActive = false;
       readyArrivalProgress = 1;
       readyRightClusterRevealed = true;
+      stopReadyLoop();
       drawReadyScene();
       return;
     }
 
     if (readyHasEntered) {
-      startReadyLoop();
+      if (actuallyVisible) startReadyLoop();
       return;
     }
 
@@ -1209,8 +1345,9 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     readyArrivalActive = true;
     readyArrivalElapsed = 0;
     readyArrivalProgress = 0;
-    readyInViewport = true;
-    startReadyLoop();
+    if (actuallyVisible) {
+      startReadyLoop();
+    }
   }
 
   function drawLandedBackdrop(): void {
@@ -1242,19 +1379,23 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       }
     }
 
-    const byLane = new Map<number, AerialGate>();
-    for (const g of aerialGates) {
-      byLane.set(g.route.laneIndex, g);
+    const byLane: Array<AerialGate | null> = [null, null, null];
+    for (let i = 0; i < aerialGates.length; i++) {
+      const g = aerialGates[i];
+      byLane[g.route.laneIndex] = g;
     }
 
-    gateNodeEls.forEach((el) => {
-      const laneIdx = Number(el.dataset.arcadeGate);
-      const gate = byLane.get(laneIdx);
+    for (let laneIdx = 0; laneIdx < 3; laneIdx++) {
+      const el = gateNodesByLane[laneIdx];
+      if (!el) continue;
+      const gate = byLane[laneIdx];
       if (!gate || gate.fade <= 0.01) {
-        el.style.opacity = '0';
-        el.style.visibility = 'hidden';
-        el.classList.remove('is-focused');
-        return;
+        if (el.style.visibility !== 'hidden') {
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+          el.classList.remove('is-focused');
+        }
+        continue;
       }
 
       const focus = Math.max(gate.hoverBlend, gate.state === 'chosen' ? 1 : 0);
@@ -1263,7 +1404,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       el.style.opacity = gate.fade.toFixed(3);
       el.style.transform = `translate3d(${gate.x.toFixed(1)}px, ${gate.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
       el.classList.toggle('is-focused', gate === closestGate || gate.state === 'chosen');
-    });
+    }
   }
 
   function spawnOpeningCloudPortals(): void {
@@ -1674,7 +1815,6 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
 
     if (!isInitialMount) {
       startReadyLoop();
-      window.requestAnimationFrame(() => ScrollTrigger.refresh());
     }
   }
 
@@ -1713,6 +1853,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
 
   function startFlight(): void {
     if (phase === 'playing') return;
+    ensureGameAssetsLoaded();
 
     document.documentElement.classList.remove('gp-game-playing');
     stopReadyLoop();
@@ -1787,8 +1928,9 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     spawnOpeningCloudPortals();
     syncGateDomLayer();
 
-    syncHud();
-    window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    cachedRootTop = rootEl.getBoundingClientRect().top;
+    cachedTrackWidth = progressPlaneEl?.parentElement?.clientWidth || 0;
+    syncHud(true);
     lastTs = performance.now();
     rafId = window.requestAnimationFrame(loop);
   }
@@ -1947,7 +2089,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         }
       }
 
-      aerialGates = aerialGates.filter((g) => g.fade > 0.01 && g.x > -g.width);
+      compactInPlace(aerialGates, (g) => g.fade > 0.01 && g.x > -g.width);
     }
 
     // Phase 2: Spawn spoons, bonus tickets & storm clouds
@@ -1994,7 +2136,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         }
       }
     }
-    collectibles = collectibles.filter((c) => !c.collected && c.x > -c.width);
+    compactInPlace(collectibles, (c) => !c.collected && c.x > -c.width);
 
     // Sky Obstacles (Storm clouds & fluttering kites)
     let earlyLandingTriggered = false;
@@ -2031,7 +2173,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         }
       }
     }
-    obstacles = obstacles.filter((s) => s.x > -s.width * 1.3);
+    compactInPlace(obstacles, (s) => s.x > -s.width * 1.3);
 
     // Particles
     for (const p of puffs) {
@@ -2040,7 +2182,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       p.y += p.vy * dt;
       p.radius += dt * 11;
     }
-    puffs = puffs.filter((p) => p.life < p.maxLife);
+    compactInPlace(puffs, (p) => p.life < p.maxLife);
 
     for (const s of sparkles) {
       s.life += dt;
@@ -2049,21 +2191,21 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       s.vx *= Math.pow(0.22, dt);
       s.vy *= Math.pow(0.22, dt);
     }
-    sparkles = sparkles.filter((s) => s.life < s.maxLife);
+    compactInPlace(sparkles, (s) => s.life < s.maxLife);
 
     for (const r of rings) {
       r.life += dt;
       const t = r.life / r.maxLife;
       r.radius = 14 + (r.maxRadius - 14) * (1 - Math.pow(1 - t, 3));
     }
-    rings = rings.filter((r) => r.life < r.maxLife);
+    compactInPlace(rings, (r) => r.life < r.maxLife);
 
     for (const f of floatingScores) {
       f.life += dt;
       f.y += f.vy * dt;
       f.vy *= Math.pow(0.35, dt);
     }
-    floatingScores = floatingScores.filter((f) => f.life < f.maxLife);
+    compactInPlace(floatingScores, (f) => f.life < f.maxLife);
 
     if (activeBanner) {
       activeBanner.life += dt;
@@ -2208,27 +2350,16 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
 
       ctx!.save();
       ctx!.globalAlpha = alpha;
-      ctx!.font = '800 18px Manrope, sans-serif';
-      const titleW = ctx!.measureText(activeBanner.text).width;
-      ctx!.font = '700 13px Manrope, sans-serif';
-      const subW = ctx!.measureText(activeBanner.subtext).width;
-      const pillW = Math.min(width - 40, Math.max(titleW, subW) + 48);
+      const pillW = Math.min(width - 40, Math.max(260, activeBanner.text.length * 10.5 + 48));
       const pillH = 62;
 
-      ctx!.shadowColor = 'rgba(0, 45, 114, 0.16)';
-      ctx!.shadowBlur = 22;
-      ctx!.shadowOffsetY = 8;
       drawRoundedRectPath(ctx!, bx - pillW * 0.5, by - pillH * 0.5, pillW, pillH, 24);
-      ctx!.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx!.fillStyle = 'rgba(255, 255, 255, 0.96)';
       ctx!.fill();
       ctx!.lineWidth = 2;
       ctx!.strokeStyle = activeBanner.accent;
       ctx!.stroke();
 
-      ctx!.shadowColor = 'transparent';
-      ctx!.shadowBlur = 0;
-      ctx!.shadowOffsetX = 0;
-      ctx!.shadowOffsetY = 0;
       ctx!.textAlign = 'center';
       ctx!.textBaseline = 'middle';
       ctx!.font = '800 17px Manrope, sans-serif';
@@ -2268,9 +2399,8 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   };
 
   const updateTargetFromClientY = (clientY: number): void => {
-    const rect = rootEl.getBoundingClientRect();
     const { minY, maxY } = getPlayableVerticalBounds();
-    targetY = clamp(clientY - rect.top, minY, maxY);
+    targetY = clamp(clientY - cachedRootTop, minY, maxY);
     pointerControlActive = true;
   };
 
@@ -2398,10 +2528,43 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   window.addEventListener('keyup', onKeyUp);
   document.addEventListener('visibilitychange', onVisibilityChange);
 
+  const onPassiveScroll = (): void => {
+    if (phase === 'playing') {
+      cachedRootTop = rootEl.getBoundingClientRect().top;
+    }
+  };
+  const onScrollLock = (event: Event): void => {
+    const custom = event as CustomEvent<{ locked?: boolean }>;
+    modalLocked = Boolean(custom.detail?.locked);
+    if (modalLocked) {
+      stopReadyLoop();
+      if (phase === 'playing') pauseFlight();
+    } else if (phase === 'ready' && readyInViewport && readyHasEntered) {
+      startReadyLoop();
+    }
+  };
+  window.addEventListener('scroll', onPassiveScroll, { passive: true });
+  window.addEventListener('gp:scroll-lock', onScrollLock);
+
   const resizeObserver = new ResizeObserver(() => {
     resizeCanvas();
   });
   resizeObserver.observe(rootEl);
+  if (readyInnerEl) {
+    resizeObserver.observe(readyInnerEl);
+  }
+
+  // Lazy-preload game sprites when user scrolls within 600px of #flight-board
+  const preloadObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries[0]?.isIntersecting) {
+        ensureGameAssetsLoaded();
+        preloadObserver.disconnect();
+      }
+    },
+    { rootMargin: '600px 0px', threshold: 0.01 },
+  );
+  preloadObserver.observe(rootEl);
 
   // Pause ready hover rAF (and active flight) whenever Block 3 is scrolled completely off-screen
   const intersectionObserver = new IntersectionObserver(
@@ -2410,6 +2573,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       if (!entry) return;
       readyInViewport = entry.isIntersecting;
       if (readyInViewport) {
+        ensureGameAssetsLoaded();
         if (phase === 'ready' && readyHasEntered) {
           startReadyLoop();
         }
@@ -2424,11 +2588,25 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   );
   intersectionObserver.observe(rootEl);
 
-  // Scroll-synced left-edge fly-in right after Block 2's Hippo exits the right edge
+  // Scroll-synced left-edge fly-in + guaranteed off-screen rAF pause even on instant programmatic scrollTo
   const arrivalTrigger = ScrollTrigger.create({
     trigger: rootEl,
     start: 'top 76%',
+    end: 'bottom top',
     onEnter: () => triggerReadyArrival(),
+    onEnterBack: () => {
+      readyInViewport = true;
+      if (phase === 'ready' && readyHasEntered) {
+        startReadyLoop();
+      }
+    },
+    onLeave: () => {
+      readyInViewport = false;
+      stopReadyLoop();
+      if (phase === 'playing') {
+        pauseFlight();
+      }
+    },
   });
 
   // Silently re-arm left-edge fly-in only once Block 3 is fully below the viewport
@@ -2487,8 +2665,11 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     if (rafId) window.cancelAnimationFrame(rafId);
     arrivalTrigger.kill();
     rearmTrigger.kill();
+    preloadObserver.disconnect();
     intersectionObserver.disconnect();
     resizeObserver.disconnect();
+    window.removeEventListener('scroll', onPassiveScroll);
+    window.removeEventListener('gp:scroll-lock', onScrollLock);
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     rootEl.removeEventListener('pointermove', onPointerMove);
     rootEl.removeEventListener('pointerdown', onPointerDown);

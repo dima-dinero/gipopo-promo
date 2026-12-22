@@ -2,16 +2,10 @@
 
 @font-face {
   font-family: 'SansRoundedC';
-  src: url('../assets/fonts/SansRoundedC.otf') format('opentype');
+  src:
+    url('../assets/fonts/SansRoundedC.woff2') format('woff2'),
+    url('../assets/fonts/SansRoundedC.otf') format('opentype');
   font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SansRoundedLightC';
-  src: url('../assets/fonts/SansRoundedLightC.otf') format('opentype');
-  font-weight: 300 400;
   font-style: normal;
   font-display: swap;
 }
@@ -124,10 +118,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
   font-feature-settings: "kern" 0;
   line-height: 1.12;
   margin: 0;
-  text-wrap: balance;
-}
-
-p, blockquote, figcaption {
   text-wrap: balance;
 }
 

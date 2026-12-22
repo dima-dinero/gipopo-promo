@@ -25,12 +25,13 @@ const {
 
 <div class:list={['gp-hippo-rig', className]} data-hippo-rig>
   <img
-    src={assetUrl('assets/3d/hippo_plane.png')}
+    src={assetUrl('assets/3d/hippo_plane.webp')}
     alt={alt}
     width={width}
     height={height}
     loading={eager ? 'eager' : 'lazy'}
     decoding={eager ? 'sync' : 'async'}
+    fetchpriority={eager ? 'high' : undefined}
     class="gp-hippo-rig__fallback"
   />
   <canvas

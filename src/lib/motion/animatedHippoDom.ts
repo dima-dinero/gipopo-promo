@@ -9,13 +9,13 @@ import { prefersReducedMotion } from './motionTokens';
 
 let instanceCounter = 0;
 
-function isFlightActorHidden(actorEl: HTMLElement | null): boolean {
-  if (!actorEl) return false;
-  if (actorEl.style.visibility === 'hidden' || actorEl.style.opacity === '0') {
-    return true;
+function isFlightActorActive(actorEl: HTMLElement | null): boolean {
+  if (!actorEl) return true;
+  // Fast attribute check set by heroToStepsFlight.ts — ZERO getComputedStyle() forced reflows!
+  if (actorEl.dataset.flightActive !== undefined) {
+    return actorEl.dataset.flightActive === '1';
   }
-  const style = window.getComputedStyle(actorEl);
-  return style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) <= 0.005;
+  return actorEl.style.visibility !== 'hidden' && actorEl.style.opacity !== '0';
 }
 
 export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
@@ -28,7 +28,7 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
   if (!canvas) {
     return () => {};
   }
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) {
     return () => {};
   }
@@ -38,40 +38,47 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
   const seedAttr = canvas.dataset.seed;
   const seed = seedAttr !== undefined && seedAttr !== '' ? Number(seedAttr) : instanceCounter++;
   const flightActorEl = rootEl.closest<HTMLElement>('[data-flight-actor]');
+  const maxDpr = 1.5;
 
   let rafId = 0;
   let inViewport = false;
-  let actorVisible = !isFlightActorHidden(flightActorEl);
+  let actorVisible = isFlightActorActive(flightActorEl);
+  let modalLocked = document.documentElement.classList.contains('gp-scroll-locked');
   let logicalW = 0;
   let logicalH = 0;
   let dpr = 1;
 
-  const syncCanvasSize = (): boolean => {
-    const rect = rootEl.getBoundingClientRect();
-    const w = rootEl.clientWidth || rect.width;
-    const h = rootEl.clientHeight || rect.height || w * HIPPO_RIG_ASPECT;
-    if (w < 8 || h < 8) {
-      return false;
-    }
+  // Measure ONLY from ResizeObserver (entry.contentRect) or explicit init — NEVER inside rAF!
+  const applyCanvasSize = (w: number, h: number): boolean => {
+    const safeW = w;
+    const safeH = h || w * HIPPO_RIG_ASPECT;
+    if (safeW < 8 || safeH < 8) return false;
 
-    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-    const pxW = Math.max(1, Math.round(w * nextDpr));
-    const pxH = Math.max(1, Math.round(h * nextDpr));
+    const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    const pxW = Math.max(1, Math.round(safeW * nextDpr));
+    const pxH = Math.max(1, Math.round(safeH * nextDpr));
 
     if (
-      Math.abs(w - logicalW) >= 0.5 ||
-      Math.abs(h - logicalH) >= 0.5 ||
+      Math.abs(safeW - logicalW) >= 0.5 ||
+      Math.abs(safeH - logicalH) >= 0.5 ||
       canvas.width !== pxW ||
       canvas.height !== pxH
     ) {
-      logicalW = w;
-      logicalH = h;
+      logicalW = safeW;
+      logicalH = safeH;
       dpr = nextDpr;
       canvas.width = pxW;
       canvas.height = pxH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     return true;
+  };
+
+  const ensureInitialSize = (): boolean => {
+    if (logicalW >= 8 && logicalH >= 8) return true;
+    const w = rootEl.clientWidth;
+    const h = rootEl.clientHeight || w * HIPPO_RIG_ASPECT;
+    return applyCanvasSize(w, h);
   };
 
   const stopLoop = (): void => {
@@ -94,7 +101,7 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
 
   const shouldAnimate = (): boolean => {
     if (prefersReducedMotion()) return false;
-    if (document.hidden) return false;
+    if (document.hidden || modalLocked) return false;
     if (!inViewport) return false;
     if (!actorVisible) return false;
     if (!isHippoRigReady()) return false;
@@ -110,7 +117,7 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
       return;
     }
 
-    if (syncCanvasSize()) {
+    if (logicalW >= 8 && logicalH >= 8) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, logicalW, logicalH);
       drawAnimatedHippoPlane(ctx, {
@@ -122,6 +129,7 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
         throttle,
         seed,
         fallbackImage: fallbackImg,
+        drawSoftShadow: false,
       });
       if (!rootEl.classList.contains('is-live')) {
         rootEl.classList.add('is-live');
@@ -140,12 +148,12 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
       stopLoop();
       return;
     }
+    ensureInitialSize();
     if (!rafId) {
       rafId = window.requestAnimationFrame(renderFrame);
     }
   };
 
-  // Preload rig assets immediately when motion is enabled
   const unsubReady = onHippoRigReady(() => {
     maybeStartLoop();
   });
@@ -153,15 +161,13 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
     void preloadHippoRigAssets();
   }
 
-  // Pause automatically when off-screen (generous horizontal margin so the scroll-scrubbed
-  // flight actor is already animating before its nose enters from off-screen left)
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       const entry = entries[0];
       if (!entry) return;
       inViewport = entry.isIntersecting;
       if (inViewport) {
-        actorVisible = !isFlightActorHidden(flightActorEl);
+        actorVisible = isFlightActorActive(flightActorEl);
         maybeStartLoop();
       } else {
         stopLoop();
@@ -171,19 +177,22 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
   );
   intersectionObserver.observe(rootEl);
 
-  // Sync pixel buffer cleanly on responsive resize without wiping an active frame mid-paint
-  const resizeObserver = new ResizeObserver(() => {
+  const resizeObserver = new ResizeObserver((entries) => {
+    const entry = entries[0];
+    if (entry) {
+      applyCanvasSize(entry.contentRect.width, entry.contentRect.height);
+    }
     if (!rafId && shouldAnimate()) {
       maybeStartLoop();
     }
   });
   resizeObserver.observe(rootEl);
 
-  // If mounted inside the scroll-scrubbed flight actor, pause RAF whenever actor is parked/hidden
+  // Observe ONLY `data-flight-active` attribute toggled on visible/hidden transitions (NEVER `style`!)
   let actorMutationObserver: MutationObserver | null = null;
   if (flightActorEl) {
     actorMutationObserver = new MutationObserver(() => {
-      const nextVisible = !isFlightActorHidden(flightActorEl);
+      const nextVisible = isFlightActorActive(flightActorEl);
       if (nextVisible !== actorVisible) {
         actorVisible = nextVisible;
         if (actorVisible) {
@@ -195,7 +204,7 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
     });
     actorMutationObserver.observe(flightActorEl, {
       attributes: true,
-      attributeFilter: ['style', 'class'],
+      attributeFilter: ['data-flight-active'],
     });
   }
 
@@ -207,6 +216,17 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
     }
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
+
+  const onScrollLock = (event: Event): void => {
+    const custom = event as CustomEvent<{ locked?: boolean }>;
+    modalLocked = Boolean(custom.detail?.locked);
+    if (modalLocked) {
+      stopLoop();
+    } else {
+      maybeStartLoop();
+    }
+  };
+  window.addEventListener('gp:scroll-lock', onScrollLock);
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const onReducedMotionChange = (e: MediaQueryListEvent): void => {
@@ -226,6 +246,7 @@ export function initAnimatedHippoRig(rootEl: HTMLElement): () => void {
     resizeObserver.disconnect();
     actorMutationObserver?.disconnect();
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('gp:scroll-lock', onScrollLock);
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
   };
 }

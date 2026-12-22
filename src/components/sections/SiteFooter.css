@@ -8,22 +8,28 @@
   color: var(--gp-white);
   margin-top: -1px;
   overflow: hidden;
+  contain: layout style paint;
 }
 
-/* 100% Solid Pantone 349 C (#046A38) Expanding Dome — ZERO gradients, clouds, or textures behind logo */
+/* 100% Solid Pantone 349 C (#046A38) Expanding Dome — GPU-composited border-radius sphere (ZERO clip-path paint!) */
+/* left: -65%, width: 230% -> center X = 50%; top: 4%, height: 192% -> center Y = 100% (exact match to ellipse(115% 96% at 50% 100%)) */
 .gp-footer__surface {
   position: absolute;
-  inset: 0;
+  left: -65%;
+  top: 4%;
+  width: 230%;
+  height: 192%;
+  border-radius: 50%;
   background: var(--gp-green-dark);
   z-index: 0;
   pointer-events: none;
-  clip-path: ellipse(115% 96% at 50% 100%);
+  transform: scale(1, 1);
+  transform-origin: 50% 50%;
 }
 
 /* Zero-FOUC initial compact green sphere («зелёненький шарик») before ScrollTrigger scrubs it open */
 html.gp-motion-ready .gp-footer__surface {
-  clip-path: ellipse(24% 48% at 50% 106%);
-  will-change: clip-path;
+  transform: translate3d(0, 3.1%, 0) scale(0.21, 0.5);
 }
 
 .gp-footer__inner {
@@ -325,11 +331,15 @@ html.gp-motion-ready .gp-footer__surface {
 
 @media (max-width: 640px) {
   .gp-footer__surface {
-    clip-path: ellipse(190% 98.5% at 50% 100%);
+    left: -140%;
+    top: 1.5%;
+    width: 380%;
+    height: 197%;
+    transform: scale(1, 1);
   }
 
   html.gp-motion-ready .gp-footer__surface {
-    clip-path: ellipse(64% 82% at 50% 103%);
+    transform: translate3d(0, 1.5%, 0) scale(0.34, 0.83);
   }
 
   .gp-footer__inner {
@@ -354,7 +364,7 @@ html.gp-motion-ready .gp-footer__surface {
 
 @media (prefers-reduced-motion: reduce) {
   .gp-footer__surface {
-    clip-path: ellipse(115% 96% at 50% 100%) !important;
+    transform: scale(1, 1) !important;
     will-change: auto !important;
   }
 
@@ -377,6 +387,10 @@ html.gp-motion-ready .gp-footer__surface {
 
 @media (prefers-reduced-motion: reduce) and (max-width: 640px) {
   .gp-footer__surface {
-    clip-path: ellipse(190% 98.5% at 50% 100%) !important;
+    left: -140%;
+    top: 1.5%;
+    width: 380%;
+    height: 197%;
+    transform: scale(1, 1) !important;
   }
 }

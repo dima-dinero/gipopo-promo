@@ -7,6 +7,8 @@ export interface DragBuilderProduct {
   shortTitle: string;
   stampCode: string;
   image: string;
+  imageWidth: number;
+  imageHeight: number;
   imageAlt: string;
   isSquareTray?: boolean;
 }
@@ -25,7 +27,9 @@ export const BUILDER_PRODUCTS: DragBuilderProduct[] = [
     title: 'Готовые блюда',
     shortTitle: 'Готовые блюда',
     stampCode: 'БЛЮДА',
-    image: 'assets/products/GIPOPO_Junior_Grechotto_mockup.png',
+    image: 'assets/products/GIPOPO_Junior_Grechotto_mockup.webp',
+    imageWidth: 440,
+    imageHeight: 440,
     imageAlt: 'Готовое блюдо Gipopo Junior — Гречотто',
     isSquareTray: true,
   },
@@ -34,7 +38,9 @@ export const BUILDER_PRODUCTS: DragBuilderProduct[] = [
     title: 'Фруктовые паучи',
     shortTitle: 'Фруктовые паучи',
     stampCode: 'ПАУЧИ',
-    image: 'assets/products/gipopo_pouch.png',
+    image: 'assets/products/gipopo_pouch.webp',
+    imageWidth: 260,
+    imageHeight: 471,
     imageAlt: 'Фруктовое пюре Gipopo Natural в пауче',
   },
   {
@@ -42,7 +48,9 @@ export const BUILDER_PRODUCTS: DragBuilderProduct[] = [
     title: 'Молочные каши',
     shortTitle: 'Молочные каши',
     stampCode: 'КАШИ',
-    image: 'assets/products/gipopo_porridge.png',
+    image: 'assets/products/gipopo_porridge.webp',
+    imageWidth: 340,
+    imageHeight: 437,
     imageAlt: 'Молочная каша Gipopo Natural 5 злаков',
   },
   {
@@ -50,7 +58,9 @@ export const BUILDER_PRODUCTS: DragBuilderProduct[] = [
     title: 'Пюре в стекле',
     shortTitle: 'Пюре в стекле',
     stampCode: 'ПЮРЕ',
-    image: 'assets/products/gipopo_jar.png',
+    image: 'assets/products/gipopo_jar.webp',
+    imageWidth: 340,
+    imageHeight: 401,
     imageAlt: 'Фруктовое пюре Gipopo Natural в стеклянной баночке',
   },
   {
@@ -58,7 +68,9 @@ export const BUILDER_PRODUCTS: DragBuilderProduct[] = [
     title: 'Блюда с пастой',
     shortTitle: 'Блюда с пастой',
     stampCode: 'ПАСТА',
-    image: 'assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png',
+    image: 'assets/products/GIPOPO_Junior_PASTA_chiken_mockup.webp',
+    imageWidth: 440,
+    imageHeight: 440,
     imageAlt: 'Готовое блюдо Gipopo Junior — Паста с фрикадельками',
     isSquareTray: true,
   },
@@ -189,9 +201,11 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
     let selectedIds: string[] = [];
     let suppressNextClick = false;
     let activeGhost: HTMLElement | null = null;
+    let cachedDropRect: DOMRect | null = null;
+    let lastDragOver = false;
 
     const isInsideDropZone = (clientX: number, clientY: number): boolean => {
-      const rect = dropZone.getBoundingClientRect();
+      const rect = cachedDropRect ?? dropZone.getBoundingClientRect();
       const pad = 28;
       return (
         clientX >= rect.left - pad &&
@@ -202,6 +216,8 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
     };
 
     const setDragOverVisual = (over: boolean) => {
+      if (over === lastDragOver) return;
+      lastDragOver = over;
       dropZone.classList.toggle('is-drag-over', over);
       root.classList.toggle('is-drag-over', over);
       dropSlots.forEach((slot, idx) => {
@@ -382,6 +398,7 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
 
         const finishDrag = (droppedInside: boolean) => {
           cleanupListeners();
+          cachedDropRect = null;
           card.classList.remove('is-dragging-source');
           root.classList.remove('is-dragging');
           document.body.classList.remove('is-passport-dragging');
@@ -416,6 +433,7 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
 
           if (!isDragging && Math.hypot(dx, dy) >= 6) {
             isDragging = true;
+            cachedDropRect = dropZone.getBoundingClientRect();
             card.classList.add('is-dragging-source');
             root.classList.add('is-dragging');
             document.body.classList.add('is-passport-dragging');

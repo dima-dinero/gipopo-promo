@@ -1,6 +1,10 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MOTION_EASE, prefersReducedMotion } from './motionTokens';
+import {
+  MOTION_EASE,
+  prefersReducedMotion,
+  scheduleScrollTriggerRefresh,
+} from './motionTokens';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,13 +24,9 @@ function parseNumberAttr(el: HTMLElement, name: string, fallback: number): numbe
 
 /**
  * Ambient Sky Backdrop Controller (Blocks 4-7: #prizes, #passport, #products, #info-desk)
- *
- * 1. Dynamically anchors each backdrop band (`top`, `height`) to its target section relative to
- *    `.sky-canvas`, staying locked through Products filter changes, InfoDesk tabs/accordions,
- *    font loads, and viewport resizes.
- * 2. Drives isolated multi-depth ScrollTrigger parallax (`[data-ambient-parallax]`) and gentle
- *    off-screen-paused ambient float (`[data-ambient-float]`) with zero transform collisions.
- * 3. Under `prefers-reduced-motion: reduce`, keeps band geometry synced statically with zero motion.
+ * - Batched read-then-write `syncBands()` (zero interleaved layout reflows).
+ * - Pauses BOTH GSAP floats AND CSS drifting clouds whenever a band is off-screen (`.is-in-view`).
+ * - Uses `gsap.matchMedia()` so desktop-only parallax/float tweens never run on mobile (`<=680px`).
  */
 export function initSkyAmbientParallax(): () => void {
   const rootEl = document.querySelector<HTMLElement>('[data-sky-ambient]');
@@ -59,29 +59,40 @@ export function initSkyAmbientParallax(): () => void {
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let gsapCtx: gsap.Context | null = null;
+  let mm: gsap.MatchMedia | null = null;
   let resizeRafId: number | null = null;
-  let refreshTimer: number | null = null;
   let isSyncingFromRefreshInit = false;
 
+  // Strictly separated READ pass -> WRITE pass (eliminates 4 consecutive forced reflows!)
   const syncBands = (): boolean => {
-    const canvasRect = canvasEl.getBoundingClientRect();
-    let changed = false;
+    const canvasTop = canvasEl.getBoundingClientRect().top;
+    const measured: Array<{ top: number; height: number }> = new Array(bindings.length);
 
-    for (const binding of bindings) {
-      const targetRect = binding.targetEl.getBoundingClientRect();
-      const nextTop = Math.round(targetRect.top - canvasRect.top);
-      const nextHeight = Math.round(targetRect.height);
+    for (let i = 0; i < bindings.length; i++) {
+      const r = bindings[i].targetEl.getBoundingClientRect();
+      measured[i] = {
+        top: Math.round(r.top - canvasTop),
+        height: Math.round(r.height),
+      };
+    }
+
+    let significantHeightChange = false;
+    for (let i = 0; i < bindings.length; i++) {
+      const binding = bindings[i];
+      const { top: nextTop, height: nextHeight } = measured[i];
 
       if (
         Number.isNaN(binding.lastTop) ||
         Math.abs(binding.lastTop - nextTop) >= 1 ||
         Math.abs(binding.lastHeight - nextHeight) >= 1
       ) {
+        if (!Number.isNaN(binding.lastHeight) && Math.abs(binding.lastHeight - nextHeight) >= 16) {
+          significantHeightChange = true;
+        }
         binding.bandEl.style.top = `${nextTop}px`;
         binding.bandEl.style.height = `${nextHeight}px`;
         binding.lastTop = nextTop;
         binding.lastHeight = nextHeight;
-        changed = true;
       }
 
       if (!binding.bandEl.classList.contains('is-positioned')) {
@@ -89,13 +100,20 @@ export function initSkyAmbientParallax(): () => void {
       }
     }
 
-    return changed;
+    return significantHeightChange;
   };
 
   const teardownMotion = () => {
+    if (mm) {
+      mm.revert();
+      mm = null;
+    }
     if (gsapCtx) {
       gsapCtx.revert();
       gsapCtx = null;
+    }
+    for (const { bandEl } of bindings) {
+      bandEl.classList.remove('is-in-view');
     }
   };
 
@@ -107,18 +125,53 @@ export function initSkyAmbientParallax(): () => void {
       return;
     }
 
+    // 1. Viewport visibility tracker per band (controls CSS clouds & pure-GPU CSS float!)
+    // Also set CSS custom properties once for [data-ambient-float] (zero JS rAF tweens!)
+    for (const { bandEl } of bindings) {
+      const floatEls = bandEl.querySelectorAll<HTMLElement>('[data-ambient-float]');
+      floatEls.forEach((el) => {
+        const ampY = +(parseNumberAttr(el, 'data-float-y', 6) * 1.45).toFixed(1);
+        const ampRot = +(parseNumberAttr(el, 'data-float-rot', 1) * 1.45).toFixed(2);
+        const duration = +(parseNumberAttr(el, 'data-float-dur', 6) * 1.75).toFixed(2); // full yoyo cycle
+        const delay = parseNumberAttr(el, 'data-float-delay', 0);
+        el.style.setProperty('--float-y', `${ampY}px`);
+        el.style.setProperty('--float-rot', `${ampRot}deg`);
+        el.style.setProperty('--float-dur', `${duration}s`);
+        el.style.setProperty('--float-delay', `${delay}s`);
+      });
+    }
+
     gsapCtx = gsap.context(() => {
+      for (const { bandEl, targetEl } of bindings) {
+        const setBandActive = (active: boolean) => {
+          bandEl.classList.toggle('is-in-view', active);
+        };
+
+        const st = ScrollTrigger.create({
+          trigger: targetEl,
+          start: 'top bottom+=140',
+          end: 'bottom top-=140',
+          onEnter: () => setBandActive(true),
+          onEnterBack: () => setBandActive(true),
+          onLeave: () => setBandActive(false),
+          onLeaveBack: () => setBandActive(false),
+          onRefresh: (self) => setBandActive(self.isActive),
+        });
+
+        setBandActive(st.isActive);
+      }
+    }, rootEl);
+
+    // 2. Desktop-only (>680px) scrubbed scroll parallax (hidden on <=680px in CSS!)
+    mm = gsap.matchMedia();
+    mm.add('(min-width: 681px)', () => {
       for (const { bandEl, targetEl } of bindings) {
         const parallaxEls = Array.from(
           bandEl.querySelectorAll<HTMLElement>('[data-ambient-parallax]'),
         );
-        const floatEls = Array.from(
-          bandEl.querySelectorAll<HTMLElement>('[data-ambient-float]'),
-        );
 
         const getTravelScale = () => (window.innerWidth <= 900 ? 0.55 : 1);
 
-        // 1. Multi-depth scrubbed scroll parallax on outer motion wrapper
         for (const el of parallaxEls) {
           const speed = parseNumberAttr(el, 'data-speed', 42);
           const driftX = parseNumberAttr(el, 'data-drift-x', 0);
@@ -133,7 +186,7 @@ export function initSkyAmbientParallax(): () => void {
               trigger: targetEl,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1.0,
+              scrub: 0.7,
               invalidateOnRefresh: true,
             },
           };
@@ -145,60 +198,8 @@ export function initSkyAmbientParallax(): () => void {
 
           gsap.fromTo(el, fromVars, toVars);
         }
-
-        // 2. Ultra-gentle ambient breathing float on inner wrapper — paused when band is off-screen
-        const bandFloatTweens: gsap.core.Tween[] = [];
-
-        for (const el of floatEls) {
-          const ampY = parseNumberAttr(el, 'data-float-y', 6);
-          const ampRot = parseNumberAttr(el, 'data-float-rot', 1);
-          const duration = parseNumberAttr(el, 'data-float-dur', 6);
-          const delay = parseNumberAttr(el, 'data-float-delay', 0);
-
-          const tween = gsap.to(el, {
-            y: ampY,
-            rotation: ampRot,
-            duration,
-            delay,
-            ease: MOTION_EASE.drift,
-            yoyo: true,
-            repeat: -1,
-            paused: true,
-          });
-          bandFloatTweens.push(tween);
-        }
-
-        if (bandFloatTweens.length > 0) {
-          const playBand = () => {
-            for (const t of bandFloatTweens) t.play();
-          };
-          const pauseBand = () => {
-            for (const t of bandFloatTweens) t.pause();
-          };
-
-          const st = ScrollTrigger.create({
-            trigger: targetEl,
-            start: 'top bottom+=140',
-            end: 'bottom top-=140',
-            onEnter: playBand,
-            onEnterBack: playBand,
-            onLeave: pauseBand,
-            onLeaveBack: pauseBand,
-            onRefresh: (self) => {
-              if (self.isActive) {
-                playBand();
-              } else {
-                pauseBand();
-              }
-            },
-          });
-
-          if (st.isActive) {
-            playBand();
-          }
-        }
       }
-    }, rootEl);
+    });
   };
 
   const handleRefreshInit = () => {
@@ -219,19 +220,11 @@ export function initSkyAmbientParallax(): () => void {
       const changed = syncBands();
 
       if (changed && !prefersReducedMotion()) {
-        if (refreshTimer !== null) {
-          window.clearTimeout(refreshTimer);
-        }
-        refreshTimer = window.setTimeout(() => {
-          refreshTimer = null;
-          ScrollTrigger.refresh();
-        }, 90);
+        scheduleScrollTriggerRefresh(120);
       }
     });
   };
 
-  // Observe `.sky-canvas` and every anchored section so dynamic height changes
-  // (Products category filtering, InfoDesk tab switches / FAQ accordions) keep bands locked.
   let resizeObserver: ResizeObserver | null = null;
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(scheduleLayoutSync);
@@ -244,7 +237,7 @@ export function initSkyAmbientParallax(): () => void {
   const handleReducedMotionChange = () => {
     setupMotion();
     if (!prefersReducedMotion()) {
-      ScrollTrigger.refresh();
+      scheduleScrollTriggerRefresh(80);
     }
   };
 
@@ -267,10 +260,6 @@ export function initSkyAmbientParallax(): () => void {
     if (resizeRafId !== null) {
       window.cancelAnimationFrame(resizeRafId);
       resizeRafId = null;
-    }
-    if (refreshTimer !== null) {
-      window.clearTimeout(refreshTimer);
-      refreshTimer = null;
     }
     if (resizeObserver) {
       resizeObserver.disconnect();

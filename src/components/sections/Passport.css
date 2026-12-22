@@ -43,11 +43,57 @@
   gap: 10px;
 }
 
+@keyframes gpPassportFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10.5px, 0) rotate(-2.1deg); }
+}
+
+@keyframes gpPassportFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -11.5px, 0) rotate(2.1deg); }
+}
+
 .gp-passport__pack-float {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.gp-passport.is-arc-floating [data-passport-float='0'] {
+  animation: gpPassportFloatA 5.6s ease-in-out 0.05s infinite;
+  animation-play-state: paused;
+}
+.gp-passport.is-arc-floating [data-passport-float='1'] {
+  animation: gpPassportFloatB 5.2s ease-in-out 0.3s infinite;
+  animation-play-state: paused;
+}
+.gp-passport.is-arc-floating [data-passport-float='2'] {
+  animation: gpPassportFloatA 6.0s ease-in-out 0.12s infinite;
+  animation-play-state: paused;
+}
+.gp-passport.is-arc-floating [data-passport-float='3'] {
+  animation: gpPassportFloatB 5.4s ease-in-out 0.45s infinite;
+  animation-play-state: paused;
+}
+.gp-passport.is-arc-floating [data-passport-float='4'] {
+  animation: gpPassportFloatB 5.8s ease-in-out 0.2s infinite;
+  animation-play-state: paused;
+}
+
+.gp-passport.is-arc-floating.is-in-view .gp-passport__pack-float {
+  animation-play-state: running;
   will-change: transform;
+}
+
+html.gp-scroll-locked .gp-passport__pack-float {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-passport__pack-float {
+    animation: none !important;
+    will-change: auto !important;
+  }
 }
 
 /* Graceful open-sky arch curvature above the passport */
@@ -93,18 +139,16 @@
   width: auto;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 16px 20px rgba(0, 45, 114, 0.2));
+  filter: drop-shadow(0 5px 6px rgba(0, 45, 114, 0.15));
   transition:
     transform var(--dur-base) var(--ease-standard),
-    opacity var(--dur-base) var(--ease-standard),
-    filter var(--dur-base) var(--ease-standard);
+    opacity var(--dur-base) var(--ease-standard);
 }
 
 /* Tactile hover lift inviting drag/click on unadded sky-arc products */
 @media (hover: hover) {
   .gp-passport__item:not(.is-added):not(.is-dragging-source):hover .gp-passport__pack {
     transform: translateY(-7px) scale(1.06) rotate(-2.5deg);
-    filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.24));
   }
 
   .gp-passport__item:not(.is-added):not(.is-dragging-source):hover .gp-passport__item-label {
@@ -169,6 +213,7 @@
   position: relative;
   width: 100%;
   max-width: 960px;
+  contain: layout style;
 }
 
 /* 3D Sochi Ticket peeking from upper-right spine and sliding out at 5/5 */
@@ -181,17 +226,17 @@
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  opacity: 0.42;
-  transform: translate(0, 26px) rotate(12deg) scale(0.88);
-  filter: grayscale(0.35) drop-shadow(0 14px 20px rgba(0, 45, 114, 0.2));
-  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out);
+  opacity: 0.48;
+  transform: translate3d(0, 26px, 0) rotate(12deg) scale(0.88);
+  filter: drop-shadow(0 6px 8px rgba(0, 45, 114, 0.17));
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
 }
 
 .gp-passport__ticket.is-unlocked {
   opacity: 1;
   z-index: 4;
-  transform: translate(18px, -14px) rotate(7deg) scale(1.04);
-  filter: grayscale(0) drop-shadow(0 20px 28px rgba(0, 45, 114, 0.28));
+  transform: translate3d(18px, -14px, 0) rotate(7deg) scale(1.04);
+  filter: drop-shadow(0 8px 10px rgba(0, 45, 114, 0.2));
 }
 
 /* Deep Gipopo Navy Leather Binding Cover (Flat Crisp Outline) */
@@ -200,6 +245,7 @@
   z-index: 2;
   padding: 11px 13px 14px;
   border-radius: 26px;
+  contain: layout style;
   background: linear-gradient(155deg, #063c8f 0%, #002d72 52%, #001f52 100%);
   border: 2px solid rgba(255, 224, 130, 0.34);
   outline: 0 solid transparent;
@@ -359,7 +405,6 @@
   max-width: none;
   height: auto;
   transform: translateX(-46%);
-  filter: drop-shadow(0 4px 8px rgba(0, 45, 114, 0.14));
 }
 
 .gp-passport__fields {

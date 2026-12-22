@@ -113,11 +113,10 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 48%,
-    rgba(255, 253, 244, 0.98) 0%,
-    rgba(255, 230, 0, 0.16) 44%,
+    rgba(255, 253, 244, 0.96) 0%,
+    rgba(255, 230, 0, 0.14) 44%,
     rgba(255, 249, 235, 0) 74%
   );
-  filter: blur(8px);
 }
 
 /* Takeoff Contrail SVG — invisible at rest, draws behind Hippo Pilot on scroll */
@@ -158,7 +157,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  will-change: transform;
 }
 
 .gp-hero__plane-img {
@@ -166,7 +164,6 @@
   height: auto;
   user-select: none;
   pointer-events: none;
-  filter: drop-shadow(0 28px 34px rgba(0, 45, 114, 0.17));
 }
 
 /* Symmetric Floating 3D Flanks */
@@ -189,7 +186,7 @@
   user-select: none;
   pointer-events: none;
   transform: rotate(-5deg);
-  filter: drop-shadow(0 20px 26px rgba(0, 45, 114, 0.16));
+  filter: drop-shadow(0 10px 12px rgba(0, 45, 114, 0.16));
 }
 
 .gp-hero__flank--right {
@@ -240,7 +237,7 @@
   height: auto;
   user-select: none;
   pointer-events: none;
-  filter: drop-shadow(0 20px 28px rgba(0, 45, 114, 0.18));
+  filter: drop-shadow(0 10px 14px rgba(0, 45, 114, 0.18));
 }
 
 .gp-hero__prize-caption {
@@ -332,12 +329,58 @@
 /* Individual Cloud Tracks:
  * Each band has 3 clouds with the EXACT same period offset by T/3 so the sky
  * is evenly populated across left, center, and right at every single instant. */
+@keyframes gpHeroFloatPlane {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -13px, 0) rotate(2.1deg); }
+}
+
+@keyframes gpHeroFloatSpoon {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(5.5px, -14px, 0) rotate(3.2deg); }
+}
+
+@keyframes gpHeroFloatTicket {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-5px, -12px, 0) rotate(-2.2deg); }
+}
+
+.gp-hero.is-floating [data-hero-float='plane'] {
+  animation: gpHeroFloatPlane 6.0s ease-in-out infinite;
+}
+
+.gp-hero.is-floating [data-hero-float='spoon'] {
+  animation: gpHeroFloatSpoon 5.4s ease-in-out 0.2s infinite;
+}
+
+.gp-hero.is-floating [data-hero-float='ticket'] {
+  animation: gpHeroFloatTicket 6.4s ease-in-out 0.4s infinite;
+}
+
+.gp-hero.is-floating:not(.is-offscreen) [data-hero-float] {
+  will-change: transform;
+}
+
+.gp-hero.is-offscreen [data-hero-float],
+html.gp-scroll-locked .gp-hero [data-hero-float] {
+  animation-play-state: paused !important;
+  will-change: auto;
+}
+
 .gp-hero__cloud-track {
   position: absolute;
   left: 0;
   pointer-events: none;
   user-select: none;
+}
+
+.gp-hero:not(.is-offscreen) .gp-hero__cloud-track {
   will-change: transform;
+}
+
+.gp-hero.is-offscreen .gp-hero__cloud-track,
+html.gp-scroll-locked .gp-hero__cloud-track {
+  animation-play-state: paused !important;
+  will-change: auto;
 }
 
 .gp-hero__cloud-img {
@@ -412,6 +455,7 @@
   .gp-hero__spoon-float,
   .gp-hero__prize-reveal,
   .gp-hero__prize-float-wrap {
+    animation: none !important;
     will-change: auto !important;
   }
   .gp-hero__cloud-track--h1 { transform: translate3d(4vw, 0, 0); }

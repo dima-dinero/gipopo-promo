@@ -138,7 +138,6 @@
 
 html.gp-motion-ready .gp-prizes__photo-zoom {
   transform: scale(1.13);
-  will-change: transform;
 }
 
 html.gp-motion-ready .gp-prizes__photo-zoom.is-revealed {
@@ -202,16 +201,41 @@ html.gp-motion-ready .gp-prizes__photo-zoom.is-revealed {
   user-select: none;
 }
 
+@keyframes gpPrizesTicketFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-3px, -11px, 0) rotate(-2.2deg); }
+}
+
 .gp-prizes__ticket-float {
   width: 100%;
+}
+
+.gp-prizes.is-ticket-floating .gp-prizes__ticket-float {
+  animation: gpPrizesTicketFloat 6.0s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.gp-prizes.is-ticket-floating.is-in-view .gp-prizes__ticket-float {
+  animation-play-state: running;
   will-change: transform;
+}
+
+html.gp-scroll-locked .gp-prizes__ticket-float {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-prizes__ticket-float {
+    animation: none !important;
+    will-change: auto !important;
+  }
 }
 
 .gp-prizes__ticket {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 16px 24px rgba(0, 45, 114, 0.24));
+  filter: drop-shadow(0 8px 10px rgba(0, 45, 114, 0.2));
 }
 
 /* Open-Sky Editorial Copy */

@@ -12,6 +12,7 @@
   user-select: none;
   -webkit-user-select: none;
   scroll-margin-top: 20px;
+  contain: layout style;
 }
 
 .gp-game[data-arcade-state='playing'] {
@@ -19,7 +20,7 @@
   touch-action: none;
 }
 
-/* Transparent Edge-to-Edge HTML5 Canvas — feathered smoothly at top & bottom so ZERO hard seams ever appear */
+/* Transparent Edge-to-Edge HTML5 Canvas (removed heavy per-frame CSS mask-image) */
 .gp-game__canvas {
   position: absolute;
   inset: 0;
@@ -28,20 +29,6 @@
   height: 100%;
   background: transparent;
   z-index: 2;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
 }
 
 /* Crisp HTML/CSS + Real 3D Sky Hoop Route Gates (synced 60fps via translate3d) */
@@ -99,10 +86,8 @@
   height: auto;
   flex-shrink: 0;
   user-select: none;
-  filter: drop-shadow(0 12px 20px rgba(0, 45, 114, 0.16));
-  transition:
-    transform var(--dur-base) var(--ease-standard),
-    filter var(--dur-base) var(--ease-standard);
+  filter: drop-shadow(0 10px 16px rgba(0, 45, 114, 0.16));
+  transition: transform var(--dur-base) var(--ease-standard);
 }
 
 .gp-game__gate-label {
@@ -113,18 +98,15 @@
   border-radius: 0 28px 28px 0;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(255, 255, 255, 0.76) 66%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.86) 70%,
     rgba(255, 255, 255, 0) 100%
   );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
   white-space: nowrap;
-  transition: background var(--dur-base) var(--ease-standard);
 }
 
 .gp-game__gate-title {
@@ -158,8 +140,7 @@
 }
 
 .gp-game__gate.is-focused .gp-game__gate-hoop {
-  transform: scale(1.06);
-  filter: drop-shadow(0 0 18px var(--gate-glow)) drop-shadow(0 12px 22px rgba(0, 45, 114, 0.16));
+  transform: scale(1.07);
 }
 
 .gp-game__gate.is-focused .gp-game__gate-badge {
@@ -172,7 +153,7 @@
   position: absolute;
   top: 22px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   width: min(var(--container-max), calc(100% - 48px));
   z-index: 6;
   display: grid;
@@ -180,11 +161,11 @@
   align-items: center;
   gap: var(--space-2);
   pointer-events: none;
-  transition: top var(--dur-slow) var(--ease-standard);
+  transition: transform var(--dur-slow) var(--ease-standard);
 }
 
 .gp-game[data-arcade-state='paused'] .gp-game__hud {
-  top: 90px;
+  transform: translate3d(-50%, 68px, 0);
 }
 
 .gp-game__hud[hidden] {
@@ -198,9 +179,7 @@
   height: 42px;
   padding: 0 15px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--border-subtle);
   color: var(--gp-blue-deep);
   font-size: 13.5px;
@@ -291,16 +270,18 @@
 
 .gp-game__progress-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
   border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--gp-green-light) 0%, var(--gp-green) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
 }
 
 .gp-game__progress-plane {
   position: absolute;
   top: 50%;
-  left: 0%;
-  transform: translate(-50%, -50%);
+  left: 0;
+  transform: translate3d(-50%, -50%, 0);
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -358,9 +339,7 @@
   padding: 0 15px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--gp-blue-deep);
   font-size: 13px;
   font-weight: 800;
@@ -430,9 +409,7 @@
   width: 100%;
   padding: 36px 44px 32px;
   border-radius: 32px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.93);
   border: 1.5px solid var(--border-glass);
   outline: 1px solid var(--border-subtle);
 }
@@ -445,17 +422,53 @@
   user-select: none;
 }
 
+@keyframes gpGameFloatSpoon {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(4px, -12px, 0) rotate(3.2deg); }
+}
+
+@keyframes gpGameFloatJar {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-3.5px, -10px, 0) rotate(-2.6deg); }
+}
+
 .gp-game__accent-reveal,
 .gp-game__accent-float {
   width: 100%;
   height: 100%;
 }
 
+.gp-game.is-floating [data-flight-float='spoon'] {
+  animation: gpGameFloatSpoon 5.6s ease-in-out 0.1s infinite;
+  animation-play-state: paused;
+}
+
+.gp-game.is-floating [data-flight-float='jar'] {
+  animation: gpGameFloatJar 6.4s ease-in-out 0.4s infinite;
+  animation-play-state: paused;
+}
+
+.gp-game[data-arcade-state='ready'].is-floating.is-in-view .gp-game__accent-float {
+  animation-play-state: running;
+  will-change: transform;
+}
+
+html.gp-scroll-locked .gp-game__accent-float {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-game__accent-float {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
+
 .gp-game__accent-img {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 12px 18px rgba(0, 45, 114, 0.16));
+  filter: drop-shadow(0 8px 10px rgba(0, 45, 114, 0.14));
 }
 
 .gp-game__accent--spoon {
@@ -558,21 +571,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(214, 237, 253, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  mask-image: linear-gradient(
+  background: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 14%,
-    #000 86%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 86%,
+    rgba(222, 241, 254, 0.76) 14%,
+    rgba(222, 241, 254, 0.76) 86%,
     transparent 100%
   );
   pointer-events: none;
@@ -587,9 +590,7 @@
   max-width: 472px;
   padding: 28px 32px 26px;
   border-radius: 30px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -657,21 +658,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(235, 247, 255, 0.28);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  mask-image: linear-gradient(
+  background: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 14%,
-    #000 86%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 86%,
+    rgba(235, 247, 255, 0.76) 14%,
+    rgba(235, 247, 255, 0.76) 86%,
     transparent 100%
   );
   pointer-events: none;
@@ -686,9 +677,7 @@
   max-width: 540px;
   padding: 30px 34px 28px;
   border-radius: 32px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -751,7 +740,7 @@
   }
 
   .gp-game[data-arcade-state='paused'] .gp-game__hud {
-    top: 84px;
+    transform: translate3d(-50%, 68px, 0);
   }
 
   .gp-game__hud-pill--progress {
