@@ -1,0 +1,49 @@
+---
+import { assetUrl } from '../../utils/asset';
+import './AnimatedHippoPlane.css';
+
+interface Props {
+  class?: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+  throttle?: number;
+  eager?: boolean;
+  seed?: number;
+}
+
+const {
+  class: className = '',
+  alt = '',
+  width = 783,
+  height = 757,
+  throttle = 1.0,
+  eager = false,
+  seed,
+} = Astro.props;
+---
+
+<div class:list={['gp-hippo-rig', className]} data-hippo-rig>
+  <img
+    src={assetUrl('assets/3d/hippo_plane.png')}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding={eager ? 'sync' : 'async'}
+    class="gp-hippo-rig__fallback"
+  />
+  <canvas
+    class="gp-hippo-rig__canvas"
+    data-hippo-rig-canvas
+    data-throttle={throttle}
+    data-seed={seed !== undefined ? String(seed) : undefined}
+    aria-hidden="true"
+  ></canvas>
+</div>
+
+<script>
+  import { initAllAnimatedHippoRigs } from '../../lib/motion/animatedHippoDom';
+
+  initAllAnimatedHippoRigs();
+</script>

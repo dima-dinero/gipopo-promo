@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '../motion/motionTokens';
+
 export type ModalScreen = 'check' | 'success' | 'login';
 export type CheckSourceTab = 'retail' | 'marketplace';
 
@@ -7,29 +9,30 @@ const SOURCE_COPY: Record<
 > = {
   retail: {
     title: 'Перетащите фото чека или выберите файл',
-    hint: 'Бумажный чек с чётким QR-кодом · JPG, PNG или PDF',
+    hint: 'Фото чека с\u00A0QR-кодом · JPG, PNG, PDF',
     demoFile: 'receipt_gipopo_qr_2026.jpg',
     badge: 'Бумажный чек · QR',
   },
   marketplace: {
     title: 'Прикрепите электронный чек Ozon / Wildberries',
-    hint: 'PDF из раздела заказов или скриншот с QR-кодом',
+    hint: 'PDF из\u00A0заказа или скриншот с\u00A0QR-кодом',
     demoFile: 'ozon_order_gipopo_junior.pdf',
     badge: 'Ozon / Wildberries',
   },
 };
 
-function formatPhoneInput(raw: string): string {
+function formatPhoneInput(raw: string, isDeleting = false): string {
   const digits = raw.replace(/\D/g, '').slice(0, 11);
   if (digits.length === 0) return '';
 
   const normalized =
     digits[0] === '8' || digits[0] === '7' ? digits.slice(1) : digits;
 
+  if (isDeleting && normalized.length === 0) return '';
+
   let out = '+7';
   if (normalized.length > 0) out += ` (${normalized.slice(0, 3)}`;
-  if (normalized.length >= 3) out += ')';
-  if (normalized.length > 3) out += ` ${normalized.slice(3, 6)}`;
+  if (normalized.length > 3) out += `) ${normalized.slice(3, 6)}`;
   if (normalized.length > 6) out += `-${normalized.slice(6, 8)}`;
   if (normalized.length > 8) out += `-${normalized.slice(8, 10)}`;
   return out;
@@ -49,6 +52,7 @@ export function initCheckModal(): void {
   if (!modal) return;
   bound = true;
 
+  const modalCard = modal.querySelector<HTMLElement>('.check-modal__card');
   const screens = Array.from(
     modal.querySelectorAll<HTMLElement>('[data-modal-screen]'),
   );
@@ -80,9 +84,6 @@ export function initCheckModal(): void {
   let attachedFileName = '';
   let closeTimer: number | null = null;
   let lastTrigger: HTMLElement | null = null;
-
-  const reducedMotion = () =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const setError = (msg: string) => {
     if (!checkError) return;
@@ -152,27 +153,32 @@ export function initCheckModal(): void {
     modal.hidden = false;
     window.dispatchEvent(new CustomEvent('gp:scroll-lock', { detail: { locked: true } }));
 
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       modal.classList.add('is-open');
+      modalCard?.focus({ preventScroll: true });
     } else {
       window.requestAnimationFrame(() => {
         modal.classList.add('is-open');
+        modalCard?.focus({ preventScroll: true });
       });
     }
   };
 
   const closeModal = () => {
-    if (modal.hidden) return;
+    if (modal.hidden || closeTimer !== null) return;
     modal.classList.remove('is-open');
     window.dispatchEvent(new CustomEvent('gp:scroll-lock', { detail: { locked: false } }));
 
     const finalize = () => {
       modal.hidden = true;
       closeTimer = null;
-      lastTrigger?.focus?.();
+      if (lastTrigger?.isConnected) {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
     };
 
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       finalize();
     } else {
       closeTimer = window.setTimeout(finalize, 280);
@@ -237,10 +243,12 @@ export function initCheckModal(): void {
     syncFileUI();
   });
 
-  // Live phone mask
+  // Live phone mask (handles backspace cleanly without trapping on punctuation)
   [checkPhone, loginPhone].forEach((input) => {
-    input?.addEventListener('input', () => {
-      const formatted = formatPhoneInput(input.value);
+    input?.addEventListener('input', (event) => {
+      const inputEvent = event as InputEvent;
+      const isDeleting = inputEvent.inputType?.startsWith('delete') ?? false;
+      const formatted = formatPhoneInput(input.value, isDeleting);
       input.value = formatted;
     });
   });

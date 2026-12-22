@@ -85,11 +85,6 @@
   --radius-lg: 28px;
   --radius-pill: 999px;
 
-  /* Flat UI Elevation (Shadows Intentionally Disabled for Motion/State Pass) */
-  --shadow-soft: none;
-  --shadow-cta: none;
-  --shadow-card: none;
-
   /* Centralized Motion Tokens (Single Source of Truth — synced with src/lib/motion/motionTokens.ts) */
   --dur-fast: 180ms;
   --dur-base: 320ms;

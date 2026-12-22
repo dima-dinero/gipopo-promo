@@ -21,8 +21,8 @@ const DESKTOP_DOME: { start: DomeGeometry; end: DomeGeometry } = {
 };
 
 const MOBILE_DOME: { start: DomeGeometry; end: DomeGeometry } = {
-  start: { rx: 44, ry: 46, cy: 105 },
-  end: { rx: 145, ry: 98, cy: 100 },
+  start: { rx: 64, ry: 82, cy: 103 },
+  end: { rx: 190, ry: 98.5, cy: 100 },
 };
 
 function formatEllipse(g: DomeGeometry): string {
@@ -89,7 +89,10 @@ export function initFooterReveal(): () => void {
   if (domeEl) {
     mm = gsap.matchMedia();
 
-    const mountDomeScrub = (spec: { start: DomeGeometry; end: DomeGeometry }) => {
+    const mountDomeScrub = (
+      spec: { start: DomeGeometry; end: DomeGeometry },
+      endTrigger: string,
+    ) => {
       const domeState: DomeGeometry = { ...spec.start };
       const applyDome = () => {
         domeEl.style.clipPath = formatEllipse(domeState);
@@ -107,8 +110,8 @@ export function initFooterReveal(): () => void {
         scrollTrigger: {
           trigger: footerEl,
           start: 'top bottom',
-          end: 'bottom bottom',
-          scrub: 0.7,
+          end: endTrigger,
+          scrub: 0.55,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             if (domeTween) {
@@ -138,8 +141,8 @@ export function initFooterReveal(): () => void {
       };
     };
 
-    mm.add('(min-width: 641px)', () => mountDomeScrub(DESKTOP_DOME));
-    mm.add('(max-width: 640px)', () => mountDomeScrub(MOBILE_DOME));
+    mm.add('(min-width: 641px)', () => mountDomeScrub(DESKTOP_DOME, 'bottom bottom'));
+    mm.add('(max-width: 640px)', () => mountDomeScrub(MOBILE_DOME, 'top 52%'));
   }
 
   // 2. Downward-Only Repeatable Footer Content Reveals

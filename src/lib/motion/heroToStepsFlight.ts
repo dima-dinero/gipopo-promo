@@ -229,7 +229,7 @@ export function initHeroToStepsFlight(): () => void {
   let heroEl: HTMLElement | null = null;
   let heroCenterEl: HTMLElement | null = null;
   let heroPlaneScrollEl: HTMLElement | null = null;
-  let heroPlaneEl: HTMLImageElement | null = null;
+  let heroPlaneEl: HTMLElement | null = null;
   let stepsEl: HTMLElement | null = null;
   let trajectorySvgEl: SVGSVGElement | null = null;
   let actorEl: HTMLElement | null = null;
@@ -534,7 +534,7 @@ export function initHeroToStepsFlight(): () => void {
       heroTrailMask.style.strokeDashoffset = '';
     }
 
-    const plane = heroPlaneEl ?? document.querySelector<HTMLImageElement>('.gp-hero__plane-img');
+    const plane = heroPlaneEl ?? document.querySelector<HTMLElement>('.gp-hero__plane-img');
     if (plane) {
       plane.style.opacity = '';
     }
@@ -596,7 +596,7 @@ export function initHeroToStepsFlight(): () => void {
     heroEl = document.querySelector<HTMLElement>('#hero');
     heroCenterEl = heroEl?.querySelector<HTMLElement>('.gp-hero__center') ?? null;
     heroPlaneScrollEl = heroEl?.querySelector<HTMLElement>('[data-hero-plane-scroll]') ?? null;
-    heroPlaneEl = heroEl?.querySelector<HTMLImageElement>('.gp-hero__plane-img') ?? null;
+    heroPlaneEl = heroEl?.querySelector<HTMLElement>('.gp-hero__plane-img') ?? null;
     stepsEl = document.querySelector<HTMLElement>('.gp-steps');
     trajectorySvgEl = stepsEl?.querySelector<SVGSVGElement>('.gp-steps__trajectory') ?? null;
     routePathEl = stepsEl?.querySelector<SVGPathElement>('[data-flight-route-path]') ?? null;
@@ -623,8 +623,12 @@ export function initHeroToStepsFlight(): () => void {
     geometry = measureGeometry();
     if (!geometry) {
       // Wait for image decode/layout if hero plane hasn't finished loading yet
-      if (!heroPlaneEl.complete) {
-        heroPlaneEl.addEventListener('load', scheduleSync, { once: true });
+      const planeImg =
+        heroPlaneEl instanceof HTMLImageElement
+          ? heroPlaneEl
+          : heroPlaneEl.querySelector<HTMLImageElement>('img');
+      if (planeImg && !planeImg.complete) {
+        planeImg.addEventListener('load', scheduleSync, { once: true });
       }
       teardown();
       return;

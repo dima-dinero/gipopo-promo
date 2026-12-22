@@ -1,0 +1,48 @@
+/* Animated 2.5D Hippo Pilot Rig (Zero-FOUC SSR fallback + live 60fps Canvas) */
+
+.gp-hippo-rig {
+  position: relative;
+  display: block;
+  line-height: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+.gp-hippo-rig__fallback {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+.gp-hippo-rig__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gp-hippo-rig.is-live .gp-hippo-rig__fallback {
+  opacity: 0;
+}
+
+.gp-hippo-rig.is-live .gp-hippo-rig__canvas {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-hippo-rig .gp-hippo-rig__fallback,
+  .gp-hippo-rig.is-live .gp-hippo-rig__fallback {
+    opacity: 1;
+  }
+
+  .gp-hippo-rig .gp-hippo-rig__canvas,
+  .gp-hippo-rig.is-live .gp-hippo-rig__canvas {
+    opacity: 0;
+  }
+}

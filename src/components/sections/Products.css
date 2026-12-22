@@ -225,7 +225,17 @@
 
 @media (max-width: 760px) {
   .gp-products__filters {
+    width: 100%;
+    max-width: 360px;
     margin-bottom: var(--space-4);
+    gap: 5px;
+    padding: 5px;
+    border-radius: 22px;
+  }
+
+  .gp-products__filters .gp-pill-btn {
+    padding: 7px 11px;
+    font-size: 12.5px;
   }
 
   .gp-products__shelf {
@@ -237,16 +247,32 @@
   }
 
   .gp-products__stage {
-    height: 162px;
+    height: 170px;
+    padding-top: 24px;
+    padding-bottom: 14px;
+  }
+
+  .gp-products__age {
+    top: 0;
+    right: 4px;
+    padding: 3px 8px;
+    font-size: 10.5px;
   }
 
   .gp-products__pack {
-    max-height: 138px;
+    max-height: 132px;
   }
 
   .gp-products__footer .gp-btn-primary {
     width: 100%;
-    max-width: 340px;
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 400px) {
+  .gp-products__filters .gp-pill-btn {
+    padding: 6px 9px;
+    font-size: 11.5px;
   }
 }
 

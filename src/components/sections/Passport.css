@@ -518,13 +518,14 @@
 .gp-passport__plane {
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -50%);
+  left: 0;
+  transform: translateY(-50%);
   width: 24px;
   height: 24px;
   border-radius: 50%;
   background: var(--gp-blue-deep);
   color: var(--gp-yellow);
-  border: 2.5px solid #fdf9f0;
+  border: 2px solid #fdf9f0;
   display: grid;
   place-items: center;
   transition: left var(--dur-base) var(--ease-standard);
@@ -851,8 +852,12 @@
   }
 
   .gp-passport__spread {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     background: linear-gradient(180deg, #fdf9f0 0%, #f6eedc 100%);
+  }
+
+  .gp-passport__page {
+    min-width: 0;
   }
 
   .gp-passport__spine {
@@ -860,47 +865,114 @@
   }
 
   .gp-passport__page--left {
-    padding: 26px 24px 22px;
+    padding: 24px 20px 20px;
     border-bottom: 1.5px dashed rgba(94, 72, 38, 0.24);
   }
 
   .gp-passport__page--right {
-    padding: 22px 24px 24px;
+    padding: 20px 20px 22px;
   }
 
   .gp-passport__ticket {
-    width: 112px;
+    width: 108px;
     right: 10px;
   }
 }
 
 @media (max-width: 640px) {
+  /* On mobile, place the 5 draggable/tappable products directly BELOW the passport visa page */
+  .gp-passport__book-reveal {
+    order: 2;
+  }
+
+  /* Centered 3 + 2 open-sky product layout on mobile, top-aligned so all packshots sit on one crisp line */
   .gp-passport__sky-arc {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px 8px;
+    order: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px 10px;
+    margin-top: var(--space-4);
+    margin-bottom: 0;
+  }
+
+  .gp-passport__item {
+    flex: 0 0 calc((100% - 20px) / 3);
+    min-width: 0;
+    padding: 4px 2px;
+  }
+
+  .gp-passport__item-label {
+    font-size: 12.5px;
+    line-height: 1.25;
   }
 
   .gp-passport__pack-stage {
-    width: 92px;
-    height: 92px;
+    width: 84px;
+    height: 84px;
   }
 
   .gp-passport__pack {
-    max-height: 86px;
-    max-width: 90px;
+    max-height: 78px;
+    max-width: 82px;
+  }
+
+  .gp-passport__cover {
+    padding: 8px 9px 10px;
+    border-radius: 22px;
+  }
+
+  .gp-passport__page--left,
+  .gp-passport__page--right {
+    padding: 18px 14px 18px;
+  }
+
+  .gp-passport__page-top {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .gp-passport__visas {
+    gap: 10px 6px;
+    margin: 4px 0 14px;
   }
 
   .gp-passport__visa {
-    width: 96px;
-    height: 96px;
+    width: 100%;
+    max-width: 82px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .gp-passport__corners {
+    inset: 8px;
   }
 
   .gp-passport__stamp-pack {
-    max-height: 48px;
-    max-width: 48px;
+    max-height: 40px;
+    max-width: 40px;
+  }
+
+  .gp-passport__stamp-code {
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
   }
 
   .gp-passport__milestones {
     flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .gp-passport__mrz {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    max-width: 100%;
+  }
+
+  .gp-passport__cta {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 15px;
   }
 }

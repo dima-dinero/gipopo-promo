@@ -1,6 +1,12 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MOTION_DUR, prefersReducedMotion } from '../motion/motionTokens';
+import {
+  drawAnimatedHippoPlane,
+  isHippoRigReady,
+  onHippoRigReady,
+  preloadHippoRigAssets,
+} from '../motion/hippoPlaneRig';
 import { getLenis } from '../motion/smoothScroll';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,7 +22,6 @@ export interface ArcadeRoute {
   landingTitle: string;
   multiplier: 1 | 2;
   theme: 'gold' | 'green' | 'sky';
-  photoKey: 'sochi' | 'comfort' | 'mass';
 }
 
 export const SKY_ARCADE_ROUTES: ArcadeRoute[] = [
@@ -31,7 +36,6 @@ export const SKY_ARCADE_ROUTES: ArcadeRoute[] = [
     landingTitle: 'Посадка! Рейс «Сочи Парк на 7 дней»',
     multiplier: 1,
     theme: 'gold',
-    photoKey: 'sochi',
   },
   {
     id: 'fun',
@@ -44,7 +48,6 @@ export const SKY_ARCADE_ROUTES: ArcadeRoute[] = [
     landingTitle: 'Посадка! Рейс «Коляски и автокресла»',
     multiplier: 2,
     theme: 'green',
-    photoKey: 'comfort',
   },
   {
     id: 'toys',
@@ -57,7 +60,6 @@ export const SKY_ARCADE_ROUTES: ArcadeRoute[] = [
     landingTitle: 'Посадка! Рейс «Подарки в дорогу»',
     multiplier: 1,
     theme: 'sky',
-    photoKey: 'mass',
   },
 ];
 
@@ -663,6 +665,11 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     cloud: loadImage(rootEl.dataset.assetCloud, handleAssetLoaded),
   };
 
+  const unsubHippoRig = onHippoRigReady(handleAssetLoaded);
+  if (!prefersReducedMotion()) {
+    void preloadHippoRigAssets();
+  }
+
   function getStageBounds(): { left: number; right: number; width: number } {
     const stageW = Math.min(Math.max(width - 48, 320), 1200);
     const left = (width - stageW) * 0.5;
@@ -672,6 +679,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   function getReadyCardLayout(): {
     left: number;
     right: number;
+    top: number;
     centerY: number;
     width: number;
     height: number;
@@ -685,12 +693,14 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       const cardW = readyInnerEl.offsetWidth || Math.min(600, Math.max(280, width - 48));
       const cardH = readyInnerEl.offsetHeight;
       const left = (width - cardW) * 0.5;
-      const centerY = readyInnerEl.offsetTop + cardH * 0.5;
-      return { left, right: left + cardW, centerY, width: cardW, height: cardH };
+      const top = readyInnerEl.offsetTop;
+      const centerY = top + cardH * 0.5;
+      return { left, right: left + cardW, top, centerY, width: cardW, height: cardH };
     }
     const cardW = Math.min(600, Math.max(280, width - 48));
     const left = (width - cardW) * 0.5;
-    return { left, right: left + cardW, centerY: height * 0.4, width: cardW, height: 290 };
+    const centerY = height * 0.4;
+    return { left, right: left + cardW, top: centerY - 145, centerY, width: cardW, height: 290 };
   }
 
   function getReadyHippoX(): number {
@@ -855,7 +865,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     if (routeHudEl) {
       routeHudEl.textContent = routeLocked
         ? selectedRoute.hudLabel
-        : 'Выбор маршрута…';
+        : 'Выберите рейс';
     }
 
     const remaining = Math.max(0, Math.ceil(FLIGHT_DURATION_SEC - elapsedSec));
@@ -935,8 +945,17 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     ctx!.shadowBlur = 22;
     ctx!.shadowOffsetY = 12;
 
-    if (isImageReady(assets.plane)) {
-      ctx!.drawImage(assets.plane, -w * 0.5, -h * 0.5, w, h);
+    if (isHippoRigReady() || isImageReady(assets.plane)) {
+      drawAnimatedHippoPlane(ctx!, {
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        timeSec: performance.now() * 0.001,
+        throttle: phase === 'playing' ? 1.45 : 1.0,
+        seed: 2,
+        fallbackImage: assets.plane,
+      });
     } else {
       ctx!.fillStyle = '#F59BC0';
       ctx!.beginPath();
@@ -1105,13 +1124,26 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       }
     }
 
-    // Charismatic Hippo Pilot glides cleanly in from off-screen left & hovers beside the ready card
+    // Charismatic Hippo Pilot glides cleanly in from off-screen left & hovers beside (desktop) or above (mobile) the ready card
+    if (!prefersReducedMotion() && !readyHasEntered && readyArrivalProgress <= 0.001) {
+      return;
+    }
+
     if (width >= 760) {
-      if (!prefersReducedMotion() && !readyHasEntered && readyArrivalProgress <= 0.001) {
-        return;
-      }
       const pose = getCurrentReadyHippoPose();
       drawPlayer(pose.x, pose.y, pose.pitch, 1, pose.planeW);
+    } else {
+      const mobilePlaneW = clamp(width * 0.46, 158, 194);
+      const eased = prefersReducedMotion() ? 1 : easeOutFlight(readyArrivalProgress);
+      const startX = -mobilePlaneW * 0.6;
+      const targetX = width * 0.5;
+      const x = startX + (targetX - startX) * eased;
+      const bob = prefersReducedMotion() ? 0 : Math.sin(readyIdleTime * 2.05) * 4.5;
+      const hoverPitch = prefersReducedMotion() ? 0 : Math.cos(readyIdleTime * 2.05) * 1.4;
+      const targetY = Math.max(82, card.top - mobilePlaneW * 0.48);
+      const y = targetY + Math.sin(eased * Math.PI) * -10 + bob;
+      const pitch = -8 + (-3.5 - -8) * eased + hoverPitch;
+      drawPlayer(x, y, pitch, 1, mobilePlaneW);
     }
   }
 
@@ -1123,7 +1155,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   }
 
   function readyLoop(now: number): void {
-    if (phase !== 'ready' || !readyInViewport || prefersReducedMotion() || width < 760) {
+    if (phase !== 'ready' || !readyInViewport || prefersReducedMotion()) {
       readyRafId = 0;
       return;
     }
@@ -1148,7 +1180,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   }
 
   function startReadyLoop(): void {
-    if (phase !== 'ready' || !readyInViewport || prefersReducedMotion() || width < 760) {
+    if (phase !== 'ready' || !readyInViewport || prefersReducedMotion()) {
       return;
     }
     if (readyRafId) return;
@@ -1237,11 +1269,13 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   function spawnOpeningCloudPortals(): void {
     const { minY, maxY } = getPlayableVerticalBounds();
     const laneH = (maxY - minY) / 3;
-    const gateW = clamp(width * 0.22, 268, 326);
-    const gateH = clamp(laneH * 0.56, 76, 88);
-    const startX = width + gateW * 0.56;
-    const travelDistance = startX - getPlayHippoX();
-    const speed = travelDistance / GATE_TRAVEL_SEC;
+    const isNarrow = width <= 640;
+    const gateW = isNarrow ? clamp(width * 0.5, 178, 212) : clamp(width * 0.22, 268, 326);
+    const gateH = clamp(laneH * 0.56, 72, 88);
+    // On narrow mobile viewports, spawn fully inside right viewport edge so route labels are 100% readable
+    const startX = isNarrow ? width - gateW * 0.52 : width + gateW * 0.56;
+    const travelDistance = Math.max(120, startX - getPlayHippoX());
+    const speed = travelDistance / (isNarrow ? GATE_TRAVEL_SEC + 0.55 : GATE_TRAVEL_SEC);
 
     aerialGates = SKY_ARCADE_ROUTES.map((route) => ({
       route,
@@ -2425,7 +2459,10 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         drawReadyScene();
       }
     } else if (phase === 'ready' && readyInViewport && readyHasEntered) {
+      void preloadHippoRigAssets();
       startReadyLoop();
+    } else {
+      void preloadHippoRigAssets();
     }
   };
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
@@ -2446,6 +2483,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   return () => {
     document.documentElement.classList.remove('gp-game-playing');
     stopReadyLoop();
+    unsubHippoRig();
     if (rafId) window.cancelAnimationFrame(rafId);
     arrivalTrigger.kill();
     rearmTrigger.kill();

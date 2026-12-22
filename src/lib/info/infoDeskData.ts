@@ -1,5 +1,4 @@
-// Shared Winners, FAQ Data & Interactive Controller for Block 7 («Стойка информации»)
-// Supports all 3 variants: V1 (Две колонки), V2 (Вкладки), V3 (Поэтапно).
+// Winners, FAQ Data & Interactive Controller for Block 7 («Стойка информации»)
 
 export type WinnerTier = 'super' | 'weekly' | 'mass';
 export type WinnerFilterId = 'all' | WinnerTier;
@@ -213,14 +212,6 @@ export function extractDigits(value: string): string {
   return value.replace(/\D/g, '');
 }
 
-function formatWinnerCount(count: number): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return `${count} рейс`;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} рейса`;
-  return `${count} рейсов`;
-}
-
 export function initInfoDesk(scope: ParentNode = document): void {
   const roots = scope.querySelectorAll<HTMLElement>('[data-info-root]');
 
@@ -238,7 +229,6 @@ export function initInfoDesk(scope: ParentNode = document): void {
       root.querySelectorAll<HTMLElement>('[data-winner-item]'),
     );
     const emptyEl = root.querySelector<HTMLElement>('[data-winner-empty]');
-    const countEl = root.querySelector<HTMLElement>('[data-winner-count]');
 
     let activeTier: string =
       filterButtons.find((btn) => btn.classList.contains('is-active'))?.dataset.winnerFilter ||
@@ -285,10 +275,6 @@ export function initInfoDesk(scope: ParentNode = document): void {
 
       if (emptyEl) {
         emptyEl.hidden = visibleCount > 0;
-      }
-
-      if (countEl) {
-        countEl.textContent = formatWinnerCount(visibleCount);
       }
 
       root.dataset.activeTier = activeTier;

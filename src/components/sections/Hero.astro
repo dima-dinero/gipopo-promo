@@ -1,5 +1,6 @@
 ---
 import { assetUrl } from '../../utils/asset';
+import AnimatedHippoPlane from '../motion/AnimatedHippoPlane.astro';
 import './Hero.css';
 
 const retailers = [
@@ -119,10 +120,12 @@ const retailers = [
           <div class="gp-hero__plane-scroll" data-hero-plane-scroll>
             <div class="gp-hero__plane-reveal" data-reveal="plane" data-hero-plane>
               <div class="gp-hero__plane-float" data-hero-float="plane">
-                <img
-                  src={assetUrl('assets/3d/hippo_plane.png')}
-                  alt="Бегемотик-пилот Gipopo в самолётике"
+                <AnimatedHippoPlane
                   class="gp-hero__plane-img"
+                  alt="Бегемотик-пилот Gipopo в самолётике"
+                  throttle={1.0}
+                  eager={true}
+                  seed={0}
                 />
               </div>
             </div>

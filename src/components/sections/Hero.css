@@ -456,3 +456,57 @@
     width: min(320px, 80vw);
   }
 }
+
+@media (max-width: 640px) {
+  .gp-hero {
+    padding: 88px 0 64px;
+  }
+
+  .gp-hero__title {
+    font-size: clamp(23px, 6.45vw, 28px);
+    line-height: 1.14;
+  }
+
+  .gp-hero__plane-img {
+    width: min(268px, 74vw);
+  }
+
+  .gp-hero__prize-float {
+    width: min(232px, calc(100vw - 64px));
+  }
+
+  .gp-hero__shelf {
+    width: 100%;
+    gap: 16px;
+  }
+
+  /* Keep all 5 retailers cleanly on ONE crisp pill line on mobile */
+  .gp-hero__retail {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: var(--radius-pill);
+  }
+
+  .gp-hero__retail-item {
+    font-size: clamp(9.8px, 2.75vw, 11.5px);
+    white-space: nowrap;
+  }
+
+  .gp-hero__retail-dot {
+    width: 3px;
+    height: 3px;
+    flex-shrink: 0;
+  }
+
+  .gp-hero__cta-row {
+    width: 100%;
+  }
+
+  .gp-hero__cta-row .gp-btn-primary {
+    width: 100%;
+    max-width: none;
+  }
+}

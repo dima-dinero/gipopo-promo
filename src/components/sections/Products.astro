@@ -13,7 +13,6 @@ import './Products.css';
   id="products"
   aria-labelledby="gp-products-title"
   data-products-filter-root
-  data-filter-attr="category"
 >
   <div class="container gp-products__container">
     <header class="gp-section-header gp-products__header">
@@ -53,7 +52,6 @@ import './Products.css';
           data-products-card
           data-reveal="up"
           data-category={product.category}
-          data-age-stage={product.ageStage}
         >
           <div class="gp-products__stage">
             <span class="gp-products__oval" aria-hidden="true"></span>

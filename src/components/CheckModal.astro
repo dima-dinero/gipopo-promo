@@ -14,7 +14,7 @@ import './CheckModal.css';
 >
   <div class="check-modal__backdrop" data-close-check-modal></div>
 
-  <div class="check-modal__card">
+  <div class="check-modal__card" tabindex="-1">
     <button
       type="button"
       class="check-modal__close"
@@ -99,7 +99,7 @@ import './CheckModal.css';
             Перетащите фото чека или выберите файл
           </strong>
           <span class="check-modal__drop-hint" data-drop-hint>
-            Бумажный чек с чётким QR-кодом · JPG, PNG или PDF
+            Фото чека с&nbsp;QR-кодом · JPG, PNG, PDF
           </span>
 
           <span class="check-modal__file-chip" data-file-chip hidden>
@@ -122,7 +122,7 @@ import './CheckModal.css';
           autocomplete="tel"
           aria-label="Телефон для уведомления о выигрыше"
           class="check-modal__input"
-          placeholder="Телефон для уведомлений · +7 (999) 000-00-00"
+          placeholder="Телефон: +7 (999) 000-00-00"
           data-check-phone
         />
 

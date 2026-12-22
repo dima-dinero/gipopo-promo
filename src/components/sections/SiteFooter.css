@@ -325,15 +325,15 @@ html.gp-motion-ready .gp-footer__surface {
 
 @media (max-width: 640px) {
   .gp-footer__surface {
-    clip-path: ellipse(145% 98% at 50% 100%);
+    clip-path: ellipse(190% 98.5% at 50% 100%);
   }
 
   html.gp-motion-ready .gp-footer__surface {
-    clip-path: ellipse(44% 46% at 50% 105%);
+    clip-path: ellipse(64% 82% at 50% 103%);
   }
 
   .gp-footer__inner {
-    padding: 84px 0 48px;
+    padding: 86px 0 48px;
   }
 
   .gp-footer__top {
@@ -344,6 +344,11 @@ html.gp-motion-ready .gp-footer__surface {
 
   .gp-footer__nav {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .gp-footer__cta {
+    width: 100%;
+    max-width: 420px;
   }
 }
 
@@ -372,6 +377,6 @@ html.gp-motion-ready .gp-footer__surface {
 
 @media (prefers-reduced-motion: reduce) and (max-width: 640px) {
   .gp-footer__surface {
-    clip-path: ellipse(145% 98% at 50% 100%) !important;
+    clip-path: ellipse(190% 98.5% at 50% 100%) !important;
   }
 }

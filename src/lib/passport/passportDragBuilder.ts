@@ -1,5 +1,4 @@
-// Generalized Pointer-Events Drag & Drop + Click Engine for Block 5 («ГипоПаспорт»)
-// Supports all 4 variants (V1 Паспорт, V2 Чемодан, V3 На борт, V4 Сетка).
+// Pointer-Events Drag & Drop + Click Engine for Block 5 («ГипоПаспорт»)
 // Zero idle animation loops; crisp state transitions on user interaction only.
 
 export interface DragBuilderProduct {
@@ -89,37 +88,18 @@ export const BUILDER_TIERS: DragBuilderTier[] = [
   },
 ];
 
-function getStatusMessage(count: number, expressive: boolean): string {
-  if (expressive) {
-    if (count >= 5) return 'Открыт ×2 шанс на Сочи Парк!';
-    if (count === 4) return 'Ещё 1 продукт до ×2 на Сочи Парк';
-    if (count === 3) return 'Открыт подарок в дорогу!';
-    if (count === 2) return 'Ещё 1 продукт до подарка';
-    if (count === 1) return 'Открыт билет в розыгрыш';
-    return 'Перетащите продукты';
-  }
-
-  if (count >= 5) {
-    return 'Полный ГипоПаспорт! ×2 шанс на Сочи Парк и подарок открыты';
-  }
-  if (count === 4) {
-    return 'Осталась 1 категория — и шансы на Сочи Парк удвоятся';
-  }
-  if (count === 3) {
-    return 'Почти готово! Ещё 2 — и шансы на Сочи Парк удвоятся';
-  }
-  if (count === 2) {
-    return 'Отлично! Ещё 1 категория до гарантированного подарка';
-  }
-  if (count === 1) {
-    return 'Отлично! Добавьте ещё 2 категории до гарантированного подарка';
-  }
-  return 'Перетащите первый продукт, чтобы открыть бонусы';
+function getStatusMessage(count: number): string {
+  if (count >= 5) return 'Открыт ×2 шанс на Сочи Парк!';
+  if (count === 4) return 'Ещё 1 продукт до ×2 на Сочи Парк';
+  if (count === 3) return 'Открыт подарок в дорогу!';
+  if (count === 2) return 'Ещё 1 продукт до подарка';
+  if (count === 1) return 'Открыт билет в розыгрыш';
+  return 'Перетащите продукты';
 }
 
 function createFloatingGhost(imgSrc: string, x: number, y: number): HTMLElement {
   const ghost = document.createElement('div');
-  ghost.className = 'gp-drag-ghost passport-v4__ghost';
+  ghost.className = 'gp-drag-ghost';
   ghost.setAttribute('aria-hidden', 'true');
   ghost.style.position = 'fixed';
   ghost.style.top = '0';
@@ -152,9 +132,7 @@ function createFloatingGhost(imgSrc: string, x: number, y: number): HTMLElement 
 }
 
 export function initPassportDragBuilder(scope: ParentNode = document): void {
-  const roots = scope.querySelectorAll<HTMLElement>(
-    '[data-drag-builder], [data-passport-builder]',
-  );
+  const roots = scope.querySelectorAll<HTMLElement>('[data-drag-builder]');
 
   roots.forEach((root) => {
     if (root.dataset.passportBuilderBound === '1') return;
@@ -167,30 +145,17 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
     const dropSlots = Array.from(
       root.querySelectorAll<HTMLButtonElement>('[data-drop-slot]'),
     );
-    const countEl = root.querySelector<HTMLElement>(
-      '[data-drag-count], [data-builder-count]',
-    );
-    const clearBtn = root.querySelector<HTMLButtonElement>(
-      '[data-drag-reset], [data-passport-clear]',
-    );
-    const barEl = root.querySelector<HTMLElement>(
-      '[data-drag-bar], [data-builder-bar]',
-    );
-    const planeEl = root.querySelector<HTMLElement>(
-      '[data-drag-plane], [data-builder-plane]',
-    );
-    const statusEl = root.querySelector<HTMLElement>(
-      '[data-drag-status], [data-builder-status]',
-    );
+    const countEl = root.querySelector<HTMLElement>('[data-drag-count]');
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-drag-reset]');
+    const barEl = root.querySelector<HTMLElement>('[data-drag-bar]');
+    const planeEl = root.querySelector<HTMLElement>('[data-drag-plane]');
+    const statusEl = root.querySelector<HTMLElement>('[data-drag-status]');
     const ticketEl = root.querySelector<HTMLElement>('[data-drag-ticket]');
-    const tierEls = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-drag-tier], [data-tier-min]'),
-    );
+    const tierEls = Array.from(root.querySelectorAll<HTMLElement>('[data-drag-tier]'));
 
     if (!dropZone || dragItems.length === 0 || dropSlots.length === 0) return;
 
     const total = dropSlots.length;
-    const isExpressive = root.hasAttribute('data-drag-builder');
     const countFormat = countEl?.dataset.countFormat || 'of';
 
     const itemCatalog = new Map<
@@ -287,17 +252,18 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
       }
 
       if (planeEl) {
-        planeEl.style.left = `${pct}%`;
+        const offsetPx = ((pct / 100) * 24).toFixed(2);
+        planeEl.style.left = `calc(${pct}% - ${offsetPx}px)`;
       }
 
       if (statusEl) {
-        statusEl.textContent = getStatusMessage(count, isExpressive);
+        statusEl.textContent = getStatusMessage(count);
         statusEl.dataset.tierLevel =
           count >= 5 ? '5' : count >= 3 ? '3' : count >= 1 ? '1' : '0';
       }
 
       tierEls.forEach((tier) => {
-        const min = Number(tier.dataset.dragTier || tier.dataset.tierMin || '0');
+        const min = Number(tier.dataset.dragTier || '0');
         tier.classList.toggle('is-unlocked', count >= min);
       });
 
@@ -327,7 +293,6 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
             imgEl.src = item.imgSrc;
             imgEl.alt = item.imgAlt;
             imgEl.classList.toggle('is-tray', item.isTray);
-            imgEl.classList.toggle('passport-v4__slot-pack--tray', item.isTray);
           }
 
           if (codeEl) {
@@ -352,7 +317,7 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
           if (imgEl) {
             imgEl.removeAttribute('src');
             imgEl.alt = '';
-            imgEl.classList.remove('is-tray', 'passport-v4__slot-pack--tray');
+            imgEl.classList.remove('is-tray');
           }
 
           if (codeEl) {

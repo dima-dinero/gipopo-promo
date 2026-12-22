@@ -1,15 +1,16 @@
 ---
-import { assetUrl } from '../../utils/asset';
+import AnimatedHippoPlane from './AnimatedHippoPlane.astro';
 import './HeroToStepsFlight.css';
 ---
 
 <div class="flight-layer" data-flight-layer aria-hidden="true">
   <div class="flight-actor" data-flight-actor>
-    <img
-      src={assetUrl('assets/3d/hippo_plane.png')}
-      alt=""
-      decoding="async"
+    <AnimatedHippoPlane
       class="flight-actor__img"
+      alt=""
+      throttle={1.25}
+      eager={true}
+      seed={1}
     />
   </div>
 </div>

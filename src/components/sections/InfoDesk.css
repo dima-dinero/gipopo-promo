@@ -461,6 +461,20 @@
     padding: 10px 14px;
     font-size: 13.5px;
   }
+
+  /* Clean 2×2 equal-width tier filter grid on mobile (no orphan 3+1 pill) */
+  .gp-info__filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .gp-info__filter-btn {
+    width: 100%;
+    text-align: center;
+    padding: 9px 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

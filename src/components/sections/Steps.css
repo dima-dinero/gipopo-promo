@@ -487,6 +487,27 @@
     padding-top: 40px;
     padding-bottom: 40px;
   }
+
+  .gp-steps__cta-wrap,
+  .gp-steps__cta-btn-wrap {
+    width: 100%;
+  }
+
+  .gp-steps__cta-btn-wrap .gp-btn-primary {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .gp-steps__legal-trigger {
+    font-size: clamp(10.2px, 2.9vw, 12px);
+    white-space: nowrap;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+
+  .gp-steps__legal-trigger svg {
+    flex-shrink: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

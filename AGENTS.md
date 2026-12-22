@@ -6,7 +6,7 @@
 1. **Прочитай [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)** — полный самодостаточный бриф из Jira, концепция №1 «Пузолётики!» (механики, призы, инсайты), выжимка из брендбука, разбор референсов и список удалённых архивов на Google Drive. Повторно открывать Jira и внешние ссылки не нужно.
 2. **Прочитай [`docs/SITE_CONCEPT.md`](docs/SITE_CONCEPT.md)** — живой концепт структуры сайта (единое небесно-облачное полотно, параллакс с раздвижением облаков, сквозной полёт 3D-бегемотика в самолётике, 12-колоночная сетка и Decision Log по утверждённым блокам).
 3. **Готовые продакшен-ассеты в `public/assets/`** (исходники и архивы также хранятся в `assets/` и `materials/`):
-   - 3D-ассеты (`public/assets/3d/`): `hippo_plane.png`, `winged_spoon.png`, `cloud_cluster.png`, `sochi_ticket_3d.png`, `step_receipt_v2.png`, `step_prize.png`, `sochi_park_view.jpg`, `prize_comfort.jpg`, `prize_mass.jpg`.
+   - 3D-ассеты (`public/assets/3d/`): `hippo_plane.png`, `winged_spoon.png`, `cloud_cluster.png`, `sochi_ticket_3d.png`, `step_receipt_v2.png`, `step_prize.png`, `sochi_park_view.jpg`, `prize_comfort.jpg`, `prize_mass.jpg`, `ambient_balloon_3d.png`, `ambient_leaves_3d.png`, `gate_hoop_gold.png`, `gate_hoop_green.png`, `gate_hoop_sky.png`, а также 5 слоёв 2.5D-рига бегемотика (`public/assets/3d/hippo_rig/`: `hippo_base.png`, `hippo_scarf_upper.png`, `hippo_scarf_lower.png`, `hippo_prop_blades.png`, `hippo_prop_cap.png`).
    - Логотип (`public/assets/brand/logo/`): `GIPOPO_Logo_transparent.png`.
    - Продукты (`public/assets/products/`): `GIPOPO_Junior_Grechotto_mockup.png`, `GIPOPO_Junior_PASTA_chiken_mockup.png`, `gipopo_pouch.png`, `gipopo_jar.png`, `gipopo_porridge.png`, `gipopo_yogurt.png`, `gipopo_cookie.png`, `gipopo_water.png`.
    - Фирменные шрифты (`src/assets/fonts/`): `SansRoundedC.otf`, `SansRoundedLightC.otf`.
@@ -19,9 +19,14 @@
   - `main.css` — единое небесное полотно (`.sky-canvas`, `.sky-backdrop`, `.sky-sun-glow`, `.sky-sun-rays`).
 - **`src/components/sections/`** — 9 модульных продакшен-секций (у каждой раздельный `.astro` + `.css` с собственным префиксом `.gp-<section>__*`):
   - `Navbar` (`.gp-nav__*`), `Hero` (`#hero`), `Steps` (`#how-it-works`), `FlightGame` (`#flight-board`), `Prizes` (`#prizes`), `Passport` (`#passport`), `Products` (`#products`), `InfoDesk` (`#info-desk`), `SiteFooter` (`#site-footer`).
-- **`src/components/motion/HeroToStepsFlight.astro` + `.css`** и **`src/lib/motion/heroToStepsFlight.ts`** — скролл-параллакс облаков Hero и полёт бегемотика-пилота вдоль маршрута Блока 2 (`Steps`).
-- **`src/components/CheckModal.astro` + `.css`** — модальное окно регистрации чека (`[data-open-check-modal]`).
-- **`src/lib/`** — интерактивные контроллеры (`board/skyArcadeGame.ts`, `motion/heroToStepsFlight.ts`, `passport/passportDragBuilder.ts`, `products/productsCatalog.ts`, `info/infoDeskData.ts`).
+- **`src/components/motion/`** — сквозные motion-компоненты:
+  - `AnimatedHippoPlane.astro` + `.css` — живой 2.5D Canvas-риг бегемотика-пилота (вращающийся пропеллер, развевающийся шарф, моргание) с Zero-FOUC SSR-фоллбэком `hippo_plane.png` и автопаузой вне экрана.
+  - `HeroToStepsFlight.astro` + `.css` — скролл-вылет сцены Hero с контрайлом и полёт бегемотика-пилота вдоль маршрута Блока 2 (`Steps`).
+  - `SkyAmbientBackdrop.astro` + `.css` — фоновый небесно-облачный и 3D-декоративный слой для блоков 4–7 (`#prizes`, `#passport`, `#products`, `#info-desk`).
+- **`src/components/CheckModal.astro` + `.css`** — модальное окно регистрации чека и входа по телефону (`[data-open-check-modal]`), управляемое `src/lib/modal/checkModalController.ts`.
+- **`src/lib/`** — интерактивные и motion-контроллеры:
+  - `motion/` — `motionTokens.ts`, `smoothScroll.ts`, `cursorDomeHover.ts`, `hippoPlaneRig.ts`, `animatedHippoDom.ts`, `heroEntrance.ts`, `heroToStepsFlight.ts`, `skyAmbientParallax.ts`, `stepsReveal.ts`, `flightGameReveal.ts`, `prizesReveal.ts`, `passportReveal.ts`, `productsReveal.ts`, `infoDeskReveal.ts`, `footerReveal.ts`.
+  - Доменные контроллеры — `board/skyArcadeGame.ts`, `modal/checkModalController.ts`, `passport/passportDragBuilder.ts`, `products/productsCatalog.ts`, `info/infoDeskData.ts`.
 - **`_drafts/`** (в `.gitignore`) — локальный архив прошлых черновиков, примерочной `workbench` и неиспользуемых ассетов (вне продакшен-сборки `src/`).
 
 ## Обязательные правила локальной разработки
