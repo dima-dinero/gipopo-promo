@@ -15,86 +15,81 @@ const footerNav = [
 ---
 
 <footer class="gp-footer" id="site-footer" aria-label="Подвал сайта">
-  <!-- Soft Sky-to-Land Horizon Edge (seamless transition from .sky-canvas bottom #eef7ff into solid P349 #046A38) -->
-  <div class="gp-footer__horizon" aria-hidden="true">
-    <svg
-      class="gp-footer__wave"
-      viewBox="0 0 1440 72"
-      preserveAspectRatio="none"
-      focusable="false"
-    >
-      <path d="M0,48 C360,4 1080,4 1440,48 L1440,72 L0,72 Z" fill="#046A38" />
-    </svg>
-  </div>
+  <!-- Scroll-scrubbed expanding solid P349 (#046A38) green dome («зелёненький шарик») -->
+  <div class="gp-footer__surface" data-footer-dome aria-hidden="true"></div>
 
   <!-- STRICT BRANDBOOK: 100% solid Pantone 349 C (#046A38) behind the official Gipopo logo -->
-  <div class="gp-footer__body">
-    <div class="container gp-footer__inner">
-      <div class="gp-grid-12 gp-footer__top">
-        <!-- Column 1 (4 cols): Official Brand Logo on Solid P349 #046A38 -->
-        <div class="gp-footer__brand">
-          <a
-            href={assetUrl('')}
-            class="gp-footer__logo-link"
-            aria-label="Gipopo Natural — На главную"
-          >
-            <img
-              src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
-              alt="Gipopo Natural"
-              class="gp-footer__logo"
-              width="86"
-              height="68"
-              loading="lazy"
-            />
-          </a>
-          <p class="gp-footer__campaign">Авиакомпания «Пузолётики!»</p>
-          <p class="gp-footer__period">Акция «Пузолётики!» · 2026</p>
-        </div>
-
-        <!-- Column 2 (4 cols): Quick Anchor Navigation + Clean Text-Only CTA -->
-        <div class="gp-footer__nav-col">
-          <p class="gp-footer__col-label">Разделы акции</p>
-          <nav class="gp-footer__nav" aria-label="Навигация в подвале">
-            {footerNav.map((item) => (
-              <a href={item.href} class="gp-footer__nav-link">
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <button
-            type="button"
-            class="gp-footer__cta"
-            data-open-check-modal
-          >
-            Зарегистрировать чек
-          </button>
-        </div>
-
-        <!-- Column 3 (4 cols): Support Hotline & Organizer Details -->
-        <div class="gp-footer__support">
-          <p class="gp-footer__col-label">Поддержка и организатор</p>
-          <a href={HOTLINE_HREF} class="gp-footer__phone">
-            {HOTLINE_PHONE}
-          </a>
-          <p class="gp-footer__phone-note">Звонок по России бесплатный · ежедневно</p>
-          <p class="gp-footer__org">
-            ООО «Меркатус Нова Компани»<br />
-            г. Черноголовка, Московская область
-          </p>
-          <div class="gp-footer__docs">
-            <a href="#info-desk" class="gp-footer__doc-link">Полные правила акции</a>
-            <a href="#site-footer" class="gp-footer__doc-link">Политика конфиденциальности</a>
-          </div>
-        </div>
+  <div class="container gp-footer__inner">
+    <div class="gp-grid-12 gp-footer__top">
+      <!-- Column 1 (4 cols): Official Brand Logo on Solid P349 #046A38 -->
+      <div class="gp-footer__brand" data-reveal="up" data-footer-col>
+        <a
+          href={assetUrl('')}
+          class="gp-footer__logo-link"
+          aria-label="Gipopo Natural — На главную"
+        >
+          <img
+            src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
+            alt="Gipopo Natural"
+            class="gp-footer__logo"
+            width="86"
+            height="68"
+            loading="lazy"
+          />
+        </a>
+        <p class="gp-footer__campaign">Авиакомпания «Пузолётики!»</p>
+        <p class="gp-footer__period">Акция «Пузолётики!» · 2026</p>
       </div>
 
-      <!-- Bottom Legal Band: Mandatory WHO Disclaimer + Copyright -->
-      <div class="gp-footer__legal">
-        <p class="gp-footer__who">{WHO_DISCLAIMER}</p>
-        <p class="gp-footer__copy">
-          © 2026 ООО «Меркатус Нова Компани». Все права защищены.
+      <!-- Column 2 (4 cols): Quick Anchor Navigation + Clean Text-Only CTA -->
+      <div class="gp-footer__nav-col" data-reveal="up" data-footer-col>
+        <p class="gp-footer__col-label">Разделы акции</p>
+        <nav class="gp-footer__nav" aria-label="Навигация в подвале">
+          {footerNav.map((item) => (
+            <a href={item.href} class="gp-footer__nav-link">
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <button
+          type="button"
+          class="gp-footer__cta"
+          data-open-check-modal
+        >
+          Зарегистрировать чек
+        </button>
+      </div>
+
+      <!-- Column 3 (4 cols): Support Hotline & Organizer Details -->
+      <div class="gp-footer__support" data-reveal="up" data-footer-col>
+        <p class="gp-footer__col-label">Поддержка и организатор</p>
+        <a href={HOTLINE_HREF} class="gp-footer__phone">
+          {HOTLINE_PHONE}
+        </a>
+        <p class="gp-footer__phone-note">Звонок по России бесплатный · ежедневно</p>
+        <p class="gp-footer__org">
+          ООО «Меркатус Нова Компани»<br />
+          г. Черноголовка, Московская область
         </p>
+        <div class="gp-footer__docs">
+          <a href="#info-desk" class="gp-footer__doc-link">Полные правила акции</a>
+          <a href="#site-footer" class="gp-footer__doc-link">Политика конфиденциальности</a>
+        </div>
       </div>
+    </div>
+
+    <!-- Bottom Legal Band: Mandatory WHO Disclaimer + Copyright -->
+    <div class="gp-footer__legal" data-reveal="fade" data-footer-legal>
+      <p class="gp-footer__who">{WHO_DISCLAIMER}</p>
+      <p class="gp-footer__copy">
+        © 2026 ООО «Меркатус Нова Компани». Все права защищены.
+      </p>
     </div>
   </div>
 </footer>
+
+<script>
+  import { initFooterReveal } from '../../lib/motion/footerReveal';
+
+  initFooterReveal();
+</script>

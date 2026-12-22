@@ -24,7 +24,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
   padding: 6px 4px;
   background: transparent;
   border: none;
@@ -34,6 +33,21 @@
   -webkit-user-select: none;
   touch-action: none;
   transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+/* Isolated reveal wrapper inside curvature slot (prevents transform collisions) */
+.gp-passport__item-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.gp-passport__pack-float {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
 }
 
 /* Graceful open-sky arch curvature above the passport */
@@ -80,7 +94,22 @@
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 16px 20px rgba(0, 45, 114, 0.2));
-  transition: opacity var(--dur-base) var(--ease-standard), filter var(--dur-base) var(--ease-standard);
+  transition:
+    transform var(--dur-base) var(--ease-standard),
+    opacity var(--dur-base) var(--ease-standard),
+    filter var(--dur-base) var(--ease-standard);
+}
+
+/* Tactile hover lift inviting drag/click on unadded sky-arc products */
+@media (hover: hover) {
+  .gp-passport__item:not(.is-added):not(.is-dragging-source):hover .gp-passport__pack {
+    transform: translateY(-7px) scale(1.06) rotate(-2.5deg);
+    filter: drop-shadow(0 22px 26px rgba(0, 45, 114, 0.24));
+  }
+
+  .gp-passport__item:not(.is-added):not(.is-dragging-source):hover .gp-passport__item-label {
+    color: var(--gp-green-dark);
+  }
 }
 
 .gp-passport__pack--tray {
@@ -131,6 +160,11 @@
 }
 
 /* Tactile Physical Travel Passport Centerpiece */
+.gp-passport__book-reveal {
+  width: 100%;
+  max-width: 960px;
+}
+
 .gp-passport__book-stage {
   position: relative;
   width: 100%;
@@ -368,6 +402,7 @@
 }
 
 .gp-passport__counter {
+  display: inline-block;
   font-family: var(--font-display);
   letter-spacing: var(--tracking-display);
   font-kerning: none;
@@ -375,6 +410,11 @@
   font-size: 26px;
   line-height: 1;
   color: var(--gp-green-dark);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.gp-passport__counter.is-popped {
+  transform: scale(1.16);
 }
 
 .gp-passport__divider {
@@ -383,6 +423,9 @@
 }
 
 .gp-passport__reset {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 4px 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
@@ -390,6 +433,38 @@
   color: var(--gp-ink-muted);
   font-size: 11.5px;
   font-weight: 700;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.gp-passport__reset::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #e5f3fe;
+  clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
+  pointer-events: none;
+  transition: clip-path 400ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .gp-passport__reset:hover {
+    color: var(--gp-blue-deep);
+    border-color: var(--gp-blue-deep);
+  }
+
+  .gp-passport__reset:hover::before {
+    clip-path: circle(150% at var(--dome-x, 50%) var(--dome-y, 105%));
+  }
+}
+
+.gp-passport__reset:active {
+  transform: scale(0.97);
 }
 
 .gp-passport__reset[hidden] {
@@ -661,7 +736,58 @@
 }
 
 .gp-passport__visa.is-just-dropped .gp-passport__stamp-seal {
-  transform: rotate(var(--stamp-rot)) scale(1.09);
+  animation: gpPassportStampThump 360ms var(--ease-standard) both;
+}
+
+@keyframes gpPassportStampThump {
+  0% {
+    opacity: 0.35;
+    transform: rotate(var(--stamp-rot)) scale(1.44);
+  }
+  58% {
+    opacity: 1;
+    transform: rotate(var(--stamp-rot)) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--stamp-rot)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-passport__visa.is-just-dropped .gp-passport__stamp-seal {
+    animation: none;
+  }
+
+  .gp-passport__pack-float {
+    will-change: auto;
+  }
+
+  .gp-passport__item,
+  .gp-passport__pack,
+  .gp-passport__item-check,
+  .gp-passport__item-label,
+  .gp-passport__ticket,
+  .gp-passport__cover,
+  .gp-passport__counter,
+  .gp-passport__reset,
+  .gp-passport__reset::before,
+  .gp-passport__status,
+  .gp-passport__fill,
+  .gp-passport__plane,
+  .gp-passport__milestone,
+  .gp-passport__dot,
+  .gp-passport__corners,
+  .gp-passport__corners i,
+  .gp-passport__visa-num,
+  .gp-passport__stamp-seal {
+    transition: none !important;
+  }
+
+  .gp-passport__item:not(.is-added):not(.is-dragging-source):hover .gp-passport__pack,
+  .gp-passport__reset:active {
+    transform: none !important;
+  }
 }
 
 .gp-passport__stamp-pack {

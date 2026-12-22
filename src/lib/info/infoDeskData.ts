@@ -245,7 +245,10 @@ export function initInfoDesk(scope: ParentNode = document): void {
       'all';
     let searchQuery = '';
 
-    const applyWinnerFilters = () => {
+    const applyWinnerFilters = (
+      emitEvent = false,
+      source: 'tier' | 'search' | 'clear' = 'tier',
+    ) => {
       const normalizedQuery = searchQuery.trim().toLowerCase();
       const queryDigits = extractDigits(normalizedQuery);
       let visibleCount = 0;
@@ -290,19 +293,30 @@ export function initInfoDesk(scope: ParentNode = document): void {
 
       root.dataset.activeTier = activeTier;
       root.dataset.visibleWinners = String(visibleCount);
+
+      if (emitEvent) {
+        root.dispatchEvent(
+          new CustomEvent('gp:info-winners-filtered', {
+            bubbles: true,
+            detail: { tier: activeTier, query: normalizedQuery, visibleCount, source },
+          }),
+        );
+      }
     };
 
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeTier = btn.dataset.winnerFilter || 'all';
-        applyWinnerFilters();
+        const nextTier = btn.dataset.winnerFilter || 'all';
+        if (nextTier === activeTier) return;
+        activeTier = nextTier;
+        applyWinnerFilters(true, 'tier');
       });
     });
 
     if (searchInput) {
       searchInput.addEventListener('input', () => {
         searchQuery = searchInput.value;
-        applyWinnerFilters();
+        applyWinnerFilters(true, 'search');
       });
     }
 
@@ -310,13 +324,13 @@ export function initInfoDesk(scope: ParentNode = document): void {
       clearBtn.addEventListener('click', () => {
         searchInput.value = '';
         searchQuery = '';
-        applyWinnerFilters();
+        applyWinnerFilters(true, 'clear');
         searchInput.focus();
       });
     }
 
     if (winnerItems.length > 0) {
-      applyWinnerFilters();
+      applyWinnerFilters(false, 'tier');
     }
 
     // 2. Accessible FAQ Accordion
@@ -325,12 +339,15 @@ export function initInfoDesk(scope: ParentNode = document): void {
     );
     const faqMode = root.dataset.faqMode || 'single';
 
-    const setFaqItemState = (trigger: HTMLButtonElement, open: boolean) => {
+    const setFaqItemState = (
+      trigger: HTMLButtonElement,
+      open: boolean,
+    ): { item: HTMLElement | null; panel: HTMLElement | null } => {
       const item = trigger.closest<HTMLElement>('[data-faq-item]');
       const panelId = trigger.getAttribute('aria-controls');
       const panel = panelId
         ? root.querySelector<HTMLElement>(`#${CSS.escape(panelId)}`)
-        : item?.querySelector<HTMLElement>('[data-faq-panel]');
+        : item?.querySelector<HTMLElement>('[data-faq-panel]') ?? null;
 
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (item) {
@@ -339,13 +356,16 @@ export function initInfoDesk(scope: ParentNode = document): void {
       if (panel) {
         panel.hidden = !open;
       }
+
+      return { item, panel };
     };
 
     faqTriggers.forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const isCurrentlyOpen = trigger.getAttribute('aria-expanded') === 'true';
+        const nextOpen = !isCurrentlyOpen;
 
-        if (faqMode === 'single' && !isCurrentlyOpen) {
+        if (faqMode === 'single' && nextOpen) {
           const list = trigger.closest<HTMLElement>('[data-faq-list]') || root;
           list
             .querySelectorAll<HTMLButtonElement>('[data-faq-trigger]')
@@ -356,7 +376,13 @@ export function initInfoDesk(scope: ParentNode = document): void {
             });
         }
 
-        setFaqItemState(trigger, !isCurrentlyOpen);
+        const { item, panel } = setFaqItemState(trigger, nextOpen);
+        root.dispatchEvent(
+          new CustomEvent('gp:info-faq-toggle', {
+            bubbles: true,
+            detail: { open: nextOpen, item, panel },
+          }),
+        );
       });
     });
 
@@ -369,7 +395,7 @@ export function initInfoDesk(scope: ParentNode = document): void {
     );
 
     if (tabButtons.length > 0 && tabPanels.length > 0) {
-      const activateTab = (tabId: string) => {
+      const activateTab = (tabId: string, emitEvent = false) => {
         tabButtons.forEach((tab) => {
           const isMatch = tab.dataset.infoTab === tabId;
           tab.classList.toggle('is-active', isMatch);
@@ -383,19 +409,29 @@ export function initInfoDesk(scope: ParentNode = document): void {
         });
 
         root.dataset.activeInfoTab = tabId;
+
+        if (emitEvent) {
+          root.dispatchEvent(
+            new CustomEvent('gp:info-tab-change', {
+              bubbles: true,
+              detail: { tabId },
+            }),
+          );
+        }
       };
 
       tabButtons.forEach((tab) => {
         tab.addEventListener('click', () => {
           const tabId = tab.dataset.infoTab;
-          if (tabId) activateTab(tabId);
+          if (!tabId || tabId === root.dataset.activeInfoTab) return;
+          activateTab(tabId, true);
         });
       });
 
       const initialTab =
         tabButtons.find((tab) => tab.classList.contains('is-active'))?.dataset.infoTab ||
         tabButtons[0]?.dataset.infoTab;
-      if (initialTab) activateTab(initialTab);
+      if (initialTab) activateTab(initialTab, false);
     }
   });
 }

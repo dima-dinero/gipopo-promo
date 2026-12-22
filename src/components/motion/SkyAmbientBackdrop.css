@@ -1,0 +1,426 @@
+/* SkyAmbientBackdrop — Hybrid Unobtrusive Sky, 3D Accents & Travel Watermarks (Blocks 4-7)
+ * Mounted strictly behind `.gp-section` (z-index: 1 vs 5) inside `.sky-canvas`.
+ *
+ * Strict motion separation:
+ *   - Sparse ambient clouds across Bands 4-7: continuous full-screen edge-to-edge CSS glide
+ *     (left-to-right & right-to-left), ZERO scroll parallax.
+ *   - Non-cloud 3D & travel watermark accents:
+ *     - `.gp-sky-ambient__item`   : static anchor positioning, width, depth opacity
+ *     - `[data-ambient-parallax]` : GSAP ScrollTrigger scrub parallax (y, subtle x)
+ *     - `[data-ambient-float]`    : GSAP ambient breathing bob/sway (paused off-screen)
+ *     - `img`                     : static flip/tilt/drop-shadow only
+ */
+
+.gp-sky-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Section-anchored bands — positioned dynamically by skyAmbientParallax.ts */
+.gp-sky-ambient__band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  overflow: visible;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-slow) var(--ease-standard);
+}
+
+.gp-sky-ambient__band.is-positioned {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Soft bottom fade before the expanding green footer dome */
+.gp-sky-ambient__band--info {
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 72%,
+    rgba(0, 0, 0, 0) 98%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 72%,
+    rgba(0, 0, 0, 0) 98%
+  );
+}
+
+/* Pure CSS Atmospheric Light Washes */
+.gp-sky-ambient__glow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.gp-sky-ambient__glow--prizes {
+  top: 10%;
+  width: min(1080px, 110vw);
+  height: 80%;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(255, 241, 194, 0.44) 0%,
+    rgba(255, 246, 214, 0.2) 44%,
+    rgba(255, 249, 232, 0) 74%
+  );
+}
+
+.gp-sky-ambient__glow--passport {
+  top: 8%;
+  width: min(1100px, 112vw);
+  height: 82%;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(235, 246, 255, 0.22) 46%,
+    rgba(235, 246, 255, 0) 74%
+  );
+}
+
+.gp-sky-ambient__glow--products {
+  top: 10%;
+  width: min(1140px, 115vw);
+  height: 80%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(232, 246, 255, 0.2) 48%,
+    rgba(232, 246, 255, 0) 76%
+  );
+}
+
+/* ==========================================================================
+   Sparse Continuous Full-Screen Drifting Clouds (ZERO scroll parallax!)
+   Matches Screen 1 Hero sky rhythm, gently fading out in the lower half.
+   ========================================================================== */
+@keyframes gpAmbientCloudLtr {
+  0% {
+    transform: translate3d(-26vw, 0, 0);
+  }
+  100% {
+    transform: translate3d(106vw, 0, 0);
+  }
+}
+
+@keyframes gpAmbientCloudRtl {
+  0% {
+    transform: translate3d(106vw, 0, 0);
+  }
+  100% {
+    transform: translate3d(-26vw, 0, 0);
+  }
+}
+
+.gp-sky-ambient__cloud-lane {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.gp-sky-ambient__cloud-lane--prizes-ltr {
+  top: 4%;
+  width: clamp(190px, 15.5vw, 255px);
+  opacity: 0.44;
+  filter: blur(1.8px);
+  animation: gpAmbientCloudLtr 126s linear infinite;
+  animation-delay: -32s;
+}
+
+.gp-sky-ambient__cloud-lane--prizes-rtl {
+  top: 72%;
+  width: clamp(210px, 17vw, 275px);
+  opacity: 0.48;
+  filter: blur(0.8px);
+  animation: gpAmbientCloudRtl 112s linear infinite;
+  animation-delay: -74s;
+}
+
+.gp-sky-ambient__cloud-lane--passport-rtl {
+  top: 6%;
+  width: clamp(180px, 14.8vw, 240px);
+  opacity: 0.38;
+  filter: blur(2px);
+  animation: gpAmbientCloudRtl 138s linear infinite;
+  animation-delay: -82s;
+}
+
+.gp-sky-ambient__cloud-lane--passport-ltr {
+  top: 78%;
+  width: clamp(195px, 16vw, 255px);
+  opacity: 0.42;
+  filter: blur(1.4px);
+  animation: gpAmbientCloudLtr 122s linear infinite;
+  animation-delay: -18s;
+}
+
+.gp-sky-ambient__cloud-lane--products-ltr {
+  top: 10%;
+  width: clamp(200px, 16.5vw, 265px);
+  opacity: 0.42;
+  filter: blur(1.6px);
+  animation: gpAmbientCloudLtr 132s linear infinite;
+  animation-delay: -54s;
+}
+
+.gp-sky-ambient__cloud-lane--products-rtl {
+  top: 66%;
+  width: clamp(185px, 15.2vw, 245px);
+  opacity: 0.38;
+  filter: blur(1.2px);
+  animation: gpAmbientCloudRtl 118s linear infinite;
+  animation-delay: -96s;
+}
+
+.gp-sky-ambient__cloud-lane--info-ltr-top {
+  top: 7%;
+  width: clamp(195px, 16vw, 260px);
+  opacity: 0.44;
+  filter: blur(1.5px);
+  animation: gpAmbientCloudLtr 124s linear infinite;
+  animation-delay: -22s;
+}
+
+.gp-sky-ambient__cloud-lane--info-rtl-mid {
+  top: 44%;
+  width: clamp(215px, 17.5vw, 280px);
+  opacity: 0.46;
+  filter: blur(0.9px);
+  animation: gpAmbientCloudRtl 110s linear infinite;
+  animation-delay: -66s;
+}
+
+.gp-sky-ambient__cloud-lane--info-ltr-low {
+  top: 74%;
+  width: clamp(180px, 15vw, 240px);
+  opacity: 0.36;
+  filter: blur(1.9px);
+  animation: gpAmbientCloudLtr 136s linear infinite;
+  animation-delay: -102s;
+}
+
+.gp-sky-ambient__cloud-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.gp-sky-ambient__cloud-img--flip {
+  transform: scaleX(-1);
+}
+
+/* Positioned Item Anchors & Isolated Motion Layers (Non-Cloud Accents) */
+.gp-sky-ambient__item {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gp-sky-ambient__parallax,
+.gp-sky-ambient__float {
+  width: 100%;
+  will-change: transform;
+}
+
+.gp-sky-ambient__3d-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 16px 22px rgba(0, 45, 114, 0.12));
+}
+
+.gp-sky-ambient__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   Band 4 (#prizes) — Sochi Pastel 3D Hot-Air Balloon + Climbing Paper Plane
+   ========================================================================== */
+.gp-sky-ambient__p-balloon-r {
+  top: 12%;
+  right: clamp(14px, 3vw, 62px);
+  width: clamp(104px, 9.2vw, 146px);
+  opacity: 0.88;
+  filter: blur(0.35px);
+}
+
+.gp-sky-ambient__p-sparkles-l {
+  bottom: 14%;
+  left: clamp(16px, 3.4vw, 68px);
+  width: clamp(68px, 6vw, 94px);
+  opacity: 0.48;
+}
+
+/* ==========================================================================
+   Band 5 (#passport) — Travel Compass, Vintage Visa Stamp & Airmail Route
+   ========================================================================== */
+.gp-sky-ambient__pass-compass-l {
+  top: 14%;
+  left: clamp(8px, 2.2vw, 48px);
+  width: clamp(132px, 11.8vw, 188px);
+  opacity: 0.17;
+}
+
+.gp-sky-ambient__pass-stamp-r {
+  top: 8%;
+  right: clamp(12px, 2.6vw, 54px);
+  width: clamp(118px, 10.4vw, 162px);
+  opacity: 0.14;
+}
+
+/* ==========================================================================
+   Band 6 (#products) — 3D Fresh Botanical Leaves + Subtle Sky Sparkles
+   ========================================================================== */
+.gp-sky-ambient__prod-leaves-tl {
+  top: 14%;
+  left: clamp(12px, 2.8vw, 58px);
+  width: clamp(76px, 6.8vw, 108px);
+  opacity: 0.8;
+  filter: blur(0.6px);
+}
+
+.gp-sky-ambient__leaves-tilt-l {
+  transform: rotate(-14deg);
+}
+
+.gp-sky-ambient__prod-leaves-br {
+  bottom: 14%;
+  right: clamp(14px, 3vw, 62px);
+  width: clamp(68px, 6vw, 96px);
+  opacity: 0.7;
+  filter: blur(1px);
+}
+
+.gp-sky-ambient__leaves-tilt-r {
+  transform: scaleX(-1) rotate(-18deg);
+}
+
+.gp-sky-ambient__prod-dots-r {
+  top: 16%;
+  right: clamp(14px, 3vw, 58px);
+  width: clamp(78px, 7vw, 108px);
+  opacity: 0.36;
+}
+
+.gp-sky-ambient__prod-dots-l {
+  bottom: 16%;
+  left: clamp(14px, 3vw, 58px);
+  width: clamp(74px, 6.6vw, 102px);
+  opacity: 0.34;
+}
+
+/* ==========================================================================
+   Band 7 (#info-desk) — Calm Landing Approach Toward Expanding Green Dome
+   ========================================================================== */
+.gp-sky-ambient__info-stamp-r {
+  top: 16%;
+  right: clamp(10px, 2.4vw, 52px);
+  width: clamp(124px, 10.6vw, 166px);
+  opacity: 0.13;
+}
+
+/* ==========================================================================
+   Tablet (<= 1180px): Pull accents gently closer to edges with lighter presence
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .gp-sky-ambient__accent-3d {
+    opacity: 0.56;
+  }
+
+  .gp-sky-ambient__vector {
+    opacity: 0.16;
+  }
+
+  .gp-sky-ambient__p-balloon-r {
+    right: -12px;
+    width: 96px;
+  }
+
+  .gp-sky-ambient__prod-leaves-tl {
+    left: -10px;
+    width: 74px;
+  }
+
+  .gp-sky-ambient__prod-leaves-br {
+    right: -10px;
+    width: 66px;
+  }
+
+  .gp-sky-ambient__pass-compass-l,
+  .gp-sky-ambient__prod-dots-l {
+    left: 2px;
+  }
+
+  .gp-sky-ambient__pass-stamp-r,
+  .gp-sky-ambient__prod-dots-r,
+  .gp-sky-ambient__info-stamp-r {
+    right: 2px;
+  }
+}
+
+/* ==========================================================================
+   Mobile (<= 680px): Keep only whisper-light atmosphere, zero side crowding
+   ========================================================================== */
+@media (max-width: 680px) {
+  .gp-sky-ambient__vector,
+  .gp-sky-ambient__accent-3d,
+  .gp-sky-ambient__cloud-lane--mobile-hide {
+    display: none;
+  }
+
+  .gp-sky-ambient__cloud-lane {
+    width: 150px;
+    opacity: 0.28;
+  }
+
+  .gp-sky-ambient__glow--prizes,
+  .gp-sky-ambient__glow--passport,
+  .gp-sky-ambient__glow--products {
+    opacity: 0.65;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion: Static, calm atmosphere with zero animations/transforms
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .gp-sky-ambient__band {
+    transition: none;
+  }
+
+  .gp-sky-ambient__cloud-lane {
+    animation: none !important;
+    transform: translate3d(10vw, 0, 0) !important;
+    will-change: auto !important;
+  }
+
+  .gp-sky-ambient__cloud-lane--prizes-rtl,
+  .gp-sky-ambient__cloud-lane--passport-rtl,
+  .gp-sky-ambient__cloud-lane--products-rtl,
+  .gp-sky-ambient__cloud-lane--info-rtl-mid {
+    transform: translate3d(72vw, 0, 0) !important;
+  }
+
+  .gp-sky-ambient__parallax,
+  .gp-sky-ambient__float {
+    transform: none !important;
+    will-change: auto !important;
+  }
+}

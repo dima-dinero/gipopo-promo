@@ -1,5 +1,5 @@
 /* Gipopo «Пузолётики!» — Shared Production UI Primitives & 12-Column Grid */
-/* Flat surfaces without hover rules or elevation shadows. Single source of truth for all sections. */
+/* Flat surfaces (zero box-shadow) with unified Dome-Wave («Волна-купол») hover choreography. */
 
 /* 12-Column Grid System */
 .gp-grid-12 {
@@ -69,8 +69,11 @@
   text-wrap: balance;
 }
 
-/* Clean Text-Only Primary CTA (Pantone 369 C, Flat, Zero Icons, Zero Shadow) */
+/* Clean Text-Only Primary CTA (Pantone 369 C, Flat, Zero Icons, Zero Shadow, Dome-Wave Hover) */
 .gp-btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,6 +87,36 @@
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-standard);
+}
+
+.gp-btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--gp-green-dark);
+  clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
+  pointer-events: none;
+  transition: clip-path 460ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .gp-btn-primary:hover {
+    transform: translate3d(0, -1.5px, 0);
+  }
+
+  .gp-btn-primary:hover::before {
+    clip-path: circle(150% at var(--dome-x, 50%) var(--dome-y, 105%));
+  }
+}
+
+.gp-btn-primary:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+  transition-duration: var(--dur-fast);
 }
 
 .gp-btn-primary:focus-visible {
@@ -91,8 +124,11 @@
   outline-offset: 3px;
 }
 
-/* Clean Secondary Pill Button (Flat Crisp Border, Zero Shadow) */
+/* Clean Secondary Pill Button (Flat Crisp Border, Zero Shadow, Dome-Wave Hover) */
 .gp-btn-secondary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,6 +142,38 @@
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-standard),
+    color var(--dur-base) var(--ease-standard);
+}
+
+.gp-btn-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #e5f3fe;
+  clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
+  pointer-events: none;
+  transition: clip-path 440ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .gp-btn-secondary:hover {
+    border-color: var(--gp-blue-deep);
+    transform: translate3d(0, -1.5px, 0);
+  }
+
+  .gp-btn-secondary:hover::before {
+    clip-path: circle(150% at var(--dome-x, 50%) var(--dome-y, 105%));
+  }
+}
+
+.gp-btn-secondary:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+  transition-duration: var(--dur-fast);
 }
 
 .gp-btn-secondary:focus-visible {
@@ -129,6 +197,9 @@
 }
 
 .gp-pill-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 9px 18px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
@@ -139,6 +210,32 @@
   line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-base) var(--ease-standard),
+    color var(--dur-base) var(--ease-standard);
+}
+
+.gp-pill-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(0, 45, 114, 0.075);
+  clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
+  pointer-events: none;
+  transition: clip-path 400ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .gp-pill-btn:not(.is-active):hover::before {
+    clip-path: circle(150% at var(--dome-x, 50%) var(--dome-y, 105%));
+  }
+}
+
+.gp-pill-btn:active {
+  transform: scale(0.975);
 }
 
 .gp-pill-btn.is-active {
@@ -146,9 +243,32 @@
   color: var(--gp-white);
 }
 
+.gp-pill-btn.is-active::before {
+  display: none;
+}
+
 .gp-pill-btn:focus-visible {
   outline: 2px solid var(--gp-green);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-btn-primary,
+  .gp-btn-primary::before,
+  .gp-btn-secondary,
+  .gp-btn-secondary::before,
+  .gp-pill-btn,
+  .gp-pill-btn::before {
+    transition: none !important;
+  }
+
+  .gp-btn-primary:hover,
+  .gp-btn-primary:active,
+  .gp-btn-secondary:hover,
+  .gp-btn-secondary:active,
+  .gp-pill-btn:active {
+    transform: none !important;
+  }
 }
 
 @media (max-width: 760px) {

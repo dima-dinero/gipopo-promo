@@ -12,29 +12,44 @@ const retailers = [
 ---
 
 <section class="gp-hero" id="hero" aria-labelledby="gp-hero-title">
-  <!-- Ambient high-altitude clouds -->
-  <img
-    src={assetUrl('assets/3d/cloud_cluster.png')}
-    alt=""
-    aria-hidden="true"
-    class="gp-hero__ambient gp-hero__ambient--top-left"
-  />
-  <img
-    src={assetUrl('assets/3d/cloud_cluster.png')}
-    alt=""
-    aria-hidden="true"
-    class="gp-hero__ambient gp-hero__ambient--top-right"
-  />
+  <!--
+    Organic Asymmetric 3-Depth Cloud Stream (6 clouds total):
+    Varied sizes, heights, opacities, and asymmetric phase offsets (~42%/58%) break any grid feel
+    while keeping each altitude pair at a steady layer speed so clouds never clump or leave bare halves.
+  -->
+  <!-- Band 1: High-altitude slow distant clouds -->
+  <div class="gp-hero__cloud-band gp-hero__cloud-band--high" data-cloud-band="high" aria-hidden="true">
+    <div class="gp-hero__cloud-track gp-hero__cloud-track--h1">
+      <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__cloud-img" />
+    </div>
+    <div class="gp-hero__cloud-track gp-hero__cloud-track--h2">
+      <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__cloud-img gp-hero__cloud-img--flip" />
+    </div>
+  </div>
+
+  <!-- Band 2: Mid-altitude soft clouds drifting behind the central stage -->
+  <div class="gp-hero__cloud-band gp-hero__cloud-band--mid" data-cloud-band="mid" aria-hidden="true">
+    <div class="gp-hero__cloud-track gp-hero__cloud-track--m1">
+      <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__cloud-img gp-hero__cloud-img--flip" />
+    </div>
+    <div class="gp-hero__cloud-track gp-hero__cloud-track--m2">
+      <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__cloud-img" />
+    </div>
+  </div>
 
   <div class="container gp-hero__container">
     <!-- Centered High-Impact Typography Block -->
-    <div class="gp-hero__copy">
+    <div class="gp-hero__copy" data-hero-scroll="copy">
       <h1 id="gp-hero-title" class="gp-hero__title">
-        А вот и самолётик летит —<br class="gp-hero__title-br" />
-        <span class="gp-hero__title-accent">прямо в Сочи Парк!</span>
+        <span class="gp-hero__title-line" data-reveal="up" data-hero-copy>
+          А вот и самолётик летит —
+        </span>
+        <span class="gp-hero__title-line gp-hero__title-accent" data-reveal="up" data-hero-copy>
+          прямо в Сочи Парк!
+        </span>
       </h1>
 
-      <p class="gp-hero__subtitle">
+      <p class="gp-hero__subtitle" data-reveal="up" data-hero-copy>
         Регистрируйте чеки Gipopo, запускайте игровые рейсы и выигрывайте семейные призы
       </p>
     </div>
@@ -42,60 +57,103 @@ const retailers = [
     <!-- Panoramic Sky Stage («Облачный театр») -->
     <div class="gp-hero__viewport">
       <div class="gp-hero__stage">
-        <!-- Soft sunlit cloud halo behind center plane -->
-        <div class="gp-hero__halo" aria-hidden="true">
-          <div class="gp-hero__halo-sun"></div>
-          <img
-            src={assetUrl('assets/3d/cloud_cluster.png')}
-            alt=""
-            class="gp-hero__halo-cloud gp-hero__halo-cloud--back-left"
-          />
-          <img
-            src={assetUrl('assets/3d/cloud_cluster.png')}
-            alt=""
-            class="gp-hero__halo-cloud gp-hero__halo-cloud--back-right"
-          />
+        <!-- Soft sunlit halo behind center plane -->
+        <div class="gp-hero__halo" data-hero-scroll="halo" aria-hidden="true">
+          <div class="gp-hero__halo-sun" data-reveal="scale" data-hero-sun></div>
         </div>
 
-        <!-- Left Flank: Clean Floating 3D Winged Spoon -->
-        <div class="gp-hero__flank gp-hero__flank--left">
-          <img
-            src={assetUrl('assets/3d/winged_spoon.png')}
-            alt="Крылатая ложечка Gipopo"
-            class="gp-hero__spoon-img"
-          />
-        </div>
+        <!-- Delicate takeoff contrail revealed behind the Hippo Pilot during scroll departure -->
+        <svg
+          class="gp-hero__takeoff-trail"
+          data-hero-takeoff-trail
+          viewBox="0 0 1200 320"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="gpHeroTrailGrad" x1="550" y1="184" x2="1195" y2="104" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#64A70B" stop-opacity="0" />
+              <stop offset="22%" stop-color="#64A70B" stop-opacity="0.82" />
+              <stop offset="62%" stop-color="#FF9900" stop-opacity="0.86" />
+              <stop offset="100%" stop-color="#046A38" stop-opacity="0.72" />
+            </linearGradient>
+            <mask id="gpHeroTrailMask" maskUnits="userSpaceOnUse">
+              <path
+                data-hero-trail-mask
+                d="M 550 184 C 710 218, 865 196, 1195 104"
+                stroke="#FFFFFF"
+                stroke-width="26"
+                stroke-linecap="round"
+              />
+            </mask>
+          </defs>
 
-        <!-- Center Stage: Canonical 3D Hippo in Airplane (NO text over mascot!) -->
-        <div class="gp-hero__center">
-          <img
-            src={assetUrl('assets/3d/hippo_plane.png')}
-            alt="Бегемотик-пилот Gipopo в самолётике"
-            class="gp-hero__plane-img"
-          />
-        </div>
-
-        <!-- Right Flank: Floating 3D Sochi Park Ticket + Airy Caption -->
-        <div class="gp-hero__flank gp-hero__flank--right">
-          <a href="#prizes" class="gp-hero__prize-float" aria-label="Суперприз: 7 дней в Сочи Парке для всей семьи">
-            <span class="gp-hero__prize-kicker">Суперприз</span>
-            <img
-              src={assetUrl('assets/3d/sochi_ticket_3d.png')}
-              alt="Билет в Сочи Парк — главный приз акции"
-              class="gp-hero__ticket-3d"
+          <g mask="url(#gpHeroTrailMask)">
+            <path
+              data-hero-trail-path
+              d="M 550 184 C 710 218, 865 196, 1195 104"
+              stroke="url(#gpHeroTrailGrad)"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-dasharray="7 10"
             />
-            <div class="gp-hero__prize-caption">
-              <strong class="gp-hero__prize-title">7 дней в Сочи Парке</strong>
-              <span class="gp-hero__prize-sub">для всей семьи</span>
+          </g>
+        </svg>
+
+        <!-- Left Flank: Clean Floating 3D Winged Spoon (isolated scroll + reveal + float layers) -->
+        <div class="gp-hero__flank gp-hero__flank--left" data-hero-scroll="left">
+          <div class="gp-hero__spoon-reveal" data-reveal="left" data-hero-flank="left">
+            <div class="gp-hero__spoon-float" data-hero-float="spoon">
+              <img
+                src={assetUrl('assets/3d/winged_spoon.png')}
+                alt="Крылатая ложечка Gipopo"
+                class="gp-hero__spoon-img"
+              />
             </div>
-          </a>
+          </div>
+        </div>
+
+        <!-- Center Stage: Canonical 3D Hippo in Airplane (isolated scroll-exit + reveal + float layers) -->
+        <div class="gp-hero__center">
+          <div class="gp-hero__plane-scroll" data-hero-plane-scroll>
+            <div class="gp-hero__plane-reveal" data-reveal="plane" data-hero-plane>
+              <div class="gp-hero__plane-float" data-hero-float="plane">
+                <img
+                  src={assetUrl('assets/3d/hippo_plane.png')}
+                  alt="Бегемотик-пилот Gipopo в самолётике"
+                  class="gp-hero__plane-img"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Flank: Floating 3D Sochi Park Ticket + Airy Caption (isolated scroll + reveal + float layers) -->
+        <div class="gp-hero__flank gp-hero__flank--right" data-hero-scroll="right">
+          <div class="gp-hero__prize-reveal" data-reveal="right" data-hero-flank="right">
+            <div class="gp-hero__prize-float-wrap" data-hero-float="ticket">
+              <a href="#prizes" class="gp-hero__prize-float" aria-label="Суперприз: 7 дней в Сочи Парке для всей семьи">
+                <span class="gp-hero__prize-kicker">Суперприз</span>
+                <img
+                  src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+                  alt="Билет в Сочи Парк — главный приз акции"
+                  class="gp-hero__ticket-3d"
+                />
+                <div class="gp-hero__prize-caption">
+                  <strong class="gp-hero__prize-title">7 дней в Сочи Парке</strong>
+                  <span class="gp-hero__prize-sub">для всей семьи</span>
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Sunlit Cloud Shelf: Retail Strip above Primary CTA -->
-    <div class="gp-hero__shelf">
-      <div class="gp-hero__retail" aria-label="Магазины-участники">
+    <div class="gp-hero__shelf" data-hero-scroll="shelf">
+      <div class="gp-hero__retail" data-reveal="up" data-hero-shelf aria-label="Магазины-участники">
         {retailers.map((name, idx) => (
           <>
             <span class="gp-hero__retail-item">{name}</span>
@@ -106,7 +164,7 @@ const retailers = [
         ))}
       </div>
 
-      <div class="gp-hero__cta-row">
+      <div class="gp-hero__cta-row" data-reveal="up" data-hero-shelf>
         <button type="button" class="gp-btn-primary" data-open-check-modal>
           Зарегистрировать чек
         </button>
@@ -114,9 +172,19 @@ const retailers = [
     </div>
   </div>
 
-  <!-- Soft foreground cloud shelf along the lower frame edge -->
-  <div class="gp-hero__lower-clouds" aria-hidden="true">
-    <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__lower-cloud gp-hero__lower-cloud--left" />
-    <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__lower-cloud gp-hero__lower-cloud--right" />
+  <!-- Band 3: Soft foreground lower clouds along the bottom horizon -->
+  <div class="gp-hero__lower-clouds" data-cloud-band="low" aria-hidden="true">
+    <div class="gp-hero__cloud-track gp-hero__cloud-track--l1">
+      <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__cloud-img" />
+    </div>
+    <div class="gp-hero__cloud-track gp-hero__cloud-track--l2">
+      <img src={assetUrl('assets/3d/cloud_cluster.png')} alt="" class="gp-hero__cloud-img gp-hero__cloud-img--flip" />
+    </div>
   </div>
 </section>
+
+<script>
+  import { initHeroEntrance } from '../../lib/motion/heroEntrance';
+
+  initHeroEntrance();
+</script>

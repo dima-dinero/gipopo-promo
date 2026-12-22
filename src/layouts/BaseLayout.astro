@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/ui.css';
+import '../styles/motion.css';
 
 interface Props {
   title?: string;
@@ -26,8 +27,20 @@ const {
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('gp-motion-ready');
+      }
+    </script>
   </head>
   <body>
     <slot />
+    <script>
+      import { initSmoothScroll } from '../lib/motion/smoothScroll';
+      import { initCursorDomeHover } from '../lib/motion/cursorDomeHover';
+
+      initSmoothScroll();
+      initCursorDomeHover();
+    </script>
   </body>
 </html>

@@ -20,13 +20,21 @@ import './InfoDesk.css';
 >
   <div class="container gp-info__container">
     <header class="gp-section-header gp-info__header">
-      <span class="gp-eyebrow">Стойка информации</span>
-      <h2 id="gp-info-title" class="gp-section-title">Победители и ответы на вопросы</h2>
-      <p class="gp-section-subtitle gp-info__subtitle">
+      <span class="gp-eyebrow" data-reveal="up" data-info-header>Стойка информации</span>
+      <h2 id="gp-info-title" class="gp-section-title" data-reveal="up" data-info-header>
+        Победители и ответы на вопросы
+      </h2>
+      <p class="gp-section-subtitle gp-info__subtitle" data-reveal="up" data-info-header>
         Всё о результатах розыгрышей и правилах участия — выберите нужный раздел на стойке информации
       </p>
 
-      <div class="gp-pill-group gp-info__tabs" role="tablist" aria-label="Разделы стойки информации">
+      <div
+        class="gp-pill-group gp-info__tabs"
+        role="tablist"
+        aria-label="Разделы стойки информации"
+        data-reveal="up"
+        data-info-header
+      >
         <button
           type="button"
           role="tab"
@@ -60,23 +68,8 @@ import './InfoDesk.css';
       aria-labelledby="gp-info-tab-winners"
       data-info-panel="winners"
     >
-      <div class="gp-info__toolbar">
+      <div class="gp-info__toolbar" data-reveal="up" data-info-toolbar>
         <div class="gp-info__search-wrap">
-          <svg
-            class="gp-info__search-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
           <input
             type="search"
             class="gp-info__search"
@@ -122,7 +115,7 @@ import './InfoDesk.css';
         </div>
       </div>
 
-      <div class="gp-info__head-row" aria-hidden="true">
+      <div class="gp-info__head-row" aria-hidden="true" data-reveal="up" data-info-toolbar>
         <span>Дата</span>
         <span>Участник и город</span>
         <span>Рейс</span>
@@ -135,6 +128,8 @@ import './InfoDesk.css';
             class="gp-info__row"
             role="listitem"
             data-winner-item
+            data-info-row
+            data-reveal="up"
             data-winner-tier={winner.tier}
             data-search-text={buildWinnerSearchText(winner)}
             data-search-digits={extractDigits(`${winner.phone}${winner.ticket}${winner.date}`)}
@@ -229,5 +224,8 @@ import './InfoDesk.css';
 
 <script>
   import { initInfoDesk } from '../../lib/info/infoDeskData';
+  import { initInfoDeskReveal } from '../../lib/motion/infoDeskReveal';
+
   initInfoDesk();
+  initInfoDeskReveal();
 </script>

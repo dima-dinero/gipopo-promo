@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MOTION_EASE, prefersReducedMotion } from './motionTokens';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -8,35 +9,37 @@ interface Point2D {
   y: number;
 }
 
+interface ArcSample {
+  x: number;
+  y: number;
+  rotDeg: number;
+  s: number;
+  uSvg: number;
+}
+
+interface ArcTable {
+  samples: ArcSample[];
+  totalLength: number;
+}
+
 interface FlightGeometry {
   canvasWidth: number;
-  heroPlaneCx: number;
-  heroPlaneCy: number;
   heroPlaneWidth: number;
-  diveTarget: Point2D;
-  diveC1: Point2D;
-  diveC2: Point2D;
-  svgLeft: number;
-  svgTop: number;
-  svgWidth: number;
-  svgHeight: number;
   routeLength: number;
-  elevation: number;
+  guideWidth: number;
   guideScale: number;
-  entryStart: Point2D;
-  curveStart: Point2D;
-  curveStartRot: number;
-  curveEnd: Point2D;
-  curveEndRot: number;
-  exitTarget: Point2D;
+  entryTable: ArcTable;
+  routeTable: ArcTable;
+  exitTable: ArcTable;
+  entryEnd: number;
+  routeEnd: number;
+  totalArcLength: number;
+  stationCentersX: number[];
 }
 
 const DESKTOP_MIN_WIDTH = 1021;
-
-// Normalized Block 2 route-flight phase boundaries (p ∈ [0, 1] across Steps V2 scroll)
-const ENTRY_END = 0.14; // Smooth nose-first arrival from left edge -> Station 01 route start
-const ROUTE_END = 0.84; // Nose-first glide along SVG route 01 -> 02 -> 03 + synced trail draw
-// EXIT: 0.84 -> 1.00 — Graceful exit bank downward-right past Station 03 toward Block 3
+const BEZIER_STEPS = 32;
+const ROUTE_STEPS = 64;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -44,21 +47,6 @@ function clamp(value: number, min: number, max: number): number {
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
-}
-
-function smoothstep(t: number): number {
-  const x = clamp(t, 0, 1);
-  return x * x * (3 - 2 * x);
-}
-
-function easeOutCubic(t: number): number {
-  const x = clamp(t, 0, 1);
-  return 1 - Math.pow(1 - x, 3);
-}
-
-function easeInOutQuad(t: number): number {
-  const x = clamp(t, 0, 1);
-  return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 }
 
 function evalCubicBezier(
@@ -87,6 +75,127 @@ function evalCubicBezier(
     3 * tt * (p3.y - c2.y);
 
   return { x, y, dx, dy };
+}
+
+function buildBezierArcTable(
+  p0: Point2D,
+  c1: Point2D,
+  c2: Point2D,
+  p3: Point2D,
+  uSvgConst: number,
+  steps = BEZIER_STEPS,
+): ArcTable {
+  const samples: ArcSample[] = [];
+  let accumS = 0;
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const ev = evalCubicBezier(p0, c1, c2, p3, t);
+    const rawDeg = Math.atan2(ev.dy, ev.dx) * (180 / Math.PI);
+    const rotDeg = clamp(rawDeg * 0.56, -12.5, 13.5);
+
+    if (i > 0) {
+      const prev = samples[i - 1];
+      accumS += Math.hypot(ev.x - prev.x, ev.y - prev.y);
+    }
+
+    samples.push({
+      x: ev.x,
+      y: ev.y,
+      rotDeg,
+      s: accumS,
+      uSvg: uSvgConst,
+    });
+  }
+
+  return { samples, totalLength: accumS };
+}
+
+function buildRouteArcTable(
+  routePathEl: SVGPathElement,
+  routeLength: number,
+  svgLeft: number,
+  svgTop: number,
+  svgWidth: number,
+  svgHeight: number,
+  elevation: number,
+  steps = ROUTE_STEPS,
+): { table: ArcTable; startTangent: Point2D; endTangent: Point2D } {
+  const scaleX = svgWidth / 1200;
+  const scaleY = svgHeight / 280;
+  const samples: ArcSample[] = [];
+  let accumS = 0;
+  let startTangent: Point2D = { x: 1, y: 0 };
+  let endTangent: Point2D = { x: 1, y: 0 };
+
+  for (let i = 0; i <= steps; i++) {
+    const uSvg = i / steps;
+    const len = uSvg * routeLength;
+    const pt = routePathEl.getPointAtLength(len);
+    const ptPrev = routePathEl.getPointAtLength(Math.max(0, len - 3));
+    const ptNext = routePathEl.getPointAtLength(Math.min(routeLength, len + 3));
+
+    const x = svgLeft + pt.x * scaleX;
+    const y = svgTop + pt.y * scaleY - elevation;
+    const dx = (ptNext.x - ptPrev.x) * scaleX;
+    const dy = (ptNext.y - ptPrev.y) * scaleY;
+    const mag = Math.hypot(dx, dy) || 1;
+    const rawDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+    const rotDeg = clamp(rawDeg * 0.56, -12.5, 13.5);
+
+    if (i === 0) {
+      startTangent = { x: dx / mag, y: dy / mag };
+    }
+    if (i === steps) {
+      endTangent = { x: dx / mag, y: dy / mag };
+    }
+
+    if (i > 0) {
+      const prev = samples[i - 1];
+      accumS += Math.hypot(x - prev.x, y - prev.y);
+    }
+
+    samples.push({ x, y, rotDeg, s: accumS, uSvg });
+  }
+
+  return {
+    table: { samples, totalLength: accumS },
+    startTangent,
+    endTangent,
+  };
+}
+
+function sampleArcTable(table: ArcTable, targetS: number): ArcSample {
+  const { samples, totalLength } = table;
+  if (samples.length === 0) {
+    return { x: 0, y: 0, rotDeg: 0, s: 0, uSvg: 0 };
+  }
+  if (targetS <= 0) return samples[0];
+  if (targetS >= totalLength) return samples[samples.length - 1];
+
+  let lo = 0;
+  let hi = samples.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (samples[mid].s <= targetS) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+
+  const a = samples[lo];
+  const b = samples[hi];
+  const span = b.s - a.s;
+  const frac = span > 1e-6 ? clamp((targetS - a.s) / span, 0, 1) : 0;
+
+  return {
+    x: lerp(a.x, b.x, frac),
+    y: lerp(a.y, b.y, frac),
+    rotDeg: lerp(a.rotDeg, b.rotDeg, frac),
+    s: targetS,
+    uSvg: lerp(a.uSvg, b.uSvg, frac),
+  };
 }
 
 function isElementVisible(el: Element | null): el is HTMLElement {
@@ -118,49 +227,20 @@ export function initHeroToStepsFlight(): () => void {
   // Cached DOM references for the active session
   let canvasEl: HTMLElement | null = null;
   let heroEl: HTMLElement | null = null;
+  let heroCenterEl: HTMLElement | null = null;
+  let heroPlaneScrollEl: HTMLElement | null = null;
   let heroPlaneEl: HTMLImageElement | null = null;
-  let lowerCloudsEl: HTMLElement | null = null;
   let stepsEl: HTMLElement | null = null;
   let trajectorySvgEl: SVGSVGElement | null = null;
   let actorEl: HTMLElement | null = null;
   let stationEls: HTMLElement[] = [];
   let markerEls: SVGGElement[] = [];
 
-  const sampleCurveAt = (
-    u: number,
-    geom: FlightGeometry,
-  ): { x: number; y: number; rotDeg: number } => {
-    if (!routePathEl) {
-      return { x: geom.curveStart.x, y: geom.curveStart.y, rotDeg: 0 };
-    }
-
-    const clampedU = clamp(u, 0, 1);
-    const len = clampedU * geom.routeLength;
-    const pt = routePathEl.getPointAtLength(len);
-    const ptPrev = routePathEl.getPointAtLength(Math.max(0, len - 3));
-    const ptNext = routePathEl.getPointAtLength(Math.min(geom.routeLength, len + 3));
-
-    const scaleX = geom.svgWidth / 1200;
-    const scaleY = geom.svgHeight / 280;
-
-    const x = geom.svgLeft + pt.x * scaleX;
-    const y = geom.svgTop + pt.y * scaleY - geom.elevation;
-
-    const dx = (ptNext.x - ptPrev.x) * scaleX;
-    const dy = (ptNext.y - ptPrev.y) * scaleY;
-    const rawDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-    // Dampen slope so the 3/4-view airplane banks naturally without over-pitching
-    const rotDeg = clamp(rawDeg * 0.56, -12.5, 13.5);
-
-    return { x, y, rotDeg };
-  };
-
   const measureGeometry = (): FlightGeometry | null => {
     if (
       !canvasEl ||
       !heroEl ||
       !heroPlaneEl ||
-      !lowerCloudsEl ||
       !trajectorySvgEl ||
       !routePathEl
     ) {
@@ -168,13 +248,15 @@ export function initHeroToStepsFlight(): () => void {
     }
 
     const canvasRect = canvasEl.getBoundingClientRect();
-    const planeRect = heroPlaneEl.getBoundingClientRect();
-    const lowerCloudsRect = lowerCloudsEl.getBoundingClientRect();
+    // Measure from untransformed layout anchor (.gp-hero__center) and offsetWidth so
+    // entrance/float/scroll-exit transforms never skew geometry calculations.
+    const anchorRect = (heroCenterEl ?? heroPlaneEl).getBoundingClientRect();
+    const planeWidth = heroPlaneEl.offsetWidth || anchorRect.width;
     const svgRect = trajectorySvgEl.getBoundingClientRect();
 
     if (
       canvasRect.width < 100 ||
-      planeRect.width < 40 ||
+      planeWidth < 40 ||
       svgRect.width < 100 ||
       svgRect.height < 40
     ) {
@@ -186,102 +268,156 @@ export function initHeroToStepsFlight(): () => void {
       return null;
     }
 
-    const heroPlaneCx = planeRect.left - canvasRect.left + planeRect.width / 2;
-    const heroPlaneCy = planeRect.top - canvasRect.top + planeRect.height / 2;
-
-    // Right foreground cloud dive target (computed from untransformed wrapper)
-    const lowerCloudsTop = lowerCloudsRect.top - canvasRect.top;
-    const diveTarget: Point2D = {
-      x: Math.min(canvasRect.width * 0.81, heroPlaneCx + Math.max(250, canvasRect.width * 0.27)),
-      y: lowerCloudsTop + lowerCloudsRect.height * 0.44,
-    };
-
-    const dx = diveTarget.x - heroPlaneCx;
-    const dy = diveTarget.y - heroPlaneCy;
-    const diveC1: Point2D = {
-      x: heroPlaneCx + dx * 0.54,
-      y: heroPlaneCy + dy * 0.08,
-    };
-    const diveC2: Point2D = {
-      x: diveTarget.x - dx * 0.08,
-      y: diveTarget.y - dy * 0.46,
-    };
-
     const svgLeft = svgRect.left - canvasRect.left;
     const svgTop = svgRect.top - canvasRect.top;
 
     // Guide plane size (~140-156px wide) proportional to hero plane
-    const guideWidth = clamp(planeRect.width * 0.43, 126, 156);
-    const guideScale = guideWidth / planeRect.width;
+    const guideWidth = clamp(planeWidth * 0.43, 126, 156);
+    const guideScale = guideWidth / planeWidth;
     // Glides cleanly in the sky corridor right above the 3D station objects and clear of header
     const elevation = clamp(svgRect.height * 0.29, 66, 82);
 
-    const partialGeom: FlightGeometry = {
-      canvasWidth: canvasRect.width,
-      heroPlaneCx,
-      heroPlaneCy,
-      heroPlaneWidth: planeRect.width,
-      diveTarget,
-      diveC1,
-      diveC2,
+    // 1. Route segment (screen-pixel arc-length LUT along SVG wave 01 -> 02 -> 03)
+    const {
+      table: routeTable,
+      startTangent,
+      endTangent,
+    } = buildRouteArcTable(
+      routePathEl,
+      routeLength,
       svgLeft,
       svgTop,
-      svgWidth: svgRect.width,
-      svgHeight: svgRect.height,
-      routeLength,
+      svgRect.width,
+      svgRect.height,
       elevation,
+      ROUTE_STEPS,
+    );
+
+    const curveStart = routeTable.samples[0];
+    const curveEnd = routeTable.samples[routeTable.samples.length - 1];
+
+    // 2. Entry segment: completely off-screen left (-guideWidth * 0.65) -> curveStart (G1 tangent match)
+    const entryStart: Point2D = {
+      x: -guideWidth * 0.65,
+      y: curveStart.y + 34,
+    };
+    const distEntry = Math.hypot(curveStart.x - entryStart.x, curveStart.y - entryStart.y);
+    const entryC1: Point2D = {
+      x: lerp(entryStart.x, curveStart.x, 0.36),
+      y: entryStart.y - 4,
+    };
+    const entryC2: Point2D = {
+      x: curveStart.x - startTangent.x * distEntry * 0.32,
+      y: curveStart.y - startTangent.y * distEntry * 0.32,
+    };
+    const entryTable = buildBezierArcTable(
+      entryStart,
+      entryC1,
+      entryC2,
+      curveStart,
+      0,
+      BEZIER_STEPS,
+    );
+
+    // 3. Exit segment: curveEnd -> completely off-screen right (canvasWidth + guideWidth * 0.65)
+    const exitTarget: Point2D = {
+      x: canvasRect.width + guideWidth * 0.65,
+      y: curveEnd.y + 42,
+    };
+    const distExit = Math.hypot(exitTarget.x - curveEnd.x, exitTarget.y - curveEnd.y);
+    const exitC1: Point2D = {
+      x: curveEnd.x + endTangent.x * distExit * 0.32,
+      y: curveEnd.y + endTangent.y * distExit * 0.32,
+    };
+    const exitC2: Point2D = {
+      x: lerp(curveEnd.x, exitTarget.x, 0.68),
+      y: exitTarget.y - 12,
+    };
+    const exitTable = buildBezierArcTable(
+      curveEnd,
+      exitC1,
+      exitC2,
+      exitTarget,
+      1,
+      BEZIER_STEPS,
+    );
+
+    const totalArcLength =
+      entryTable.totalLength + routeTable.totalLength + exitTable.totalLength;
+    if (totalArcLength <= 1) {
+      return null;
+    }
+
+    const entryEnd = entryTable.totalLength / totalArcLength;
+    const routeEnd = (entryTable.totalLength + routeTable.totalLength) / totalArcLength;
+
+    const stationCentersX = stationEls.map((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left - canvasRect.left + r.width * 0.5;
+    });
+
+    return {
+      canvasWidth: canvasRect.width,
+      heroPlaneWidth: planeWidth,
+      routeLength,
+      guideWidth,
       guideScale,
-      entryStart: { x: 0, y: 0 },
-      curveStart: { x: 0, y: 0 },
-      curveStartRot: 0,
-      curveEnd: { x: 0, y: 0 },
-      curveEndRot: 0,
-      exitTarget: { x: 0, y: 0 },
+      entryTable,
+      routeTable,
+      exitTable,
+      entryEnd,
+      routeEnd,
+      totalArcLength,
+      stationCentersX,
     };
-
-    const startSample = sampleCurveAt(0, partialGeom);
-    const endSample = sampleCurveAt(1, partialGeom);
-
-    partialGeom.curveStart = { x: startSample.x, y: startSample.y };
-    partialGeom.curveStartRot = startSample.rotDeg;
-    partialGeom.curveEnd = { x: endSample.x, y: endSample.y };
-    partialGeom.curveEndRot = endSample.rotDeg;
-
-    // Emerge nose-first from the left cloud edge just outside Station 01
-    partialGeom.entryStart = {
-      x: Math.max(guideWidth * 0.36, svgLeft - 34),
-      y: startSample.y + 34,
-    };
-
-    // Bank gracefully downward-right past Station 03 toward future Block 3 (Табло вылетов)
-    partialGeom.exitTarget = {
-      x: Math.min(canvasRect.width - guideWidth * 0.58, svgLeft + svgRect.width + 12),
-      y: endSample.y + 46,
-    };
-
-    return partialGeom;
   };
 
-  const applyStationHighlights = (p: number, trailU: number) => {
-    const s1Passed = p >= 0.14;
-    const s2Passed = p >= 0.48;
-    const s3Passed = p >= 0.8;
+  const applyStationHighlights = (
+    planeX: number,
+    trailU: number,
+    isFlying: boolean,
+    isFinished: boolean,
+  ) => {
+    if (!geometry) return;
 
-    const activeIndex =
-      p < 0.1 ? -1 : p < 0.46 ? 0 : p < 0.78 ? 1 : 2;
+    let closestIdx = -1;
+    let closestDist = Infinity;
 
-    const passedFlags = [s1Passed, s2Passed, s3Passed];
+    if (isFlying) {
+      geometry.stationCentersX.forEach((cx, idx) => {
+        const d = Math.abs(planeX - cx);
+        if (d < closestDist) {
+          closestDist = d;
+          closestIdx = idx;
+        }
+      });
+    }
+
+    const activeIdx = isFlying && closestDist <= 165 ? closestIdx : -1;
 
     stationEls.forEach((stationEl, idx) => {
-      stationEl.classList.toggle('is-passed', Boolean(passedFlags[idx]));
-      stationEl.classList.toggle('is-active-station', idx === activeIndex);
+      const cx = geometry!.stationCentersX[idx] ?? 0;
+      const passed = isFinished || (isFlying && planeX >= cx - 36);
+      const isActive = idx === activeIdx;
+
+      stationEl.classList.toggle('is-passed', passed);
+      stationEl.classList.toggle('is-active-station', isActive);
+
+      // Smooth Gaussian buoyancy lift for the 3D object & cloud pedestal as the Hippo flies overhead
+      if (isFlying) {
+        const dist = Math.abs(planeX - cx);
+        const prox = dist < 340 ? Math.exp(-(dist * dist) / (2 * 135 * 135)) : 0;
+        stationEl.style.setProperty('--flyby-prox', prox.toFixed(3));
+      } else {
+        stationEl.style.setProperty('--flyby-prox', '0');
+      }
     });
 
     if (markerEls[0]) {
-      markerEls[0].classList.toggle('is-passed', trailU >= 0.25);
+      markerEls[0].classList.toggle('is-passed', isFinished || trailU >= 0.25);
     }
     if (markerEls[1]) {
-      markerEls[1].classList.toggle('is-passed', trailU >= 0.72);
+      markerEls[1].classList.toggle('is-passed', isFinished || trailU >= 0.72);
     }
   };
 
@@ -291,94 +427,73 @@ export function initHeroToStepsFlight(): () => void {
     const p = clamp(rawProgress, 0, 1);
     currentProgress = p;
 
-    // Keep the Hero center hippo plane 100% stationary & visible at all times.
-    // The guide plane only flies nose-first across Block 2's dashed route (01 -> 02 -> 03).
-    if (p <= 0.004) {
+    // Completely off-screen left before entry
+    if (p <= 0.001) {
+      const first = geometry.entryTable.samples[0];
       actorEl.style.opacity = '0';
       actorEl.style.visibility = 'hidden';
-      actorEl.style.transform = `translate3d(${geometry.entryStart.x.toFixed(2)}px, ${geometry.entryStart.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(-9deg) scale(${(geometry.guideScale * 0.82).toFixed(4)})`;
+      actorEl.style.transform = `translate3d(${first.x.toFixed(2)}px, ${first.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${first.rotDeg.toFixed(2)}deg) scale(${geometry.guideScale.toFixed(4)})`;
 
       if (routeMaskEl) {
         routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
         routeMaskEl.style.strokeDashoffset = `${geometry.routeLength}`;
       }
-      applyStationHighlights(0, 0);
+      applyStationHighlights(first.x, 0, false, false);
       return;
     }
 
-    let x = geometry.entryStart.x;
-    let y = geometry.entryStart.y;
-    let scale = geometry.guideScale;
-    let rotDeg = 0;
-    let opacity = 1;
-    let trailU = 0;
+    // Completely off-screen right after full exit
+    if (p >= 0.999) {
+      const last = geometry.exitTable.samples[geometry.exitTable.samples.length - 1];
+      actorEl.style.opacity = '0';
+      actorEl.style.visibility = 'hidden';
+      actorEl.style.transform = `translate3d(${last.x.toFixed(2)}px, ${last.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${last.rotDeg.toFixed(2)}deg) scale(${geometry.guideScale.toFixed(4)})`;
 
-    if (p <= ENTRY_END) {
-      // Smooth nose-first emergence from the left edge onto Station 01 route start
-      const t = easeOutCubic(p / ENTRY_END);
-      const c1: Point2D = {
-        x: lerp(geometry.entryStart.x, geometry.curveStart.x, 0.42),
-        y: geometry.entryStart.y - 6,
-      };
-      const c2: Point2D = {
-        x: lerp(geometry.entryStart.x, geometry.curveStart.x, 0.78),
-        y: geometry.curveStart.y + 8,
-      };
-      const pt = evalCubicBezier(geometry.entryStart, c1, c2, geometry.curveStart, t);
-
-      x = pt.x;
-      y = pt.y;
-      scale = lerp(geometry.guideScale * 0.82, geometry.guideScale, t);
-      rotDeg = lerp(-9, geometry.curveStartRot, t);
-      opacity = smoothstep(t / 0.48);
-      trailU = 0;
-    } else if (p <= ROUTE_END) {
-      // Glide nose-first left-to-right directly along the golden-green dashed wave
-      const u = clamp((p - ENTRY_END) / (ROUTE_END - ENTRY_END), 0, 1);
-      const sample = sampleCurveAt(u, geometry);
-
-      x = sample.x;
-      y = sample.y;
-      const waveScaleOffset = Math.sin(u * Math.PI * 2) * 0.025;
-      scale = geometry.guideScale * (1 + waveScaleOffset);
-      rotDeg = sample.rotDeg;
-      opacity = 1;
-
-      // Dashed golden-green trail draws directly behind the airplane's tail
-      trailU = clamp(u - 0.045, 0, 1);
-    } else {
-      // Past Station 03 — bank gracefully downward-right toward future Block 3 (Табло вылетов)
-      const t = easeOutCubic((p - ROUTE_END) / (1 - ROUTE_END));
-      const c1: Point2D = {
-        x: lerp(geometry.curveEnd.x, geometry.exitTarget.x, 0.45),
-        y: geometry.curveEnd.y + 4,
-      };
-      const c2: Point2D = {
-        x: lerp(geometry.curveEnd.x, geometry.exitTarget.x, 0.82),
-        y: geometry.exitTarget.y - 16,
-      };
-      const pt = evalCubicBezier(geometry.curveEnd, c1, c2, geometry.exitTarget, t);
-
-      x = pt.x;
-      y = pt.y;
-      scale = lerp(geometry.guideScale, geometry.guideScale * 0.96, t);
-      rotDeg = lerp(geometry.curveEndRot, 11.5, smoothstep(t));
-      opacity = 1;
-
-      // Finish drawing the final 4.5% of the dashed route right behind the tail
-      trailU = lerp(0.955, 1, clamp(t / 0.42, 0, 1));
+      if (routeMaskEl) {
+        routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
+        routeMaskEl.style.strokeDashoffset = '0';
+      }
+      applyStationHighlights(last.x, 1, false, true);
+      return;
     }
 
-    actorEl.style.visibility = opacity > 0.004 ? 'visible' : 'hidden';
-    actorEl.style.opacity = opacity.toFixed(4);
-    actorEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${rotDeg.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+    // Uniform arc-length sampling across all 3 segments -> constant screen-pixel speed
+    const dist = p * geometry.totalArcLength;
+    const entryLen = geometry.entryTable.totalLength;
+    const routeLen = geometry.routeTable.totalLength;
+
+    let sample: ArcSample;
+    let trailU = 0;
+
+    if (dist <= entryLen) {
+      sample = sampleArcTable(geometry.entryTable, dist);
+      trailU = 0;
+    } else if (dist <= entryLen + routeLen) {
+      const routeS = dist - entryLen;
+      sample = sampleArcTable(geometry.routeTable, routeS);
+      // Dashed golden-green trail draws directly behind the airplane's tail
+      trailU = clamp(sample.uSvg - 0.045, 0, 1);
+    } else {
+      const exitS = dist - entryLen - routeLen;
+      sample = sampleArcTable(geometry.exitTable, exitS);
+      // Finish the remaining 4.5% of the dashed route smoothly as the tail clears Station 03
+      const tailFinishDist = Math.max(48, geometry.guideWidth * 0.52);
+      trailU = lerp(0.955, 1, clamp(exitS / tailFinishDist, 0, 1));
+    }
+
+    // Subtle organic breathing scale across the wave without distorting perceived velocity
+    const waveScale = geometry.guideScale * (1 + Math.sin(p * Math.PI * 2) * 0.018);
+
+    actorEl.style.visibility = 'visible';
+    actorEl.style.opacity = '1';
+    actorEl.style.transform = `translate3d(${sample.x.toFixed(2)}px, ${sample.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${sample.rotDeg.toFixed(2)}deg) scale(${waveScale.toFixed(4)})`;
 
     if (routeMaskEl) {
       routeMaskEl.style.strokeDasharray = `${geometry.routeLength}`;
       routeMaskEl.style.strokeDashoffset = `${(geometry.routeLength * (1 - trailU)).toFixed(2)}`;
     }
 
-    applyStationHighlights(p, trailU);
+    applyStationHighlights(sample.x, trailU, true, false);
   };
 
   const teardown = () => {
@@ -396,7 +511,29 @@ export function initHeroToStepsFlight(): () => void {
     geometry = null;
     currentProgress = 0;
 
-    // Restore Hero plane visibility cleanly
+    // Restore Hero plane scroll wrapper & scene departure wrappers cleanly
+    const planeScroll =
+      heroPlaneScrollEl ?? document.querySelector<HTMLElement>('[data-hero-plane-scroll]');
+    if (planeScroll) {
+      planeScroll.style.transform = '';
+      planeScroll.style.opacity = '';
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-hero-scroll]').forEach((el) => {
+      el.style.transform = '';
+      el.style.opacity = '';
+    });
+
+    const heroTrailSvg = document.querySelector<SVGSVGElement>('[data-hero-takeoff-trail]');
+    if (heroTrailSvg) {
+      heroTrailSvg.style.opacity = '';
+    }
+    const heroTrailMask = document.querySelector<SVGPathElement>('[data-hero-trail-mask]');
+    if (heroTrailMask) {
+      heroTrailMask.style.strokeDasharray = '';
+      heroTrailMask.style.strokeDashoffset = '';
+    }
+
     const plane = heroPlaneEl ?? document.querySelector<HTMLImageElement>('.gp-hero__plane-img');
     if (plane) {
       plane.style.opacity = '';
@@ -417,6 +554,7 @@ export function initHeroToStepsFlight(): () => void {
       steps.classList.remove('is-flight-active');
       steps.querySelectorAll<HTMLElement>('[data-flight-station]').forEach((el) => {
         el.classList.remove('is-passed', 'is-active-station');
+        el.style.removeProperty('--flyby-prox');
       });
       steps.querySelectorAll<SVGGElement>('[data-flight-marker]').forEach((el) => {
         el.classList.remove('is-passed');
@@ -430,8 +568,9 @@ export function initHeroToStepsFlight(): () => void {
 
     canvasEl = null;
     heroEl = null;
+    heroCenterEl = null;
+    heroPlaneScrollEl = null;
     heroPlaneEl = null;
-    lowerCloudsEl = null;
     stepsEl = null;
     trajectorySvgEl = null;
     routePathEl = null;
@@ -449,14 +588,15 @@ export function initHeroToStepsFlight(): () => void {
   const setup = () => {
     teardown();
 
-    if (reducedMotionQuery.matches) return;
+    if (prefersReducedMotion()) return;
     if (window.innerWidth < DESKTOP_MIN_WIDTH) return;
     if (!isHeroAndStepsVisible()) return;
 
     canvasEl = document.querySelector<HTMLElement>('.sky-canvas');
     heroEl = document.querySelector<HTMLElement>('#hero');
+    heroCenterEl = heroEl?.querySelector<HTMLElement>('.gp-hero__center') ?? null;
+    heroPlaneScrollEl = heroEl?.querySelector<HTMLElement>('[data-hero-plane-scroll]') ?? null;
     heroPlaneEl = heroEl?.querySelector<HTMLImageElement>('.gp-hero__plane-img') ?? null;
-    lowerCloudsEl = heroEl?.querySelector<HTMLElement>('.gp-hero__lower-clouds') ?? null;
     stepsEl = document.querySelector<HTMLElement>('.gp-steps');
     trajectorySvgEl = stepsEl?.querySelector<SVGSVGElement>('.gp-steps__trajectory') ?? null;
     routePathEl = stepsEl?.querySelector<SVGPathElement>('[data-flight-route-path]') ?? null;
@@ -467,7 +607,6 @@ export function initHeroToStepsFlight(): () => void {
       !canvasEl ||
       !heroEl ||
       !heroPlaneEl ||
-      !lowerCloudsEl ||
       !stepsEl ||
       !trajectorySvgEl ||
       !routePathEl ||
@@ -494,117 +633,186 @@ export function initHeroToStepsFlight(): () => void {
     actorEl.style.width = `${geometry.heroPlaneWidth}px`;
     stepsEl.classList.add('is-flight-active');
 
-    const lowerLeft = heroEl.querySelector<HTMLElement>('.gp-hero__lower-cloud--left');
-    const lowerRight = heroEl.querySelector<HTMLElement>('.gp-hero__lower-cloud--right');
-    const ambientLeft = heroEl.querySelector<HTMLElement>('.gp-hero__ambient--top-left');
-    const ambientRight = heroEl.querySelector<HTMLElement>('.gp-hero__ambient--top-right');
-    const haloLeft = heroEl.querySelector<HTMLElement>('.gp-hero__halo-cloud--back-left');
-    const haloRight = heroEl.querySelector<HTMLElement>('.gp-hero__halo-cloud--back-right');
+    const heroCopyEl = heroEl.querySelector<HTMLElement>('[data-hero-scroll="copy"]');
+    const heroHaloEl = heroEl.querySelector<HTMLElement>('[data-hero-scroll="halo"]');
+    const heroLeftEl = heroEl.querySelector<HTMLElement>('[data-hero-scroll="left"]');
+    const heroRightEl = heroEl.querySelector<HTMLElement>('[data-hero-scroll="right"]');
+    const heroShelfEl = heroEl.querySelector<HTMLElement>('[data-hero-scroll="shelf"]');
+    const heroTrailSvgEl = heroEl.querySelector<SVGSVGElement>('[data-hero-takeoff-trail]');
+    const heroTrailMaskEl = heroEl.querySelector<SVGPathElement>('[data-hero-trail-mask]');
+    const heroTrailPathEl = heroEl.querySelector<SVGPathElement>('[data-hero-trail-path]');
+
+    const heroTrailLength = heroTrailPathEl ? heroTrailPathEl.getTotalLength() : 0;
+    if (heroTrailMaskEl && heroTrailLength > 0) {
+      heroTrailMaskEl.style.strokeDasharray = `${heroTrailLength}`;
+      heroTrailMaskEl.style.strokeDashoffset = `${heroTrailLength}`;
+    }
 
     const flightProxy = { progress: 0 };
 
     gsapCtx = gsap.context(() => {
-      // 1. Organic Asymmetric Multi-Layer Cloud Parallax (weightless atmospheric drift, ZERO flips)
-      const cloudTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroEl,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1.05,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      // Closest foreground left cloud — sweeps wider and lifts higher
-      if (lowerLeft) {
-        cloudTl.to(
-          lowerLeft,
-          {
-            xPercent: -30,
-            y: -44,
-            scale: 1.09,
-            duration: 0.92,
-            ease: 'power1.inOut',
+      // 1. Cohesive Hero Departure + Takeoff Contrail:
+      //    - Beat 1 (0 -> 0.22): Gentle runway roll in center so micro-scrolls keep Hero balanced.
+      //    - Beat 2 (0.22 -> 1.0): Hippo Pilot sweeps off the right viewport edge, drawing a golden-green
+      //      dashed contrail while flanking spoon, ticket, halo & copy softly recede as one unified frame.
+      if (heroPlaneScrollEl) {
+        const heroExitTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: heroEl,
+            start: 'top top',
+            end: '66% top',
+            scrub: 1.05,
+            invalidateOnRefresh: true,
           },
-          0,
-        );
+        });
+
+        // Beat 1: Subtle gathering of momentum right in the center
+        heroExitTl
+          .to(
+            heroPlaneScrollEl,
+            {
+              x: () => Math.min(54, window.innerWidth * 0.04),
+              y: 10,
+              rotation: 3.5,
+              scale: 0.99,
+              duration: 0.22,
+              ease: MOTION_EASE.exit,
+            },
+            0,
+          )
+          // Beat 2: Graceful sweeping takeoff past the right viewport edge
+          .to(
+            heroPlaneScrollEl,
+            {
+              x: () => window.innerWidth * 0.68 + 260,
+              y: -44,
+              rotation: -6.5,
+              scale: 0.8,
+              duration: 0.78,
+              ease: MOTION_EASE.exit,
+            },
+            0.22,
+          )
+          // Soft edge fade only once past the right edge
+          .to(
+            heroPlaneScrollEl,
+            {
+              opacity: 0,
+              duration: 0.14,
+              ease: 'none',
+            },
+            0.86,
+          );
+
+        // Takeoff dashed contrail (clean dashes without white ribbon) — draws right behind the plane's tail
+        if (heroTrailSvgEl && heroTrailMaskEl && heroTrailLength > 0) {
+          heroExitTl
+            .to(
+              heroTrailSvgEl,
+              {
+                opacity: 0.9,
+                duration: 0.2,
+                ease: 'sine.out',
+              },
+              0.08,
+            )
+            .to(
+              heroTrailMaskEl,
+              {
+                strokeDashoffset: 0,
+                duration: 0.72,
+                ease: MOTION_EASE.exit,
+              },
+              0.1,
+            )
+            .to(
+              heroTrailSvgEl,
+              {
+                opacity: 0.2,
+                duration: 0.24,
+                ease: 'sine.in',
+              },
+              0.76,
+            );
+        }
+
+        // Immediate, clearly visible scene parting right from scroll start (0)
+        if (heroLeftEl) {
+          heroExitTl.to(
+            heroLeftEl,
+            {
+              x: -115,
+              y: -52,
+              scale: 0.88,
+              rotation: -8,
+              opacity: 0.1,
+              duration: 0.84,
+              ease: MOTION_EASE.exit,
+            },
+            0,
+          );
+        }
+
+        if (heroRightEl) {
+          heroExitTl.to(
+            heroRightEl,
+            {
+              x: 115,
+              y: -44,
+              scale: 0.88,
+              rotation: 7,
+              opacity: 0.1,
+              duration: 0.84,
+              ease: MOTION_EASE.exit,
+            },
+            0,
+          );
+        }
+
+        if (heroHaloEl) {
+          heroExitTl.to(
+            heroHaloEl,
+            {
+              scale: 0.8,
+              opacity: 0.08,
+              duration: 0.82,
+              ease: MOTION_EASE.exit,
+            },
+            0,
+          );
+        }
+
+        if (heroCopyEl) {
+          heroExitTl.to(
+            heroCopyEl,
+            {
+              y: -48,
+              scale: 0.96,
+              opacity: 0.2,
+              duration: 0.8,
+              ease: MOTION_EASE.exit,
+            },
+            0,
+          );
+        }
+
+        if (heroShelfEl) {
+          heroExitTl.to(
+            heroShelfEl,
+            {
+              y: -26,
+              opacity: 0.32,
+              duration: 0.78,
+              ease: MOTION_EASE.exit,
+            },
+            0.04,
+          );
+        }
       }
 
-      // Foreground right cloud — enters a subtle beat later, glides gentler & lower (breaks elevator-door symmetry)
-      if (lowerRight) {
-        cloudTl.to(
-          lowerRight,
-          {
-            xPercent: 20,
-            y: -16,
-            scale: 1.04,
-            duration: 0.94,
-            ease: 'sine.out',
-          },
-          0.06,
-        );
-      }
-
-      // High-altitude left cloud — lifts calmly upward with soft horizontal drift
-      if (ambientLeft) {
-        cloudTl.to(
-          ambientLeft,
-          {
-            xPercent: -9,
-            y: -38,
-            duration: 0.96,
-            ease: 'sine.inOut',
-          },
-          0.04,
-        );
-      }
-
-      // High-altitude right cloud — catches faster crosswind horizontally with lighter vertical lift
-      if (ambientRight) {
-        cloudTl.to(
-          ambientRight,
-          {
-            xPercent: 18,
-            y: -14,
-            scale: 1.03,
-            duration: 1,
-            ease: 'power1.out',
-          },
-          0,
-        );
-      }
-
-      // Deep mid-halo clouds behind the plane — staggered mist drift at different depth speeds
-      if (haloLeft) {
-        cloudTl.to(
-          haloLeft,
-          {
-            xPercent: -14,
-            y: -6,
-            opacity: 0.54,
-            duration: 0.9,
-            ease: 'sine.out',
-          },
-          0.1,
-        );
-      }
-
-      if (haloRight) {
-        cloudTl.to(
-          haloRight,
-          {
-            xPercent: 7,
-            y: -24,
-            opacity: 0.62,
-            duration: 0.96,
-            ease: 'sine.inOut',
-          },
-          0.02,
-        );
-      }
-
-      // 2. Scroll-Scrubbed Block 2 Route Flight + Synced SVG Route Drawing
-      // (Hero center hippo plane stays stationary; guide plane sweeps across 01 -> 02 -> 03)
+      // 2. Constant Arc-Length Scroll-Scrubbed Block 2 Route Flight + Synced SVG Route Drawing
+      // Enters smoothly from off-screen left as Hero exits right, maintains uniform pixel speed across
+      // 01 -> 02 -> 03, and exits completely off-screen right just before Block 3's Hippo flies in from left.
       const flightTween = gsap.to(flightProxy, {
         progress: 1,
         ease: 'none',
@@ -613,9 +821,9 @@ export function initHeroToStepsFlight(): () => void {
         },
         scrollTrigger: {
           trigger: stepsEl,
-          start: 'top 86%',
-          end: 'bottom bottom',
-          scrub: 0.65,
+          start: 'top 50%',
+          end: 'bottom 82%',
+          scrub: 0.85,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             const fresh = measureGeometry();

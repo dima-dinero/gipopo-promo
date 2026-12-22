@@ -31,9 +31,9 @@ const stations = [
 <section class="gp-section gp-steps" id="how-it-works" aria-labelledby="gp-steps-title">
   <div class="container gp-steps__container">
     <header class="gp-section-header">
-      <span class="gp-eyebrow">Маршрут участника</span>
-      <h2 id="gp-steps-title" class="gp-section-title">Как отправиться в полёт</h2>
-      <p class="gp-section-subtitle">
+      <span class="gp-eyebrow" data-reveal="up" data-steps-header>Маршрут участника</span>
+      <h2 id="gp-steps-title" class="gp-section-title" data-reveal="up" data-steps-header>Как отправиться в полёт</h2>
+      <p class="gp-section-subtitle" data-reveal="up" data-steps-header>
         Три воздушных этапа от покупки детского питания Gipopo до игрового рейса и розыгрыша семейного путешествия
       </p>
     </header>
@@ -42,6 +42,8 @@ const stations = [
       <!-- Curved golden-green flight trajectory connecting steps 01 → 02 → 03 -->
       <svg
         class="gp-steps__trajectory"
+        data-reveal="fade"
+        data-steps-trajectory
         viewBox="0 0 1200 280"
         fill="none"
         preserveAspectRatio="none"
@@ -77,16 +79,10 @@ const stations = [
         <!-- Progressive reveal group synced with the Hippo Pilot -->
         <g mask="url(#gpStepsRouteMask)">
           <path
-            d="M 180 122 C 325 66, 440 174, 600 164 C 760 154, 875 68, 1020 112"
-            stroke="rgba(255, 255, 255, 0.8)"
-            stroke-width="11"
-            stroke-linecap="round"
-          />
-          <path
             data-flight-route-path
             d="M 180 122 C 325 66, 440 174, 600 164 C 760 154, 875 68, 1020 112"
             stroke="url(#gpStepsRouteGrad)"
-            stroke-width="2.6"
+            stroke-width="2.8"
             stroke-linecap="round"
             stroke-dasharray="7 10"
           />
@@ -117,54 +113,58 @@ const stations = [
             class={`gp-steps__station gp-steps__station--${item.tone} gp-steps__station--pos-${idx + 1}`}
             data-flight-station={idx + 1}
           >
-            <div class="gp-steps__pedestal">
-              <div class="gp-steps__halo" aria-hidden="true"></div>
-              <img
-                src={assetUrl('assets/3d/cloud_cluster.png')}
-                alt=""
-                aria-hidden="true"
-                class={`gp-steps__cloud-3d ${idx === 1 ? 'gp-steps__cloud-3d--flip' : ''}`}
-              />
+            <div class="gp-steps__station-inner" data-reveal="station" data-steps-station={idx + 1}>
+              <div class="gp-steps__pedestal">
+                <div class="gp-steps__halo" aria-hidden="true"></div>
+                <img
+                  src={assetUrl('assets/3d/cloud_cluster.png')}
+                  alt=""
+                  aria-hidden="true"
+                  class={`gp-steps__cloud-3d ${idx === 1 ? 'gp-steps__cloud-3d--flip' : ''}`}
+                />
 
-              <span class="gp-steps__num" aria-hidden="true">{item.num}</span>
+                <span class="gp-steps__num" aria-hidden="true">{item.num}</span>
 
-              <div class={`gp-steps__art gp-steps__art--${item.visual}`} aria-hidden="true">
-                {item.visual === 'products' && (
-                  <div class="gp-steps__product-duo">
-                    <img
-                      src={assetUrl('assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png')}
-                      alt=""
-                      class="gp-steps__product-back"
-                    />
-                    <img
-                      src={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
-                      alt=""
-                      class="gp-steps__product-front"
-                    />
+                <div class={`gp-steps__art gp-steps__art--${item.visual}`} aria-hidden="true">
+                  <div class="gp-steps__art-float" data-steps-float={idx + 1}>
+                    {item.visual === 'products' && (
+                      <div class="gp-steps__product-duo">
+                        <img
+                          src={assetUrl('assets/products/GIPOPO_Junior_PASTA_chiken_mockup.png')}
+                          alt=""
+                          class="gp-steps__product-back"
+                        />
+                        <img
+                          src={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
+                          alt=""
+                          class="gp-steps__product-front"
+                        />
+                      </div>
+                    )}
+
+                    {item.visual === 'receipt' && (
+                      <img
+                        src={assetUrl('assets/3d/step_receipt_v2.png')}
+                        alt=""
+                        class="gp-steps__art-receipt"
+                      />
+                    )}
+
+                    {item.visual === 'prize' && (
+                      <img
+                        src={assetUrl('assets/3d/step_prize.png')}
+                        alt=""
+                        class="gp-steps__art-prize"
+                      />
+                    )}
                   </div>
-                )}
-
-                {item.visual === 'receipt' && (
-                  <img
-                    src={assetUrl('assets/3d/step_receipt_v2.png')}
-                    alt=""
-                    class="gp-steps__art-receipt"
-                  />
-                )}
-
-                {item.visual === 'prize' && (
-                  <img
-                    src={assetUrl('assets/3d/step_prize.png')}
-                    alt=""
-                    class="gp-steps__art-prize"
-                  />
-                )}
+                </div>
               </div>
-            </div>
 
-            <div class="gp-steps__content">
-              <h3 class="gp-steps__step-title">{item.title}</h3>
-              <p class="gp-steps__step-desc">{item.desc}</p>
+              <div class="gp-steps__content">
+                <h3 class="gp-steps__step-title">{item.title}</h3>
+                <p class="gp-steps__step-desc">{item.desc}</p>
+              </div>
             </div>
           </li>
         ))}
@@ -172,11 +172,13 @@ const stations = [
     </div>
 
     <div class="gp-steps__cta-wrap">
-      <button type="button" class="gp-btn-primary" data-open-check-modal>
-        Загрузить первый чек
-      </button>
+      <div class="gp-steps__cta-btn-wrap" data-reveal="up" data-steps-cta>
+        <button type="button" class="gp-btn-primary" data-open-check-modal>
+          Загрузить первый чек
+        </button>
+      </div>
 
-      <div class="gp-steps__legal-tip" data-steps-legal>
+      <div class="gp-steps__legal-tip" data-steps-legal data-reveal="up" data-steps-cta>
         <button
           type="button"
           class="gp-steps__legal-trigger"
@@ -196,8 +198,8 @@ const stations = [
           class="gp-steps__legal-popover"
           role="region"
           aria-label="Возрастные рекомендации и информация о питании"
+          aria-hidden="true"
           data-steps-legal-popover
-          hidden
         >
           {WHO_DISCLAIMER}
         </div>
@@ -207,6 +209,10 @@ const stations = [
 </section>
 
 <script>
+  import { initStepsReveal } from '../../lib/motion/stepsReveal';
+
+  initStepsReveal();
+
   const legalRoot = document.querySelector<HTMLElement>('[data-steps-legal]');
   const trigger = legalRoot?.querySelector<HTMLButtonElement>('[data-steps-legal-trigger]');
   const popover = legalRoot?.querySelector<HTMLElement>('[data-steps-legal-popover]');
@@ -214,23 +220,24 @@ const stations = [
   if (legalRoot && trigger && popover) {
     const setOpen = (open: boolean) => {
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      popover.hidden = !open;
+      popover.setAttribute('aria-hidden', open ? 'false' : 'true');
+      legalRoot.classList.toggle('is-open', open);
     };
 
     trigger.addEventListener('click', () => {
-      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      const isOpen = legalRoot.classList.contains('is-open');
       setOpen(!isOpen);
     });
 
     document.addEventListener('click', (event) => {
       const target = event.target as Node | null;
-      if (target && !legalRoot.contains(target) && !popover.hidden) {
+      if (target && !legalRoot.contains(target) && legalRoot.classList.contains('is-open')) {
         setOpen(false);
       }
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !popover.hidden) {
+      if (event.key === 'Escape' && legalRoot.classList.contains('is-open')) {
         setOpen(false);
         trigger.focus();
       }

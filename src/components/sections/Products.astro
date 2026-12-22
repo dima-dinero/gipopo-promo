@@ -17,14 +17,22 @@ import './Products.css';
 >
   <div class="container gp-products__container">
     <header class="gp-section-header gp-products__header">
-      <span class="gp-eyebrow">Что берём на борт</span>
-      <h2 id="gp-products-title" class="gp-section-title">Продукты-участники</h2>
-      <p class="gp-section-subtitle">
+      <span class="gp-eyebrow" data-reveal="up" data-products-header>Что берём на борт</span>
+      <h2 id="gp-products-title" class="gp-section-title" data-reveal="up" data-products-header>
+        Продукты-участники
+      </h2>
+      <p class="gp-section-subtitle" data-reveal="up" data-products-header>
         От готовых блюд Gipopo Junior («Играть, не надо готовить») до пюре, каш, снеков и воды — участвует вся линейка
       </p>
     </header>
 
-    <div class="gp-pill-group gp-products__filters" role="group" aria-label="Фильтр продуктов по категориям">
+    <div
+      class="gp-pill-group gp-products__filters"
+      role="group"
+      aria-label="Фильтр продуктов по категориям"
+      data-reveal="up"
+      data-products-filters
+    >
       {PRODUCT_CATEGORY_FILTERS.map((filter, idx) => (
         <button
           type="button"
@@ -42,6 +50,8 @@ import './Products.css';
         <article
           class="gp-products__item"
           data-product-card
+          data-products-card
+          data-reveal="up"
           data-category={product.category}
           data-age-stage={product.ageStage}
         >
@@ -71,16 +81,21 @@ import './Products.css';
     </p>
 
     <div class="gp-products__footer">
-      <button type="button" class="gp-btn-primary" data-open-check-modal>
-        Зарегистрировать чек
-      </button>
+      <div class="gp-products__cta-wrap" data-reveal="up" data-products-footer>
+        <button type="button" class="gp-btn-primary" data-open-check-modal>
+          Зарегистрировать чек
+        </button>
+      </div>
 
-      <p class="gp-products__who">{WHO_DISCLAIMER}</p>
+      <p class="gp-products__who" data-reveal="up" data-products-footer>{WHO_DISCLAIMER}</p>
     </div>
   </div>
 </section>
 
 <script>
   import { initProductsFilter } from '../../lib/products/productsCatalog';
+  import { initProductsReveal } from '../../lib/motion/productsReveal';
+
   initProductsFilter();
+  initProductsReveal();
 </script>

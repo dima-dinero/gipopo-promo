@@ -13,7 +13,7 @@ const navLinks = [
 <header class="gp-nav__wrap" aria-label="Главная навигация">
   <div class="gp-nav__grid">
     <!-- Island 1: STRICT BRANDBOOK — Solid pure #FFFFFF island behind official puzzle logo -->
-    <a href={assetUrl('')} class="gp-nav__brand-island" aria-label="Gipopo Natural — Авиакомпания «Пузолётики!»">
+    <a href={assetUrl('')} class="gp-nav__brand-island" data-reveal="down" data-hero-nav aria-label="Gipopo Natural — Авиакомпания «Пузолётики!»">
       <img
         src={assetUrl('assets/brand/logo/GIPOPO_Logo_transparent.png')}
         alt="Gipopo Natural"
@@ -29,7 +29,7 @@ const navLinks = [
     </a>
 
     <!-- Island 2: Dead-centered white menu island -->
-    <nav class="gp-nav__nav-island" aria-label="Разделы акции">
+    <nav class="gp-nav__nav-island" data-reveal="down" data-hero-nav aria-label="Разделы акции">
       {navLinks.map((link) => (
         <a href={link.href} class="gp-nav__link">
           {link.label}
@@ -38,8 +38,8 @@ const navLinks = [
     </nav>
 
     <!-- Island 3: Clean flat action pills over open sky -->
-    <div class="gp-nav__actions">
-      <button type="button" class="gp-nav__login" data-open-check-modal>
+    <div class="gp-nav__actions" data-reveal="down" data-hero-nav>
+      <button type="button" class="gp-nav__login" data-open-check-modal data-modal-mode="login">
         Войти
       </button>
       <button type="button" class="gp-btn-primary gp-nav__cta" data-open-check-modal>

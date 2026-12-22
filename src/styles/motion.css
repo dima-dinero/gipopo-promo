@@ -1,0 +1,85 @@
+/* Gipopo «Пузолётики!» — Global Zero-FOUC Reveal, Lenis Smooth Scroll & Motion Base */
+
+/* Lenis Smooth Scroll Core Rules (prevents native smooth-scroll double-lag) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped,
+html.gp-scroll-locked {
+  overflow: clip;
+}
+
+/*
+ * ZERO-FOUC CONTRACT:
+ * BaseLayout.astro adds `html.gp-motion-ready` synchronously in <head>
+ * before first paint (unless `prefers-reduced-motion: reduce`).
+ * Every element with [data-reveal] starts hidden in CSS from frame 0,
+ * guaranteeing zero flash on page reload.
+ * Offsets stay intentionally delicate so entrances glide softly without abrupt snaps.
+ * Initial offsets are scoped to `:not(.is-revealed)` so elements that clear inline
+ * `transform` after entrance (e.g. interactive hover targets) never snap back.
+ */
+html.gp-motion-ready [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+
+html.gp-motion-ready [data-reveal='up']:not(.is-revealed) {
+  transform: translate3d(0, 14px, 0);
+}
+
+html.gp-motion-ready [data-reveal='down']:not(.is-revealed) {
+  transform: translate3d(0, -10px, 0);
+}
+
+html.gp-motion-ready [data-reveal='scale']:not(.is-revealed) {
+  transform: scale(0.95);
+}
+
+html.gp-motion-ready [data-reveal='station']:not(.is-revealed) {
+  transform: translate3d(0, 22px, 0) scale(0.96);
+}
+
+html.gp-motion-ready [data-reveal='plane']:not(.is-revealed) {
+  transform: translate3d(-24px, 16px, 0) rotate(-3.5deg) scale(0.95);
+}
+
+html.gp-motion-ready [data-reveal='left']:not(.is-revealed) {
+  transform: translate3d(-18px, 10px, 0) rotate(-4deg) scale(0.96);
+}
+
+html.gp-motion-ready [data-reveal='right']:not(.is-revealed) {
+  transform: translate3d(18px, 10px, 0) rotate(3deg) scale(0.96);
+}
+
+html.gp-motion-ready [data-reveal='fade']:not(.is-revealed) {
+  transform: none;
+}
+
+html.gp-motion-ready [data-reveal].is-revealed {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+}

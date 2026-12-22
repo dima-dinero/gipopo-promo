@@ -264,6 +264,17 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
       if (countEl) {
         countEl.textContent =
           countFormat === 'slash' ? `${count} / ${total}` : `${count} из ${total}`;
+        if (justAddedIndex >= 0) {
+          const counterParent = countEl.parentElement;
+          if (counterParent) {
+            counterParent.classList.remove('is-popped');
+            void counterParent.offsetWidth;
+            counterParent.classList.add('is-popped');
+            window.setTimeout(() => {
+              counterParent.classList.remove('is-popped');
+            }, 220);
+          }
+        }
       }
 
       if (clearBtn) {
@@ -329,7 +340,7 @@ export function initPassportDragBuilder(scope: ParentNode = document): void {
             slot.classList.add('is-just-dropped');
             window.setTimeout(() => {
               slot.classList.remove('is-just-dropped');
-            }, 280);
+            }, 390);
           }
         } else {
           slot.classList.remove('is-filled', 'is-just-dropped', 'is-next-target');

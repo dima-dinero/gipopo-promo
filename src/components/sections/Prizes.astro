@@ -56,9 +56,9 @@ const pillars: PodiumPillar[] = [
 <section class="gp-section gp-prizes" id="prizes" aria-labelledby="gp-prizes-title">
   <div class="container gp-prizes__container">
     <header class="gp-section-header">
-      <span class="gp-eyebrow">Призовой фонд</span>
-      <h2 id="gp-prizes-title" class="gp-section-title">Призы каждого рейса</h2>
-      <p class="gp-section-subtitle">
+      <span class="gp-eyebrow" data-reveal="up" data-prizes-header>Призовой фонд</span>
+      <h2 id="gp-prizes-title" class="gp-section-title" data-reveal="up" data-prizes-header>Призы каждого рейса</h2>
+      <p class="gp-section-subtitle" data-reveal="up" data-prizes-header>
         Каждый зарегистрированный чек Gipopo приближает семью к дорожным подаркам и главному путешествию года
       </p>
     </header>
@@ -67,48 +67,78 @@ const pillars: PodiumPillar[] = [
       {pillars.map((pillar) => (
         <article
           class={`gp-prizes__pillar gp-prizes__pillar--${pillar.tone} ${pillar.isHero ? 'gp-prizes__pillar--hero' : ''}`}
+          data-prizes-pillar-shell={pillar.id}
         >
-          <div class="gp-prizes__arch-stage">
-            {pillar.isHero && <div class="gp-prizes__halo" aria-hidden="true"></div>}
+          <div
+            class="gp-prizes__pillar-inner"
+            data-reveal="station"
+            data-prizes-pillar={pillar.id}
+          >
+            <div class="gp-prizes__arch-stage">
+              {pillar.isHero && (
+                <div
+                  class="gp-prizes__halo"
+                  data-reveal="scale"
+                  data-prizes-halo
+                  aria-hidden="true"
+                ></div>
+              )}
 
-            <span class={`gp-prizes__tier gp-prizes__tier--${pillar.tone}`}>
-              {pillar.badge}
-            </span>
+              <span class={`gp-prizes__tier gp-prizes__tier--${pillar.tone}`}>
+                {pillar.badge}
+              </span>
 
-            <div class="gp-prizes__arch">
-              <img
-                src={assetUrl(pillar.image)}
-                alt={pillar.imageAlt}
-                class="gp-prizes__photo"
-                style={`object-position: ${pillar.imagePos};`}
-                loading="lazy"
-              />
+              <div class="gp-prizes__arch">
+                <div class="gp-prizes__photo-zoom" data-prizes-photo-zoom={pillar.id}>
+                  <img
+                    src={assetUrl(pillar.image)}
+                    alt={pillar.imageAlt}
+                    class="gp-prizes__photo"
+                    style={`object-position: ${pillar.imagePos};`}
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+
+              {pillar.isHero && (
+                <div
+                  class="gp-prizes__ticket-reveal"
+                  data-reveal="right"
+                  data-prizes-ticket-reveal
+                  aria-hidden="true"
+                >
+                  <div class="gp-prizes__ticket-float" data-prizes-ticket-float>
+                    <img
+                      src={assetUrl('assets/3d/sochi_ticket_3d.png')}
+                      alt=""
+                      class="gp-prizes__ticket"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
-            {pillar.isHero && (
-              <img
-                src={assetUrl('assets/3d/sochi_ticket_3d.png')}
-                alt=""
-                aria-hidden="true"
-                class="gp-prizes__ticket"
-                loading="lazy"
-              />
-            )}
-          </div>
-
-          <div class="gp-prizes__copy">
-            <h3 class="gp-prizes__pillar-title">{pillar.title}</h3>
-            <p class="gp-prizes__pillar-desc">{pillar.desc}</p>
-            <p class="gp-prizes__pillar-items">{pillar.itemsSummary}</p>
+            <div class="gp-prizes__copy">
+              <h3 class="gp-prizes__pillar-title">{pillar.title}</h3>
+              <p class="gp-prizes__pillar-desc">{pillar.desc}</p>
+              <p class="gp-prizes__pillar-items">{pillar.itemsSummary}</p>
+            </div>
           </div>
         </article>
       ))}
     </div>
 
-    <div class="gp-prizes__cta-wrap">
+    <div class="gp-prizes__cta-wrap" data-reveal="up" data-prizes-cta>
       <button type="button" class="gp-btn-primary" data-open-check-modal>
         Зарегистрировать чек
       </button>
     </div>
   </div>
 </section>
+
+<script>
+  import { initPrizesReveal } from '../../lib/motion/prizesReveal';
+
+  initPrizesReveal();
+</script>

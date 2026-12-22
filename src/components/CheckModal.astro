@@ -2,73 +2,268 @@
 import './CheckModal.css';
 ---
 
-<div class="check-modal" id="check-modal" role="dialog" aria-modal="true" aria-labelledby="check-modal-title" hidden>
+<div
+  class="check-modal"
+  id="check-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="check-modal-title"
+  data-active-screen="check"
+  data-lenis-prevent
+  hidden
+>
   <div class="check-modal__backdrop" data-close-check-modal></div>
+
   <div class="check-modal__card">
-    <button type="button" class="check-modal__close" data-close-check-modal aria-label="Закрыть окно">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button
+      type="button"
+      class="check-modal__close"
+      data-close-check-modal
+      aria-label="Закрыть окно"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </svg>
     </button>
 
-    <span class="check-modal__badge">Регистрация на рейс</span>
-    <h2 id="check-modal-title" class="check-modal__title">Загрузите чек Gipopo</h2>
-    <p class="check-modal__text">
-      Отсканируйте QR-код бумажного чека или прикрепите электронный чек Ozon / Wildberries — и сразу получите посадочный талон.
-    </p>
-
-    <div class="check-modal__ticket">
-      <div class="check-modal__ticket-head">
-        <span>GIPOPO AIRLINES</span>
-        <span>GP-2026-0482</span>
+    <!-- SCREEN 1: Check Registration (Retail QR / Ozon & WB) -->
+    <div class="check-modal__screen is-active" data-modal-screen="check">
+      <div class="check-modal__head">
+        <h2 id="check-modal-title" class="check-modal__title">Загрузите чек Gipopo</h2>
+        <p class="check-modal__text">
+          Начислим +50 Гипомиль, выдадим посадочный талон и откроем штамп в ГипоПаспорте.
+        </p>
       </div>
-      <div class="check-modal__ticket-grid">
-        <div>
-          <span class="check-modal__ticket-cap">Маршрут</span>
-          <strong class="check-modal__ticket-val">Дом → Сочи Парк</strong>
+
+      <div
+        class="gp-pill-group check-modal__tabs"
+        role="tablist"
+        aria-label="Способ загрузки чека"
+      >
+        <button
+          type="button"
+          role="tab"
+          class="gp-pill-btn check-modal__tab is-active"
+          aria-selected="true"
+          data-check-source="retail"
+        >
+          Магазин (QR)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="gp-pill-btn check-modal__tab"
+          aria-selected="false"
+          data-check-source="marketplace"
+        >
+          Ozon / WB
+        </button>
+      </div>
+
+      <form class="check-modal__form" data-check-form novalidate>
+        <label class="check-modal__dropzone" data-check-dropzone>
+          <input
+            type="file"
+            class="check-modal__file-input"
+            accept="image/*,.pdf"
+            data-check-file
+          />
+          <span class="check-modal__drop-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </span>
+          <strong class="check-modal__drop-title" data-drop-title>
+            Перетащите фото чека или выберите файл
+          </strong>
+          <span class="check-modal__drop-hint" data-drop-hint>
+            Бумажный чек с чётким QR-кодом · JPG, PNG или PDF
+          </span>
+
+          <span class="check-modal__file-chip" data-file-chip hidden>
+            <span class="check-modal__file-name" data-file-name></span>
+            <button
+              type="button"
+              class="check-modal__file-clear"
+              data-clear-file
+              aria-label="Убрать файл"
+            >
+              ×
+            </button>
+          </span>
+        </label>
+
+        <input
+          id="check-modal-phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          aria-label="Телефон для уведомления о выигрыше"
+          class="check-modal__input"
+          placeholder="Телефон для уведомлений · +7 (999) 000-00-00"
+          data-check-phone
+        />
+
+        <p class="check-modal__error" data-check-error role="alert" hidden></p>
+
+        <div class="check-modal__actions">
+          <button type="submit" class="gp-btn-primary check-modal__primary">
+            Получить посадочный талон
+          </button>
         </div>
-        <div>
-          <span class="check-modal__ticket-cap">Начислено</span>
-          <strong class="check-modal__ticket-val check-modal__ticket-val--green">+50 Гипомиль</strong>
-        </div>
+      </form>
+
+      <div class="check-modal__footer-switch">
+        <button
+          type="button"
+          class="check-modal__text-link"
+          data-fill-demo-check
+        >
+          Заполнить демо-чеком
+        </button>
+        <span class="check-modal__dot" aria-hidden="true">·</span>
+        <button
+          type="button"
+          class="check-modal__text-link check-modal__text-link--muted"
+          data-switch-modal-screen="login"
+        >
+          Войти по телефону
+        </button>
       </div>
     </div>
 
-    <div class="check-modal__actions">
-      <button type="button" class="gp-btn-primary check-modal__primary" data-close-check-modal>
-        Понятно, продолжить просмотр
-      </button>
+    <!-- SCREEN 2: Boarding Pass Issued (Success Reward) -->
+    <div class="check-modal__screen" data-modal-screen="success" hidden>
+      <div class="check-modal__head check-modal__head--center">
+        <span class="gp-badge check-modal__badge check-modal__badge--mint">Чек принят на проверку</span>
+        <h2 class="check-modal__title">Посадочный талон выдан!</h2>
+        <p class="check-modal__text">
+          Отправили чек в ФНС — после подтверждения мили и штамп появятся в личном кабинете.
+        </p>
+      </div>
+
+      <div class="check-modal__ticket">
+        <div class="check-modal__ticket-head">
+          <span>GIPOPO AIRLINES</span>
+          <span data-ticket-code>GP-2026-0482</span>
+        </div>
+
+        <div class="check-modal__ticket-body">
+          <div class="check-modal__ticket-grid">
+            <div>
+              <span class="check-modal__ticket-cap">Маршрут</span>
+              <strong class="check-modal__ticket-val">Дом → Сочи Парк</strong>
+            </div>
+            <div>
+              <span class="check-modal__ticket-cap">Начислено</span>
+              <strong class="check-modal__ticket-val check-modal__ticket-val--green">+50 Гипомиль</strong>
+            </div>
+          </div>
+
+          <div class="check-modal__ticket-perf" aria-hidden="true">
+            <span class="check-modal__notch check-modal__notch--left"></span>
+            <span class="check-modal__perf-line"></span>
+            <span class="check-modal__notch check-modal__notch--right"></span>
+          </div>
+
+          <div class="check-modal__ticket-foot">
+            <div class="check-modal__ticket-meta">
+              <span class="check-modal__ticket-cap" data-ticket-source>Бумажный чек · QR</span>
+              <span class="check-modal__ticket-file" data-ticket-file>receipt_gipopo_qr_2026.jpg</span>
+            </div>
+            <div class="check-modal__stamp" data-success-stamp aria-hidden="true">
+              <span>ПРИНЯТ</span>
+              <small>ФНС · 2026</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-modal__actions check-modal__actions--stack">
+        <button
+          type="button"
+          class="gp-btn-primary check-modal__primary"
+          data-close-check-modal
+        >
+          Отлично, продолжить полёт
+        </button>
+        <button
+          type="button"
+          class="gp-btn-secondary check-modal__secondary"
+          data-switch-modal-screen="check"
+        >
+          Загрузить ещё чек
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: Pilot Account Login (Navbar «Войти») -->
+    <div class="check-modal__screen" data-modal-screen="login" hidden>
+      <div class="check-modal__head">
+        <h2 class="check-modal__title">Войти по телефону</h2>
+        <p class="check-modal__text">
+          Отправим SMS-код, чтобы открыть ваши Гипомили, посадочные талоны и штампы ГипоПаспорта.
+        </p>
+      </div>
+
+      <form class="check-modal__form" data-login-form novalidate>
+        <input
+          id="login-modal-phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          aria-label="Номер телефона"
+          class="check-modal__input"
+          placeholder="+7 (999) 000-00-00"
+          data-login-phone
+        />
+
+        <p class="check-modal__login-status" data-login-status role="status" hidden></p>
+
+        <div class="check-modal__actions">
+          <button type="submit" class="gp-btn-primary check-modal__primary">
+            Получить код в SMS
+          </button>
+        </div>
+      </form>
+
+      <div class="check-modal__footer-switch">
+        <button
+          type="button"
+          class="check-modal__text-link"
+          data-switch-modal-screen="check"
+        >
+          Загрузить первый чек
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  const modal = document.getElementById('check-modal');
+  import { initCheckModal } from '../lib/modal/checkModalController';
 
-  if (modal) {
-    const openModal = () => {
-      modal.hidden = false;
-    };
-
-    const closeModal = () => {
-      modal.hidden = true;
-    };
-
-    document.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement | null;
-      if (!target) return;
-      if (target.closest('[data-open-check-modal]')) {
-        openModal();
-      } else if (target.closest('[data-close-check-modal]')) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !modal.hidden) {
-        closeModal();
-      }
-    });
-  }
+  initCheckModal();
 </script>

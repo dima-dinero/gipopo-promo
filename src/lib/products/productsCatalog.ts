@@ -216,7 +216,7 @@ export function initProductsFilter(scope: ParentNode = document): void {
 
     if (buttons.length === 0 || cards.length === 0) return;
 
-    const applyFilter = (value: string) => {
+    const applyFilter = (value: string, emitEvent = false) => {
       let visibleCount = 0;
 
       buttons.forEach((btn) => {
@@ -240,18 +240,28 @@ export function initProductsFilter(scope: ParentNode = document): void {
       if (emptyEl) {
         emptyEl.hidden = visibleCount > 0;
       }
+
+      if (emitEvent) {
+        root.dispatchEvent(
+          new CustomEvent('gp:products-filtered', {
+            bubbles: true,
+            detail: { filter: value, visibleCount },
+          }),
+        );
+      }
     };
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.dataset.filterBtn || 'all';
-        applyFilter(val);
+        if (val === root.dataset.activeFilter) return;
+        applyFilter(val, true);
       });
     });
 
     const initialActive =
       buttons.find((btn) => btn.classList.contains('is-active'))?.dataset.filterBtn ||
       'all';
-    applyFilter(initialActive);
+    applyFilter(initialActive, false);
   });
 }

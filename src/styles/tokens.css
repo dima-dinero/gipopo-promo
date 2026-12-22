@@ -90,13 +90,15 @@
   --shadow-cta: none;
   --shadow-card: none;
 
-  /* Centralized Motion Tokens (Single Source of Truth for future motion/states system) */
-  --dur-fast: 160ms;
-  --dur-base: 240ms;
-  --dur-slow: 360ms;
-  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Centralized Motion Tokens (Single Source of Truth — synced with src/lib/motion/motionTokens.ts) */
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 550ms;
+  --dur-enter: 620ms;
+  --dur-hero: 780ms;
+  --ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* GSAP: power2.out — smooth, responsive, zero snap */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);         /* GSAP: power2.out */
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);         /* GSAP: sine.inOut */
 }
 
 *,

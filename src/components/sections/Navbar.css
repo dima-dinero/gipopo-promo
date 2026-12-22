@@ -8,6 +8,19 @@
   z-index: 120;
   padding-inline: var(--gutter);
   pointer-events: none;
+  transition:
+    transform var(--dur-slow) var(--ease-standard),
+    opacity var(--dur-base) var(--ease-standard);
+}
+
+/* Gently tuck navbar away during active FlightGame flight so the HUD sits cleanly on top */
+html.gp-game-playing .gp-nav__wrap {
+  transform: translate3d(0, -120%, 0);
+  opacity: 0;
+}
+
+html.gp-game-playing .gp-nav__wrap * {
+  pointer-events: none !important;
 }
 
 .gp-nav__grid {
@@ -32,6 +45,16 @@
   background: var(--gp-white);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .gp-nav__brand-island:hover {
+    transform: translate3d(0, -1px, 0);
+    border-color: rgba(4, 106, 56, 0.28);
+  }
 }
 
 .gp-nav__brand-island:focus-visible,
@@ -95,12 +118,44 @@
 }
 
 .gp-nav__link {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 9px 14px;
   border-radius: var(--radius-pill);
   font-size: 14px;
   font-weight: 700;
   color: var(--gp-blue-deep);
   white-space: nowrap;
+  transition:
+    color var(--dur-base) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.gp-nav__link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #eaf4fe;
+  clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
+  pointer-events: none;
+  transition: clip-path 400ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .gp-nav__link:hover {
+    color: var(--gp-green-dark);
+  }
+
+  .gp-nav__link:hover::before {
+    clip-path: circle(150% at var(--dome-x, 50%) var(--dome-y, 105%));
+  }
+}
+
+.gp-nav__link:active {
+  transform: scale(0.975);
 }
 
 /* Island 3: Independent flat pills over sky */
@@ -113,6 +168,9 @@
 }
 
 .gp-nav__login {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   height: 50px;
   padding: 0 18px;
   border-radius: var(--radius-pill);
@@ -122,6 +180,39 @@
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-standard),
+    color var(--dur-base) var(--ease-standard);
+}
+
+.gp-nav__login::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #e5f3fe;
+  clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
+  pointer-events: none;
+  transition: clip-path 440ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .gp-nav__login:hover {
+    border-color: var(--gp-blue-deep);
+    transform: translate3d(0, -1.5px, 0);
+  }
+
+  .gp-nav__login:hover::before {
+    clip-path: circle(150% at var(--dome-x, 50%) var(--dome-y, 105%));
+  }
+}
+
+.gp-nav__login:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+  transition-duration: var(--dur-fast);
 }
 
 .gp-nav__cta {
@@ -278,5 +369,23 @@
   .gp-nav__sep,
   .gp-nav__campaign {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-nav__wrap,
+  .gp-nav__brand-island,
+  .gp-nav__link,
+  .gp-nav__link::before,
+  .gp-nav__login,
+  .gp-nav__login::before {
+    transition: none !important;
+  }
+
+  .gp-nav__brand-island:hover,
+  .gp-nav__link:active,
+  .gp-nav__login:hover,
+  .gp-nav__login:active {
+    transform: none !important;
   }
 }

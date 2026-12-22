@@ -1,6 +1,30 @@
 ---
 import { assetUrl } from '../../utils/asset';
 import './FlightGame.css';
+
+const gateItems = [
+  {
+    lane: 0,
+    theme: 'gold',
+    hoop: 'assets/3d/gate_hoop_gold.png',
+    title: 'Сочи Парк · 7 дней',
+    badge: 'Суперприз',
+  },
+  {
+    lane: 1,
+    theme: 'green',
+    hoop: 'assets/3d/gate_hoop_green.png',
+    title: 'Коляски и автокресла',
+    badge: 'Рейс недели · ×2',
+  },
+  {
+    lane: 2,
+    theme: 'sky',
+    hoop: 'assets/3d/gate_hoop_sky.png',
+    title: 'Подарки в дорогу',
+    badge: 'Дорожный набор',
+  },
+] as const;
 ---
 
 <section
@@ -10,16 +34,12 @@ import './FlightGame.css';
   data-sky-arcade
   data-arcade-state="ready"
   data-asset-plane={assetUrl('assets/3d/hippo_plane.png')}
-  data-asset-spoon={assetUrl('assets/3d/winged_spoon.png')}
   data-asset-pouch={assetUrl('assets/products/gipopo_pouch.png')}
   data-asset-jar={assetUrl('assets/products/gipopo_jar.png')}
   data-asset-porridge={assetUrl('assets/products/gipopo_porridge.png')}
   data-asset-meal={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.png')}
   data-asset-ticket={assetUrl('assets/3d/sochi_ticket_3d.png')}
   data-asset-cloud={assetUrl('assets/3d/cloud_cluster.png')}
-  data-asset-sochi={assetUrl('assets/3d/sochi_park_view.jpg')}
-  data-asset-comfort={assetUrl('assets/3d/prize_comfort.jpg')}
-  data-asset-mass={assetUrl('assets/3d/prize_mass.jpg')}
 >
   <!-- Transparent Edge-to-Edge Sky Canvas Sitting Directly on .sky-canvas (ZERO seams!) -->
   <canvas
@@ -27,6 +47,27 @@ import './FlightGame.css';
     data-arcade-canvas
     aria-label="Игровой полёт бегемотика-пилота Gipopo"
   ></canvas>
+
+  <!-- Crisp HTML/CSS + Real 3D Sky Hoop Route Gates synced 60fps to FlightGame -->
+  <div class="gp-game__gates" data-arcade-gates hidden aria-hidden="true">
+    {gateItems.map((gate) => (
+      <div
+        class={`gp-game__gate gp-game__gate--${gate.theme}`}
+        data-arcade-gate={gate.lane}
+      >
+        <img
+          src={assetUrl(gate.hoop)}
+          alt=""
+          class="gp-game__gate-hoop"
+          decoding="async"
+        />
+        <div class="gp-game__gate-label">
+          <strong class="gp-game__gate-title">{gate.title}</strong>
+          <span class="gp-game__gate-badge">{gate.badge}</span>
+        </div>
+      </div>
+    ))}
+  </div>
 
   <!-- Minimalist Floating Top HUD (cleanly below sticky navbar, visible during flight/pause) -->
   <div class="gp-game__hud" data-arcade-hud hidden aria-label="Показатели полёта">
@@ -100,15 +141,44 @@ import './FlightGame.css';
 
   <!-- Frosted Cloud-Glass Ready Card over Open Sky -->
   <div class="gp-game__ready" data-arcade-ready>
-    <div class="gp-game__ready-inner">
+    <div class="gp-game__ready-inner" data-reveal="station" data-flight-reveal="card">
+      <!-- 3D Accents Overlapping Card Corners & Edge (Zero Transform Collisions) -->
+      <div class="gp-game__accent gp-game__accent--spoon" aria-hidden="true">
+        <div class="gp-game__accent-reveal" data-reveal="right" data-flight-reveal="accent">
+          <div class="gp-game__accent-float" data-flight-float="spoon">
+            <img
+              src={assetUrl('assets/3d/winged_spoon.png')}
+              alt=""
+              class="gp-game__accent-img gp-game__accent-img--spoon"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="gp-game__accent gp-game__accent--jar" aria-hidden="true">
+        <div class="gp-game__accent-reveal" data-reveal="right" data-flight-reveal="accent">
+          <div class="gp-game__accent-float" data-flight-float="jar">
+            <img
+              src={assetUrl('assets/products/gipopo_jar.png')}
+              alt=""
+              class="gp-game__accent-img gp-game__accent-img--jar"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+
       <header class="gp-game__header">
-        <h2 id="gp-game-title" class="gp-game__title">Пристегните слюнявчики!</h2>
-        <p class="gp-game__subtitle">
-          Выберите призовой маршрут прямо в небе, ловите крылатые ложечки и соберите первые Гипомили
+        <h2 id="gp-game-title" class="gp-game__title" data-reveal="up" data-flight-reveal="copy">
+          Пристегните слюнявчики!
+        </h2>
+        <p class="gp-game__subtitle" data-reveal="up" data-flight-reveal="copy">
+          Выберите призовой маршрут прямо в небе, собирайте продукты Gipopo и заработайте первые Гипомили
         </p>
       </header>
 
-      <div class="gp-game__ready-cta-group">
+      <div class="gp-game__ready-cta-group" data-reveal="up" data-flight-reveal="cta">
         <button type="button" class="gp-btn-primary gp-game__launch-btn" data-arcade-start>
           Начать демо-полёт
         </button>
@@ -182,8 +252,10 @@ import './FlightGame.css';
 
 <script>
   import { initSkyArcadeGame } from '../../lib/board/skyArcadeGame';
+  import { initFlightGameReveal } from '../../lib/motion/flightGameReveal';
 
   document.querySelectorAll<HTMLElement>('[data-sky-arcade]').forEach((el) => {
     initSkyArcadeGame(el);
+    initFlightGameReveal(el);
   });
 </script>
