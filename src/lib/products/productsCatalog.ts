@@ -139,7 +139,7 @@ export const PRODUCTS_CATALOG: GipopoProduct[] = [
   {
     id: 'drink-water',
     title: 'Вода артезианская',
-    description: 'Чистая детская вода со\u00A0спортивной крышкой в\u00A0путь',
+    description: 'Детская вода в\u00A0удобной бутылочке со\u00A0спортивной крышкой',
     category: 'snacks',
     ageCode: '0+',
     ageBadge: '0+ мес.',
