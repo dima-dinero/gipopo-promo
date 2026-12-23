@@ -104,6 +104,7 @@ export function initProductsReveal(): () => void {
       overwrite: 'auto',
       onComplete: () => {
         els.forEach((el) => el.classList.add('is-revealed'));
+        gsap.set(els, { clearProps: 'transform' });
       },
     });
   };
@@ -131,6 +132,7 @@ export function initProductsReveal(): () => void {
             overwrite: 'auto',
             onComplete: () => {
               visibleCards.forEach((card) => card.classList.add('is-revealed'));
+              gsap.set(visibleCards, { clearProps: 'transform' });
             },
           },
         );

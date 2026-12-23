@@ -425,13 +425,13 @@
 }
 
 @keyframes gpGameFloatSpoon {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(4px, -12px, 0) rotate(3.2deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 @keyframes gpGameFloatJar {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(-3.5px, -10px, 0) rotate(-2.6deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
 
 .gp-game__accent-reveal,
@@ -469,27 +469,26 @@ html.gp-scroll-locked .gp-game__accent-float {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 8px 12px var(--gp-shadow-3d));
 }
 
 .gp-game__accent--spoon {
-  top: -44px;
-  right: -46px;
-  width: 112px;
+  top: -46px;
+  right: -54px;
+  width: 134px;
 }
 
 .gp-game__accent-img--spoon {
-  transform: rotate(-10deg);
+  transform: rotate(-8deg);
 }
 
 .gp-game__accent--jar {
-  bottom: 16px;
-  right: -44px;
-  width: 86px;
+  bottom: 12px;
+  right: -52px;
+  width: 104px;
 }
 
 .gp-game__accent-img--jar {
-  transform: rotate(9deg);
+  transform: rotate(8deg);
 }
 
 .gp-game__header {

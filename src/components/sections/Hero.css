@@ -181,12 +181,11 @@
 .gp-hero__spoon-img {
   position: relative;
   z-index: 2;
-  width: clamp(156px, min(15.2vw, 22vh), 210px);
+  width: clamp(168px, min(16.4vw, 23.5vh), 226px);
   height: auto;
   user-select: none;
   pointer-events: none;
-  transform: rotate(-5deg);
-  filter: drop-shadow(0 10px 14px var(--gp-shadow-3d));
+  transform: rotate(-4deg);
 }
 
 .gp-hero__flank--right {
@@ -336,8 +335,8 @@
 }
 
 @keyframes gpHeroFloatSpoon {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(5.5px, -14px, 0) rotate(3.2deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
 }
 
 @keyframes gpHeroFloatTicket {

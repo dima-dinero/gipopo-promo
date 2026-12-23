@@ -77,9 +77,7 @@ export function initHeroEntrance(): () => void {
         },
         onComplete: () => {
           markRevealed(allReveals);
-          if (navIslands.length > 0) {
-            gsap.set(navIslands, { clearProps: 'transform' });
-          }
+          gsap.set(allReveals, { clearProps: 'transform' });
         },
       });
 

@@ -236,13 +236,13 @@
 }
 
 @keyframes gpStepsFloatA {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -10px, 0) rotate(1.8deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
 
 @keyframes gpStepsFloatB {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -11.5px, 0) rotate(-1.8deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 .gp-steps__art-float {
@@ -294,7 +294,6 @@ html.gp-scroll-locked .gp-steps__art-float {
   width: 158px;
   height: auto;
   transform: rotate(9deg);
-  filter: drop-shadow(0 6px 10px var(--gp-shadow-3d));
 }
 
 .gp-steps__product-front {
@@ -304,7 +303,6 @@ html.gp-scroll-locked .gp-steps__art-float {
   width: 170px;
   height: auto;
   transform: rotate(-8deg);
-  filter: drop-shadow(0 7px 11px rgba(126, 92, 68, 0.16));
 }
 
 .gp-steps__art-receipt {

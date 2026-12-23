@@ -53,7 +53,7 @@ export function initStepsReveal(): () => void {
 
   const revealImmediately = (els: RevealTarget[]) => {
     els.forEach((el) => {
-      gsap.set(el, { autoAlpha: 1, x: 0, y: 0, scale: 1 });
+      gsap.set(el, { autoAlpha: 1, clearProps: 'transform' });
       el.classList.add('is-revealed');
     });
   };
@@ -106,6 +106,7 @@ export function initStepsReveal(): () => void {
       overwrite: 'auto',
       onComplete: () => {
         els.forEach((el) => el.classList.add('is-revealed'));
+        gsap.set(els, { clearProps: 'transform' });
         onDone?.();
       },
     });

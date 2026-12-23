@@ -117,6 +117,7 @@ export function initPassportReveal(): () => void {
       overwrite: 'auto',
       onComplete: () => {
         els.forEach((el) => el.classList.add('is-revealed'));
+        gsap.set(els, { clearProps: 'transform' });
       },
     });
   };
@@ -190,6 +191,7 @@ export function initPassportReveal(): () => void {
           defaults: { ease: MOTION_EASE.enter, duration: MOTION_DUR.enter },
           onComplete: () => {
             arcItems.forEach((el) => el.classList.add('is-revealed'));
+            gsap.set(arcItems, { clearProps: 'transform' });
             startOrResumeArcFloats();
           },
         });
@@ -250,7 +252,10 @@ export function initPassportReveal(): () => void {
             y: 0,
             duration: MOTION_DUR.enter,
             ease: MOTION_EASE.enter,
-            onComplete: () => bookRevealEl.classList.add('is-revealed'),
+            onComplete: () => {
+              bookRevealEl.classList.add('is-revealed');
+              gsap.set(bookRevealEl, { clearProps: 'transform' });
+            },
           },
           0,
         );

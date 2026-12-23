@@ -44,13 +44,13 @@
 }
 
 @keyframes gpPassportFloatA {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -10.5px, 0) rotate(-2.1deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
 
 @keyframes gpPassportFloatB {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -11.5px, 0) rotate(2.1deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 .gp-passport__pack-float {
@@ -215,18 +215,18 @@ html.gp-scroll-locked .gp-passport__pack-float {
   contain: layout style;
 }
 
-/* 3D Sochi Ticket peeking from upper-right spine and sliding out at 5/5 */
+/* 3D Sochi Ticket peeking diagonally from lower-right corner of passport and sliding out at 5/5 (never overlaps top product cards) */
 .gp-passport__ticket {
   position: absolute;
-  top: -34px;
-  right: 26px;
-  width: 142px;
+  bottom: 8px;
+  right: -4px;
+  width: 154px;
   height: auto;
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  opacity: 0.48;
-  transform: translate3d(0, 26px, 0) rotate(12deg) scale(0.88);
+  opacity: 0.56;
+  transform: translate3d(-14px, 6px, 0) rotate(-22deg) scale(0.88);
   filter: drop-shadow(0 6px 10px rgba(126, 92, 68, 0.15));
   transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
 }
@@ -234,8 +234,8 @@ html.gp-scroll-locked .gp-passport__pack-float {
 .gp-passport__ticket.is-unlocked {
   opacity: 1;
   z-index: 4;
-  transform: translate3d(18px, -14px, 0) rotate(7deg) scale(1.04);
-  filter: drop-shadow(0 8px 12px rgba(126, 92, 68, 0.18));
+  transform: translate3d(24px, 14px, 0) rotate(-26deg) scale(1.06);
+  filter: drop-shadow(0 10px 16px rgba(126, 92, 68, 0.22));
 }
 
 /* Cozy Matte Wool-Felt Slate-Navy Binding Cover (Flat Crisp Outline) */
@@ -924,8 +924,13 @@ html.gp-scroll-locked .gp-passport__pack-float {
   }
 
   .gp-passport__ticket {
-    width: 108px;
-    right: 10px;
+    width: 122px;
+    right: -4px;
+    bottom: 4px;
+  }
+
+  .gp-passport__ticket.is-unlocked {
+    transform: translate3d(14px, 10px, 0) rotate(-24deg) scale(1.02);
   }
 }
 
@@ -933,6 +938,18 @@ html.gp-scroll-locked .gp-passport__pack-float {
   /* On mobile, place the 5 draggable/tappable products directly BELOW the passport visa page */
   .gp-passport__book-reveal {
     order: 2;
+  }
+
+  .gp-passport__ticket {
+    top: -24px;
+    bottom: auto;
+    right: 12px;
+    width: 108px;
+    transform: translate3d(0, 20px, 0) rotate(10deg) scale(0.88);
+  }
+
+  .gp-passport__ticket.is-unlocked {
+    transform: translate3d(8px, -10px, 0) rotate(6deg) scale(1);
   }
 
   /* Centered 3 + 2 open-sky product layout on mobile, top-aligned so all packshots sit on one crisp line */

@@ -73,7 +73,7 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
     entranceTl?.kill();
     entranceTl = null;
     allReveals.forEach((el) => {
-      gsap.set(el, { autoAlpha: 1, x: 0, y: 0, rotation: 0, scale: 1 });
+      gsap.set(el, { autoAlpha: 1, clearProps: 'transform' });
     });
     markRevealed();
     hasTriggered = true;
@@ -143,6 +143,7 @@ export function initFlightGameReveal(rootEl?: HTMLElement | null): () => void {
       },
       onComplete: () => {
         markRevealed();
+        gsap.set(allReveals, { clearProps: 'transform' });
         hasCompleted = true;
         entranceTl = null;
         resumeFloats();
