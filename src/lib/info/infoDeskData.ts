@@ -46,7 +46,7 @@ export const DEMO_WINNERS: DemoWinner[] = [
     city: 'Москва',
     tier: 'super',
     tierLabel: 'Суперприз',
-    prize: '7 дней в Сочи Парке на семью',
+    prize: '7 дней в Сочи Парке для всей семьи',
   },
   {
     id: 'w-02',
@@ -68,7 +68,7 @@ export const DEMO_WINNERS: DemoWinner[] = [
     city: 'Казань',
     tier: 'weekly',
     tierLabel: 'Еженедельный',
-    prize: 'Детское автокресло Isofix',
+    prize: 'Детское автокресло с креплением ISOFIX',
   },
   {
     id: 'w-04',
@@ -112,7 +112,7 @@ export const DEMO_WINNERS: DemoWinner[] = [
     city: 'Нижний Новгород',
     tier: 'weekly',
     tierLabel: 'Еженедельный',
-    prize: 'Сертификат 15 000 ₽ в «Детский мир»',
+    prize: 'Сертификат на 15 000 ₽ в «Детский мир»',
   },
   {
     id: 'w-08',
