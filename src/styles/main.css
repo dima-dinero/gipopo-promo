@@ -6,11 +6,13 @@
   overflow: clip;
   background: linear-gradient(
     180deg,
-    #bee3fc 0%,
-    #d8effe 32%,
-    #e5f4ff 58%,
-    #fff9eb 82%,
-    #eef7ff 100%
+    #cfe7fa 0%,
+    #dff0fc 16%,
+    #eef6fd 28%,
+    #fbf2e8 46%,
+    #fdeee0 68%,
+    #fdf3e7 86%,
+    #f9ece0 100%
   );
 }
 
@@ -35,9 +37,9 @@
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(255, 249, 235, 0.96) 0%,
-    rgba(255, 245, 212, 0.56) 36%,
-    rgba(255, 249, 235, 0) 72%
+    rgba(255, 244, 224, 0.95) 0%,
+    rgba(253, 224, 192, 0.44) 38%,
+    rgba(255, 246, 232, 0) 72%
   );
 }
 
@@ -50,17 +52,17 @@
   height: 740px;
   background: conic-gradient(
     from 200deg at 50% 42%,
-    rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, 0.22) 18deg,
-    rgba(255, 255, 255, 0) 38deg,
-    rgba(255, 250, 224, 0.18) 66deg,
-    rgba(255, 255, 255, 0) 94deg,
-    rgba(255, 255, 255, 0.16) 130deg,
-    rgba(255, 255, 255, 0) 168deg,
-    rgba(255, 250, 224, 0.2) 212deg,
-    rgba(255, 255, 255, 0) 260deg,
-    rgba(255, 255, 255, 0.18) 310deg,
-    rgba(255, 255, 255, 0) 360deg
+    rgba(255, 246, 230, 0) 0deg,
+    rgba(255, 246, 230, 0.24) 18deg,
+    rgba(255, 246, 230, 0) 38deg,
+    rgba(253, 226, 192, 0.20) 66deg,
+    rgba(255, 246, 230, 0) 94deg,
+    rgba(255, 244, 224, 0.18) 130deg,
+    rgba(255, 246, 230, 0) 168deg,
+    rgba(253, 226, 192, 0.22) 212deg,
+    rgba(255, 246, 230, 0) 260deg,
+    rgba(255, 244, 224, 0.20) 310deg,
+    rgba(255, 246, 230, 0) 360deg
   );
   mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 68%);
   -webkit-mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 68%);

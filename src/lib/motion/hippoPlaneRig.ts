@@ -31,23 +31,23 @@ interface HippoRigAssets {
   fallback: HTMLImageElement;
 }
 
-// Native pixel geometry measured directly from public/assets/3d/hippo_plane.webp (783 x 757)
-export const HIPPO_RIG_NATIVE_WIDTH = 783;
-export const HIPPO_RIG_NATIVE_HEIGHT = 757;
+// Native pixel geometry measured directly from public/assets/3d/hippo_plane.webp (820 x 790)
+export const HIPPO_RIG_NATIVE_WIDTH = 820;
+export const HIPPO_RIG_NATIVE_HEIGHT = 790;
 export const HIPPO_RIG_ASPECT = HIPPO_RIG_NATIVE_HEIGHT / HIPPO_RIG_NATIVE_WIDTH;
 
-const HUB_X = 618.5;
-const HUB_Y = 514.0;
+const HUB_X = 656.0;
+const HUB_Y = 535.0;
 const PROP_TILT_RAD = (7.0 * Math.PI) / 180;
 const PROP_FORESHORTEN_X = 0.695;
 const PROP_SPRITE_SIZE = 420;
-const PROP_DISC_INNER_R = 30;
-const PROP_DISC_OUTER_R = 176;
+const PROP_DISC_INNER_R = 32;
+const PROP_DISC_OUTER_R = 178;
 
-const SCARF_LEFT_X = 52;
-const SCARF_ANCHOR_X = 266;
-const SCARF_TOP_Y = 192;
-const SCARF_BOT_Y = 350;
+const SCARF_LEFT_X = 46;
+const SCARF_ANCHOR_X = 286;
+const SCARF_TOP_Y = 198;
+const SCARF_BOT_Y = 366;
 // 16 slices with 2.2px overlap: visually identical to 32 slices at <=368px while halving drawImage calls!
 const SCARF_SLICES = 16;
 const SCARF_SPAN_X = SCARF_ANCHOR_X - SCARF_LEFT_X;
@@ -77,23 +77,23 @@ interface EyeSpec {
   skinFill: string;
 }
 
-// Exact eye ellipses & surrounding pink clay skin RGB sampled from hippo_plane
+// Exact eye ellipses & surrounding plush pink skin RGB sampled from hippo_plane
 const HIPPO_EYES: readonly EyeSpec[] = [
   {
-    cx: 330.25,
-    cy: 155.09,
-    rx: 8.61,
-    ry: 10.12,
-    rotRad: (-21.8 * Math.PI) / 180,
-    skinFill: 'rgb(241, 172, 192)',
+    cx: 344.3,
+    cy: 158.7,
+    rx: 9.8,
+    ry: 11.2,
+    rotRad: (-20.0 * Math.PI) / 180,
+    skinFill: 'rgb(239, 187, 195)',
   },
   {
-    cx: 402.57,
-    cy: 137.96,
-    rx: 5.85,
-    ry: 9.54,
-    rotRad: (-27.6 * Math.PI) / 180,
-    skinFill: 'rgb(251, 200, 213)',
+    cx: 420.3,
+    cy: 140.1,
+    rx: 7.6,
+    ry: 9.5,
+    rotRad: (-24.0 * Math.PI) / 180,
+    skinFill: 'rgb(246, 212, 215)',
   },
 ];
 
@@ -141,9 +141,9 @@ function getSoftShadowSprite(): HTMLCanvasElement | null {
   g.translate(w * 0.5, h * 0.5);
   g.scale(1, h / w);
   const grad = g.createRadialGradient(0, 0, 8, 0, 0, w * 0.48);
-  grad.addColorStop(0, 'rgba(0, 45, 114, 0.16)');
-  grad.addColorStop(0.55, 'rgba(0, 45, 114, 0.08)');
-  grad.addColorStop(1, 'rgba(0, 45, 114, 0)');
+  grad.addColorStop(0, 'rgba(126, 92, 68, 0.14)');
+  grad.addColorStop(0.55, 'rgba(126, 92, 68, 0.06)');
+  grad.addColorStop(1, 'rgba(126, 92, 68, 0)');
   g.fillStyle = grad;
   g.beginPath();
   g.arc(0, 0, w * 0.48, 0, Math.PI * 2);

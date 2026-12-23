@@ -63,9 +63,9 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 46%,
-    rgba(255, 246, 206, 0.92) 0%,
-    rgba(255, 232, 162, 0.46) 44%,
-    rgba(255, 248, 224, 0) 74%
+    rgba(255, 241, 208, 0.94) 0%,
+    rgba(253, 223, 184, 0.48) 44%,
+    rgba(255, 246, 232, 0) 74%
   );
   pointer-events: none;
   z-index: 0;
@@ -79,7 +79,7 @@
   align-items: center;
   padding: 6px 15px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 252, 248, 0.96);
   border: 1px solid var(--border-subtle);
   font-size: 12.5px;
   font-weight: 800;
@@ -92,16 +92,20 @@
 }
 
 .gp-prizes__tier--gold {
-  background: linear-gradient(135deg, #fff6d1 0%, #ffe699 100%);
-  border-color: rgba(255, 153, 0, 0.36);
-  color: #8f4e00;
+  background: linear-gradient(135deg, #fff6dc 0%, #fae09b 100%);
+  border-color: rgba(238, 169, 59, 0.42);
+  color: #8c5312;
 }
 
 .gp-prizes__tier--green {
+  background: rgba(246, 251, 237, 0.96);
+  border-color: rgba(147, 196, 98, 0.36);
   color: var(--gp-green-dark);
 }
 
 .gp-prizes__tier--sky {
+  background: rgba(242, 248, 254, 0.96);
+  border-color: rgba(140, 190, 232, 0.42);
   color: var(--gp-blue-deep);
 }
 
@@ -114,9 +118,9 @@
   border-radius: 150px 150px 36px 36px;
   overflow: hidden;
   isolation: isolate;
-  border: 6px solid rgba(255, 255, 255, 0.96);
+  border: 6px solid rgba(255, 253, 249, 0.98);
   outline: 1px solid var(--border-subtle);
-  background: #edf7ff;
+  background: #faf2e8;
   transition:
     border-color var(--dur-base) var(--ease-standard),
     outline-color var(--dur-base) var(--ease-standard);
@@ -125,8 +129,8 @@
 .gp-prizes__pillar--hero .gp-prizes__arch {
   aspect-ratio: 4 / 3.25;
   border-radius: 184px 184px 40px 40px;
-  border: 7px solid rgba(255, 253, 244, 0.98);
-  outline: 2px solid rgba(255, 184, 51, 0.38);
+  border: 7px solid rgba(255, 253, 249, 0.98);
+  outline: 1.5px solid rgba(238, 169, 59, 0.42);
 }
 
 /* Isolated Photo Zoom Wrapper: GSAP reveal (1.13 -> 1.0) on wrapper, CSS hover (1.06) on photo */
@@ -162,32 +166,32 @@ html.gp-motion-ready .gp-prizes__photo-zoom.is-revealed {
 }
 
 .gp-prizes__pillar--green:hover .gp-prizes__tier {
-  border-color: rgba(100, 167, 11, 0.42);
-  background: var(--gp-white);
+  border-color: rgba(100, 167, 11, 0.44);
+  background: #fffdf9;
 }
 
 .gp-prizes__pillar--gold:hover .gp-prizes__tier {
-  border-color: rgba(255, 153, 0, 0.6);
+  border-color: rgba(238, 169, 59, 0.66);
 }
 
 .gp-prizes__pillar--sky:hover .gp-prizes__tier {
-  border-color: rgba(0, 45, 114, 0.28);
-  background: var(--gp-white);
+  border-color: rgba(140, 190, 232, 0.64);
+  background: #fffdf9;
 }
 
 .gp-prizes__pillar--green:hover .gp-prizes__arch,
 .gp-prizes__pillar--green .gp-prizes__arch:hover {
-  outline-color: rgba(100, 167, 11, 0.36);
+  outline-color: rgba(100, 167, 11, 0.38);
 }
 
 .gp-prizes__pillar--gold:hover .gp-prizes__arch,
 .gp-prizes__pillar--gold .gp-prizes__arch:hover {
-  outline-color: rgba(255, 153, 0, 0.64);
+  outline-color: rgba(238, 169, 59, 0.64);
 }
 
 .gp-prizes__pillar--sky:hover .gp-prizes__arch,
 .gp-prizes__pillar--sky .gp-prizes__arch:hover {
-  outline-color: rgba(98, 168, 229, 0.56);
+  outline-color: rgba(140, 190, 232, 0.58);
 }
 
 /* Protruding 3D Ticket on Center Hero Pillar (Isolated Reveal + Ambient Float Layers) */
@@ -217,7 +221,6 @@ html.gp-motion-ready .gp-prizes__photo-zoom.is-revealed {
 
 .gp-prizes.is-ticket-floating.is-in-view .gp-prizes__ticket-float {
   animation-play-state: running;
-  will-change: transform;
 }
 
 html.gp-scroll-locked .gp-prizes__ticket-float {
@@ -235,7 +238,7 @@ html.gp-scroll-locked .gp-prizes__ticket-float {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 8px 10px rgba(0, 45, 114, 0.2));
+  filter: drop-shadow(0 8px 12px rgba(126, 92, 68, 0.16));
 }
 
 /* Open-Sky Editorial Copy */

@@ -51,9 +51,9 @@ const stations = [
       >
         <defs>
           <linearGradient id="gpStepsRouteGrad" x1="120" y1="120" x2="1080" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#64A70B" stop-opacity="0.88" />
-            <stop offset="50%" stop-color="#FF9900" stop-opacity="0.92" />
-            <stop offset="100%" stop-color="#046A38" stop-opacity="0.86" />
+            <stop offset="0%" stop-color="#7EB848" stop-opacity="0.82" />
+            <stop offset="50%" stop-color="#EEA93B" stop-opacity="0.86" />
+            <stop offset="100%" stop-color="#046A38" stop-opacity="0.78" />
           </linearGradient>
           <mask id="gpStepsRouteMask" maskUnits="userSpaceOnUse">
             <path
@@ -99,10 +99,10 @@ const stations = [
 
         <!-- Airplane marker between Step 02 and Step 03 -->
         <g class="gp-steps__marker" data-flight-marker="2" transform="translate(808, 124) rotate(-17)">
-          <circle cx="0" cy="0" r="15" fill="#FFFFFF" fill-opacity="0.94" stroke="rgba(255, 153, 0, 0.36)" stroke-width="1.4" />
+          <circle cx="0" cy="0" r="15" fill="#FFFDF9" fill-opacity="0.96" stroke="rgba(238, 169, 59, 0.42)" stroke-width="1.4" />
           <path
             d="M 7.5 0 L -4.5 -5.2 L -2.1 0 L -4.5 5.2 Z M -2.2 0 L -6.8 0"
-            fill="#FF9900"
+            fill="#EEA93B"
           />
         </g>
       </svg>
@@ -121,7 +121,7 @@ const stations = [
                   alt=""
                   aria-hidden="true"
                   width="920"
-                  height="396"
+                  height="498"
                   loading="lazy"
                   decoding="async"
                   class={`gp-steps__cloud-3d ${idx === 1 ? 'gp-steps__cloud-3d--flip' : ''}`}
@@ -136,8 +136,8 @@ const stations = [
                         <img
                           src={assetUrl('assets/products/GIPOPO_Junior_PASTA_chiken_mockup.webp')}
                           alt=""
-                          width="440"
-                          height="440"
+                          width="760"
+                          height="760"
                           loading="lazy"
                           decoding="async"
                           class="gp-steps__product-back"
@@ -145,8 +145,8 @@ const stations = [
                         <img
                           src={assetUrl('assets/products/GIPOPO_Junior_Grechotto_mockup.webp')}
                           alt=""
-                          width="440"
-                          height="440"
+                          width="760"
+                          height="760"
                           loading="lazy"
                           decoding="async"
                           class="gp-steps__product-front"
@@ -158,8 +158,8 @@ const stations = [
                       <img
                         src={assetUrl('assets/3d/step_receipt_v2.webp')}
                         alt=""
-                        width="380"
-                        height="512"
+                        width="460"
+                        height="619"
                         loading="lazy"
                         decoding="async"
                         class="gp-steps__art-receipt"
@@ -170,8 +170,8 @@ const stations = [
                       <img
                         src={assetUrl('assets/3d/step_prize.webp')}
                         alt=""
-                        width="480"
-                        height="460"
+                        width="540"
+                        height="568"
                         loading="lazy"
                         decoding="async"
                         class="gp-steps__art-prize"

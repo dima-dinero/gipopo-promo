@@ -316,11 +316,11 @@ function getStormCloudSprite(): HTMLCanvasElement | null {
   g.closePath();
   g.shadowColor = 'rgba(255, 196, 0, 0.45)';
   g.shadowBlur = 12;
-  g.fillStyle = '#FFE600';
+  g.fillStyle = '#FBE187';
   g.fill();
   g.lineWidth = 2.2;
   g.lineJoin = 'round';
-  g.strokeStyle = '#FF9900';
+  g.strokeStyle = '#EEA93B';
   g.stroke();
   g.restore();
 
@@ -372,7 +372,7 @@ function compactInPlace<T>(arr: T[], keep: (item: T) => boolean): void {
   arr.length = write;
 }
 
-const KITE_BOW_COLORS = ['#FFE600', '#F59BC0', '#64A70B'] as const;
+const KITE_BOW_COLORS = ['#FBE187', '#F59BC0', '#64A70B'] as const;
 const KITE_BOW_TS = [0.34, 0.66, 0.94] as const;
 
 function drawStormCloudSprite(
@@ -429,7 +429,7 @@ function drawSkyKiteSprite(
   ctx.bezierCurveTo(c1x, c1y, c2x, c2y, tailEndX, tailEndY);
   ctx.lineWidth = 2.4;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(0, 45, 114, 0.55)';
+  ctx.strokeStyle = 'rgba(42, 59, 82, 0.45)';
   ctx.stroke();
 
   for (let idx = 0; idx < KITE_BOW_TS.length; idx++) {
@@ -485,7 +485,7 @@ function drawSkyKiteSprite(
   ctx.lineTo(botPt.x, botPt.y + 7);
   ctx.lineTo(leftPt.x, leftPt.y + 7);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(0, 45, 114, 0.14)';
+  ctx.fillStyle = 'rgba(126, 92, 68, 0.12)';
   ctx.fill();
   ctx.restore();
 
@@ -493,10 +493,10 @@ function drawSkyKiteSprite(
   ctx.rotate(tilt);
 
   const panels: Array<{ pts: [typeof topPt, typeof topPt, typeof topPt]; fill: string }> = [
-    { pts: [topPt, centerPt, leftPt], fill: '#FF9900' },
-    { pts: [topPt, rightPt, centerPt], fill: '#FFE600' },
+    { pts: [topPt, centerPt, leftPt], fill: '#EEA93B' },
+    { pts: [topPt, rightPt, centerPt], fill: '#FBE187' },
     { pts: [leftPt, centerPt, botPt], fill: '#F59BC0' },
-    { pts: [centerPt, rightPt, botPt], fill: '#002D72' },
+    { pts: [centerPt, rightPt, botPt], fill: '#263B59' },
   ];
 
   panels.forEach(({ pts, fill }) => {
@@ -557,7 +557,7 @@ function drawWarningBadge(
   ctx.fillStyle = bg;
   ctx.fill();
   ctx.lineWidth = 2.2;
-  ctx.strokeStyle = '#FFE600';
+  ctx.strokeStyle = '#FBE187';
   ctx.stroke();
 
   if (kind === 'kite') {
@@ -567,7 +567,7 @@ function drawWarningBadge(
     ctx.lineTo(0, 8);
     ctx.lineTo(-6.5, -1);
     ctx.closePath();
-    ctx.fillStyle = '#FFE600';
+    ctx.fillStyle = '#FBE187';
     ctx.fill();
   } else {
     ctx.beginPath();
@@ -578,7 +578,7 @@ function drawWarningBadge(
     ctx.lineTo(5.5, -0.5);
     ctx.lineTo(1, -0.5);
     ctx.closePath();
-    ctx.fillStyle = '#FFE600';
+    ctx.fillStyle = '#FBE187';
     ctx.fill();
   }
 
@@ -715,6 +715,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   };
 
   const handleAssetLoaded = (): void => {
+    if (width <= 0 || height <= 0) return;
     if (phase === 'ready') {
       drawReadyScene();
     } else if (phase === 'paused') {
@@ -739,8 +740,6 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     }
   };
 
-  const unsubHippoRig = onHippoRigReady(handleAssetLoaded);
-
   // Pre-indexed DOM gates by laneIndex (eliminates new Map() allocation per frame!)
   const gateNodesByLane: Array<HTMLElement | null> = [null, null, null];
   gateNodeEls.forEach((el) => {
@@ -764,6 +763,8 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   let skyMistCanvas: HTMLCanvasElement | null = null;
   let skyMistCenterYRatio = -1;
   let modalLocked = document.documentElement.classList.contains('gp-scroll-locked');
+
+  const unsubHippoRig = onHippoRigReady(handleAssetLoaded);
 
   // Dirty-checked HUD state
   let hudLastMiles = -1;
@@ -1158,7 +1159,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     if (isImageReady(img)) {
       ctx!.drawImage(img, -w * 0.5, -h * 0.5, w, h);
     } else {
-      ctx!.fillStyle = kind === 'ticket' ? '#FFE600' : '#64A70B';
+      ctx!.fillStyle = kind === 'ticket' ? '#FBE187' : '#64A70B';
       ctx!.beginPath();
       ctx!.arc(0, 0, w * 0.34, 0, Math.PI * 2);
       ctx!.fill();
@@ -1446,10 +1447,10 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     const burstY = playerY;
     const palette =
       chosen.route.theme === 'gold'
-        ? ['#FFE600', '#FF9900', '#FFFFFF']
+        ? ['#FBE187', '#EEA93B', '#FFFFFF']
         : chosen.route.theme === 'green'
-          ? ['#64A70B', '#99C221', '#FFE600', '#FFFFFF']
-          : ['#62A8E5', '#BEE3FC', '#FFFFFF', '#FFE600'];
+          ? ['#64A70B', '#99C221', '#FBE187', '#FFFFFF']
+          : ['#62A8E5', '#BEE3FC', '#FFFFFF', '#FBE187'];
 
     for (let i = 0; i < 18; i++) {
       const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.25;
@@ -1473,7 +1474,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       maxRadius: 96,
       life: 0,
       maxLife: 0.52,
-      color: chosen.route.theme === 'green' ? '#64A70B' : '#FF9900',
+      color: chosen.route.theme === 'green' ? '#64A70B' : '#EEA93B',
     });
 
     activeBanner = {
@@ -1486,8 +1487,8 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
         chosen.route.theme === 'green'
           ? '#64A70B'
           : chosen.route.theme === 'gold'
-            ? '#FF9900'
-            : '#002D72',
+            ? '#EEA93B'
+            : '#263B59',
       life: 0,
       maxLife: 1.55,
     };
@@ -1644,8 +1645,8 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
     const count = kind === 'ticket' ? 14 : 9;
     const palette =
       kind === 'ticket'
-        ? ['#FFE600', '#FF9900', '#FFFFFF', '#99C221']
-        : ['#64A70B', '#99C221', '#FFE600', '#FFFFFF'];
+        ? ['#FBE187', '#EEA93B', '#FFFFFF', '#99C221']
+        : ['#64A70B', '#99C221', '#FBE187', '#FFFFFF'];
 
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
@@ -1689,7 +1690,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
   function spawnObstacleBumpPuffs(x: number, y: number, kind: ObstacleKind): void {
     const colors =
       kind === 'kite'
-        ? ['#FFE600', '#F59BC0', '#FF9900', '#FFFFFF']
+        ? ['#FBE187', '#F59BC0', '#EEA93B', '#FFFFFF']
         : ['#C7DDF5', '#FFFFFF'];
 
     for (let i = 0; i < 8; i++) {
@@ -2363,7 +2364,7 @@ export function initSkyArcadeGame(rootEl: HTMLElement): () => void {
       ctx!.textAlign = 'center';
       ctx!.textBaseline = 'middle';
       ctx!.font = '800 17px Manrope, sans-serif';
-      ctx!.fillStyle = '#002D72';
+      ctx!.fillStyle = '#263B59';
       ctx!.fillText(activeBanner.text, bx, by - 9, pillW - 24);
 
       ctx!.font = '700 13px Manrope, sans-serif';

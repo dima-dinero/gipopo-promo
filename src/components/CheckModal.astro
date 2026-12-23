@@ -1,4 +1,5 @@
 ---
+import { assetUrl } from '../utils/asset';
 import './CheckModal.css';
 ---
 
@@ -157,6 +158,16 @@ import './CheckModal.css';
     <!-- SCREEN 2: Boarding Pass Issued (Success Reward) -->
     <div class="check-modal__screen" data-modal-screen="success" hidden>
       <div class="check-modal__head check-modal__head--center">
+        <img
+          src={assetUrl('assets/3d/pilot_pin_3d.webp')}
+          alt=""
+          width="420"
+          height="184"
+          class="check-modal__pin"
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
         <span class="gp-badge check-modal__badge check-modal__badge--mint">Чек принят на проверку</span>
         <h2 class="check-modal__title">Посадочный талон выдан!</h2>
         <p class="check-modal__text">

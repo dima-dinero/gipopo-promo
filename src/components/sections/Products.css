@@ -63,9 +63,9 @@
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(214, 237, 253, 0.54) 52%,
-    rgba(214, 237, 253, 0) 76%
+    rgba(255, 252, 248, 0.92) 0%,
+    rgba(246, 226, 206, 0.44) 52%,
+    rgba(246, 226, 206, 0) 76%
   );
   pointer-events: none;
   z-index: 0;
@@ -79,8 +79,9 @@
   z-index: 3;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--border-subtle);
+  background: rgba(255, 252, 248, 0.94);
+  border: 1.5px solid var(--border-glass);
+  outline: 1px solid var(--border-subtle);
   font-size: 11.5px;
   font-weight: 800;
   line-height: 1.2;
@@ -88,19 +89,23 @@
 }
 
 .gp-products__age--green {
+  background: rgba(246, 251, 237, 0.95);
   color: var(--gp-green-dark);
 }
 
 .gp-products__age--sky {
+  background: rgba(241, 248, 254, 0.95);
   color: var(--gp-blue-deep);
 }
 
 .gp-products__age--gold {
-  color: #9a5200;
+  background: rgba(255, 248, 231, 0.95);
+  color: #9a5c14;
 }
 
 .gp-products__age--berry {
-  color: #a82864;
+  background: rgba(253, 242, 247, 0.95);
+  color: #a64b78;
 }
 
 .gp-products__pack {
@@ -111,7 +116,7 @@
   max-width: 174px;
   max-height: 164px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 10px rgba(0, 45, 114, 0.15));
+  filter: drop-shadow(0 8px 12px var(--gp-shadow-3d));
   transition: transform var(--dur-base) var(--ease-standard);
 }
 
@@ -213,7 +218,7 @@
   border-top: 1px solid var(--border-subtle);
   font-size: 12px;
   line-height: 1.54;
-  color: rgba(11, 37, 69, 0.62);
+  color: rgba(42, 59, 82, 0.64);
   text-wrap: balance;
 }
 

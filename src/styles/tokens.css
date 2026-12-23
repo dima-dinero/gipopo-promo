@@ -14,39 +14,41 @@
   /* Core Brandbook Palette */
   --gp-green-dark: #046A38;      /* Pantone 349 C */
   --gp-green: #64A70B;           /* Pantone 369 C */
-  --gp-green-light: #8FC452;     /* 70% Pantone 369 C */
+  --gp-green-light: #93C462;     /* Soft Sage Pantone 369 C */
   --gp-green-ecom: #097607;      /* Pantone 363 C */
-  --gp-blue-deep: #002D72;       /* Pantone 288 C */
+  --gp-blue-deep: #263B59;       /* Warm Matte Pilot-Uniform Slate-Navy */
 
-  /* Brandbook Accents */
+  /* Brandbook Accents (Softened Storybook Pastels) */
   --gp-lime: #99C221;
-  --gp-pink: #F59BC0;
-  --gp-orange: #FF9900;
-  --gp-sky: #62A8E5;
-  --gp-yellow: #FFE600;
+  --gp-pink: #F6A9C6;
+  --gp-orange: #EEA93B;
+  --gp-sky: #8CBEE8;
+  --gp-yellow: #FBE187;
 
   /* Sky & Neutral Surfaces */
   --gp-white: #FFFFFF;
-  --gp-surface-soft: #F4F5F5;
-  --gp-surface-mint: #F9FDE8;
-  --gp-surface-cream: #F2E5D5;
-  --gp-surface-sky: #DAE8EE;
-  --gp-sky-top: #D6EDFD;
-  --gp-sky-mid: #EBF6FF;
-  --gp-sky-warm: #FFF8E4;
+  --gp-surface-card: rgba(255, 252, 248, 0.90);
+  --gp-surface-soft: #FAF5EF;
+  --gp-surface-mint: #F6FBE9;
+  --gp-surface-cream: #F6EBE0;
+  --gp-surface-sky: #E4F1FA;
+  --gp-hover-soft: #F7EFE6;
+  --gp-shadow-3d: rgba(126, 92, 68, 0.14);
+  --gp-sky-top: #D6EBFA;
+  --gp-sky-mid: #FBF2E8;
+  --gp-sky-warm: #FCEEE0;
 
   /* Ink & Text */
-  --gp-ink: #0B2545;
-  --gp-ink-muted: #46607C;
+  --gp-ink: #2A3B52;
+  --gp-ink-muted: #5E6F84;
 
   /* Crisp Flat Borders (Zero UI Shadows) */
-  --border-subtle: rgba(0, 45, 114, 0.1);
-  --border-strong: rgba(0, 45, 114, 0.18);
-  --border-glass: rgba(255, 255, 255, 0.92);
+  --border-subtle: rgba(164, 134, 112, 0.20);
+  --border-strong: rgba(124, 102, 88, 0.30);
+  --border-glass: rgba(255, 255, 255, 0.96);
 
   /* Typography */
   --font-display: 'SansRoundedC', 'Nunito', 'Manrope', sans-serif;
-  --font-sub: 'SansRoundedLightC', 'Manrope', sans-serif;
   --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Mandatory tracking for SansRoundedC (Brandbook slide 15: У/Т/Л/А pairs) */

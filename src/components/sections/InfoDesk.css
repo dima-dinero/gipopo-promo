@@ -52,32 +52,34 @@
   height: 46px;
   padding: 0 34px 0 16px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid var(--border-glass);
+  outline: 1px solid var(--border-subtle);
+  background: rgba(255, 252, 248, 0.88);
   color: var(--gp-ink);
   font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 500;
   transition:
     border-color var(--dur-fast) var(--ease-standard),
+    outline-color var(--dur-fast) var(--ease-standard),
     background-color var(--dur-fast) var(--ease-standard);
 }
 
 @media (hover: hover) {
   .gp-info__search:hover {
-    border-color: var(--border-strong);
-    background: rgba(255, 255, 255, 0.92);
+    outline-color: var(--border-strong);
+    background: rgba(255, 252, 248, 0.96);
   }
 }
 
 .gp-info__search::placeholder {
-  color: rgba(70, 96, 124, 0.76);
+  color: rgba(94, 111, 132, 0.78);
 }
 
 .gp-info__search:focus {
   outline: none;
   border-color: var(--gp-green);
-  background: var(--gp-white);
+  background: #fffdf9;
 }
 
 .gp-info__search::-webkit-search-cancel-button {
@@ -94,7 +96,7 @@
   place-items: center;
   border: none;
   border-radius: 50%;
-  background: rgba(0, 45, 114, 0.08);
+  background: rgba(164, 134, 112, 0.14);
   color: var(--gp-blue-deep);
   cursor: pointer;
   transition:
@@ -104,7 +106,7 @@
 
 @media (hover: hover) {
   .gp-info__search-clear:hover {
-    background: rgba(0, 45, 114, 0.16);
+    background: rgba(164, 134, 112, 0.24);
     transform: scale(1.06);
   }
 }
@@ -125,8 +127,9 @@
   isolation: isolate;
   padding: 8px 15px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid var(--border-glass);
+  outline: 1px solid var(--border-subtle);
+  background: rgba(255, 252, 248, 0.88);
   color: var(--gp-blue-deep);
   font-size: 13px;
   font-weight: 700;
@@ -136,6 +139,7 @@
     transform var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-standard),
     border-color var(--dur-fast) var(--ease-standard),
+    outline-color var(--dur-fast) var(--ease-standard),
     color var(--dur-fast) var(--ease-standard);
 }
 
@@ -145,7 +149,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: #e5f3fe;
+  background: var(--gp-hover-soft);
   clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
   pointer-events: none;
   transition: clip-path 400ms var(--ease-out);
@@ -153,7 +157,7 @@
 
 @media (hover: hover) {
   .gp-info__filter-btn:hover:not(.is-active) {
-    border-color: var(--gp-blue-deep);
+    outline-color: var(--gp-blue-deep);
   }
 
   .gp-info__filter-btn:hover:not(.is-active)::before {
@@ -168,6 +172,7 @@
 .gp-info__filter-btn.is-active {
   background: var(--gp-green);
   border-color: var(--gp-green);
+  outline-color: transparent;
   color: var(--gp-white);
 }
 
@@ -192,7 +197,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(11, 37, 69, 0.56);
+  color: rgba(42, 59, 82, 0.56);
 }
 
 .gp-info__list {
@@ -208,14 +213,15 @@
   align-items: center;
   padding: 15px 24px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid var(--border-subtle);
-  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+  background: rgba(255, 252, 248, 0.88);
+  border: 1.5px solid var(--border-glass);
+  outline: 1px solid var(--border-subtle);
+  transition: background-color var(--dur-fast) var(--ease-standard), outline-color var(--dur-fast) var(--ease-standard);
 }
 
 .gp-info__row:hover {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: var(--border-strong);
+  background: rgba(255, 252, 248, 0.96);
+  outline-color: var(--border-strong);
 }
 
 .gp-info__row[hidden],
@@ -272,17 +278,17 @@
 }
 
 .gp-info__tier--super {
-  background: rgba(255, 230, 0, 0.36);
-  color: #7c4700;
+  background: rgba(251, 225, 135, 0.42);
+  color: #8c5312;
 }
 
 .gp-info__tier--weekly {
-  background: rgba(100, 167, 11, 0.16);
+  background: rgba(147, 196, 98, 0.22);
   color: var(--gp-green-dark);
 }
 
 .gp-info__tier--mass {
-  background: rgba(98, 168, 229, 0.22);
+  background: rgba(140, 190, 232, 0.24);
   color: var(--gp-blue-deep);
 }
 
@@ -299,7 +305,7 @@
   margin: 20px 0 0;
   padding: 20px 24px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 252, 248, 0.82);
   border: 1px dashed var(--border-strong);
   font-size: 14.5px;
   font-weight: 600;
@@ -313,11 +319,11 @@
 
 /* Panel 2: Full-Width Open-Sky FAQ Accordion */
 .gp-info__faq-list {
-  border-top: 1px solid rgba(0, 45, 114, 0.14);
+  border-top: 1px solid rgba(154, 126, 104, 0.18);
 }
 
 .gp-info__faq-item {
-  border-bottom: 1px solid rgba(0, 45, 114, 0.14);
+  border-bottom: 1px solid rgba(154, 126, 104, 0.18);
 }
 
 .gp-info__faq-trigger {
@@ -339,8 +345,8 @@
 }
 
 .gp-info__faq-trigger:hover .gp-info__faq-icon {
-  border-color: var(--border-strong);
-  background: rgba(255, 255, 255, 0.98);
+  outline-color: var(--border-strong);
+  background: #fffdf9;
 }
 
 .gp-info__faq-q {
@@ -356,16 +362,18 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid var(--border-subtle);
+  background: rgba(255, 252, 248, 0.88);
+  border: 1.5px solid var(--border-glass);
+  outline: 1px solid var(--border-subtle);
   color: var(--gp-blue-deep);
-  transition: transform var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+  transition: transform var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), outline-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
 }
 
 .gp-info__faq-item.is-open .gp-info__faq-icon {
   transform: rotate(45deg);
   background: var(--gp-blue-deep);
   border-color: var(--gp-blue-deep);
+  outline-color: transparent;
   color: var(--gp-white);
 }
 

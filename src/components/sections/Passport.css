@@ -82,7 +82,6 @@
 
 .gp-passport.is-arc-floating.is-in-view .gp-passport__pack-float {
   animation-play-state: running;
-  will-change: transform;
 }
 
 html.gp-scroll-locked .gp-passport__pack-float {
@@ -139,7 +138,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   width: auto;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 5px 6px rgba(0, 45, 114, 0.15));
+  filter: drop-shadow(0 6px 10px var(--gp-shadow-3d));
   transition:
     transform var(--dur-base) var(--ease-standard),
     opacity var(--dur-base) var(--ease-standard);
@@ -162,7 +161,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
 
 .gp-passport__item.is-added .gp-passport__pack {
   opacity: 0.32;
-  filter: grayscale(0.4) drop-shadow(0 8px 12px rgba(0, 45, 114, 0.1));
+  filter: grayscale(0.4) drop-shadow(0 8px 12px rgba(126, 92, 68, 0.09));
 }
 
 .gp-passport__item-check {
@@ -228,7 +227,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   user-select: none;
   opacity: 0.48;
   transform: translate3d(0, 26px, 0) rotate(12deg) scale(0.88);
-  filter: drop-shadow(0 6px 8px rgba(0, 45, 114, 0.17));
+  filter: drop-shadow(0 6px 10px rgba(126, 92, 68, 0.15));
   transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
 }
 
@@ -236,31 +235,31 @@ html.gp-scroll-locked .gp-passport__pack-float {
   opacity: 1;
   z-index: 4;
   transform: translate3d(18px, -14px, 0) rotate(7deg) scale(1.04);
-  filter: drop-shadow(0 8px 10px rgba(0, 45, 114, 0.2));
+  filter: drop-shadow(0 8px 12px rgba(126, 92, 68, 0.18));
 }
 
-/* Deep Gipopo Navy Leather Binding Cover (Flat Crisp Outline) */
+/* Cozy Matte Wool-Felt Slate-Navy Binding Cover (Flat Crisp Outline) */
 .gp-passport__cover {
   position: relative;
   z-index: 2;
   padding: 11px 13px 14px;
   border-radius: 26px;
   contain: layout style;
-  background: linear-gradient(155deg, #063c8f 0%, #002d72 52%, #001f52 100%);
-  border: 2px solid rgba(255, 224, 130, 0.34);
+  background: linear-gradient(155deg, #3a4d6b 0%, #2c3d57 52%, #233249 100%);
+  border: 2px solid rgba(245, 211, 132, 0.48);
   outline: 0 solid transparent;
   transition: border-color var(--dur-base) var(--ease-standard), outline-width var(--dur-base) var(--ease-standard), outline-color var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
 }
 
 .gp-passport__cover.is-drag-over {
-  border-color: rgba(143, 196, 82, 0.92);
-  outline: 4px solid rgba(100, 167, 11, 0.26);
+  border-color: rgba(147, 196, 98, 0.92);
+  outline: 4px solid rgba(100, 167, 11, 0.24);
   transform: translateY(-2px);
 }
 
 .gp-passport__cover.is-complete {
-  border-color: rgba(255, 214, 79, 0.78);
-  outline: 4px solid rgba(255, 214, 79, 0.3);
+  border-color: rgba(245, 211, 132, 0.86);
+  outline: 4px solid rgba(245, 211, 132, 0.30);
 }
 
 /* Warm Ivory-Cream Spread Pages */
@@ -270,18 +269,18 @@ html.gp-scroll-locked .gp-passport__pack-float {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   border-radius: 17px;
   overflow: hidden;
-  border: 1px solid rgba(132, 108, 68, 0.22);
+  border: 1px solid rgba(154, 126, 96, 0.22);
   background:
-    radial-gradient(circle at 18% 14%, #fffdf8 0%, transparent 48%),
+    radial-gradient(circle at 18% 14%, #fffef9 0%, transparent 48%),
     linear-gradient(
       90deg,
-      #fbf6ea 0%,
-      #fdf9f0 42%,
-      #f2e9d6 49.6%,
-      #e6dbc4 50%,
-      #f3ead8 50.6%,
-      #fdf9f1 58%,
-      #f9f3e4 100%
+      #fcf7ee 0%,
+      #fefaf2 42%,
+      #f5ecdd 49.6%,
+      #ebe0cc 50%,
+      #f6ede0 50.6%,
+      #fefaf3 58%,
+      #fbf4e7 100%
     );
 }
 
@@ -304,11 +303,11 @@ html.gp-scroll-locked .gp-passport__pack-float {
   transform: translateX(-50%);
   background: linear-gradient(
     90deg,
-    rgba(0, 45, 114, 0) 0%,
-    rgba(64, 48, 22, 0.09) 42%,
-    rgba(38, 28, 12, 0.16) 50%,
-    rgba(64, 48, 22, 0.08) 58%,
-    rgba(0, 45, 114, 0) 100%
+    rgba(110, 82, 54, 0) 0%,
+    rgba(110, 82, 54, 0.08) 42%,
+    rgba(88, 64, 40, 0.14) 50%,
+    rgba(110, 82, 54, 0.07) 58%,
+    rgba(110, 82, 54, 0) 100%
   );
   pointer-events: none;
   z-index: 3;
@@ -348,7 +347,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   gap: 10px;
   padding-bottom: 12px;
   margin-bottom: var(--space-2);
-  border-bottom: 1px solid rgba(0, 45, 114, 0.12);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .gp-passport__brand-line {
@@ -361,19 +360,26 @@ html.gp-scroll-locked .gp-passport__pack-float {
   color: var(--gp-blue-deep);
 }
 
+.gp-passport__pin-icon {
+  height: 18px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
 .gp-passport__micro-label {
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(0, 45, 114, 0.56);
+  color: rgba(42, 59, 82, 0.56);
 }
 
 .gp-passport__serial {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(138, 102, 42, 0.84);
+  color: rgba(156, 114, 58, 0.84);
 }
 
 /* Authentic Passport ID Photo + Holder Fields */
@@ -390,21 +396,20 @@ html.gp-scroll-locked .gp-passport__pack-float {
   height: 106px;
   border-radius: 10px;
   overflow: hidden;
-  background: linear-gradient(180deg, #dff1ff 0%, #c8e7ff 100%);
+  background: linear-gradient(180deg, #d4ebfa 0%, #ebf5fd 100%);
   border: 3px solid var(--gp-white);
-  outline: 1px solid rgba(0, 45, 114, 0.18);
+  outline: 1px solid var(--border-subtle);
   user-select: none;
   pointer-events: none;
 }
 
 .gp-passport__photo-img {
   position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 174px;
-  max-width: none;
-  height: auto;
-  transform: translateX(-46%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
 }
 
 .gp-passport__fields {
@@ -433,7 +438,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(0, 45, 114, 0.48);
+  color: rgba(42, 59, 82, 0.52);
 }
 
 .gp-passport__field-value {
@@ -464,7 +469,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
 
 .gp-passport__divider {
   margin: 22px 0 20px;
-  border-top: 1px dashed rgba(0, 45, 114, 0.16);
+  border-top: 1px dashed rgba(154, 126, 104, 0.28);
 }
 
 .gp-passport__reset {
@@ -474,7 +479,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   padding: 4px 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 252, 248, 0.78);
   color: var(--gp-ink-muted);
   font-size: 11.5px;
   font-weight: 700;
@@ -491,7 +496,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: #e5f3fe;
+  background: var(--gp-hover-soft);
   clip-path: circle(0% at var(--dome-x, 50%) var(--dome-y, 105%));
   pointer-events: none;
   transition: clip-path 400ms var(--ease-out);
@@ -537,7 +542,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
 }
 
 .gp-passport__status[data-tier-level='5'] {
-  color: #b45309;
+  color: #a46016;
 }
 
 /* Horizontal 3-Dot Milestone Bar */
@@ -549,14 +554,14 @@ html.gp-scroll-locked .gp-passport__pack-float {
   position: relative;
   height: 7px;
   border-radius: var(--radius-pill);
-  background: rgba(0, 45, 114, 0.11);
+  background: rgba(154, 126, 104, 0.16);
   margin-bottom: 14px;
 }
 
 .gp-passport__fill {
   height: 100%;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--gp-green) 0%, #8fc452 60%, var(--gp-orange) 100%);
+  background: linear-gradient(90deg, var(--gp-green) 0%, var(--gp-green-light) 60%, var(--gp-orange) 100%);
   transition: width var(--dur-base) var(--ease-standard);
 }
 
@@ -589,7 +594,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: rgba(0, 45, 114, 0.48);
+  color: rgba(42, 59, 82, 0.52);
   transition: color var(--dur-fast) var(--ease-standard);
 }
 
@@ -597,7 +602,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: rgba(0, 45, 114, 0.18);
+  background: rgba(154, 126, 104, 0.24);
   outline: 0 solid transparent;
   transition: background-color var(--dur-fast) var(--ease-standard), outline-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
 }
@@ -613,12 +618,12 @@ html.gp-scroll-locked .gp-passport__pack-float {
 }
 
 .gp-passport__milestone--5.is-unlocked {
-  color: #b45309;
+  color: #a46016;
 }
 
 .gp-passport__milestone--5.is-unlocked .gp-passport__dot {
   background: var(--gp-orange);
-  outline: 4px solid rgba(255, 153, 0, 0.26);
+  outline: 4px solid rgba(238, 169, 59, 0.28);
 }
 
 .gp-passport__page-foot {
@@ -665,11 +670,11 @@ html.gp-scroll-locked .gp-passport__pack-float {
   grid-column: 4 / span 2;
 }
 
-.gp-passport__visa--green { --stamp-ink: #046a38; }
-.gp-passport__visa--navy { --stamp-ink: #002d72; }
-.gp-passport__visa--gold { --stamp-ink: #c26a00; }
-.gp-passport__visa--emerald { --stamp-ink: #4d8a06; }
-.gp-passport__visa--berry { --stamp-ink: #b93d76; }
+.gp-passport__visa--green { --stamp-ink: #1e7446; }
+.gp-passport__visa--navy { --stamp-ink: #2c4364; }
+.gp-passport__visa--gold { --stamp-ink: #b87324; }
+.gp-passport__visa--emerald { --stamp-ink: #5a9121; }
+.gp-passport__visa--berry { --stamp-ink: #b85d87; }
 
 .gp-passport__corners {
   position: absolute;
@@ -682,7 +687,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-color: rgba(0, 45, 114, 0.22);
+  border-color: rgba(144, 118, 96, 0.30);
   border-style: solid;
   border-width: 0;
   transition: border-color var(--dur-fast) var(--ease-standard);
@@ -730,7 +735,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   font-kerning: none;
   font-feature-settings: "kern" 0;
   font-size: 16px;
-  color: rgba(0, 45, 114, 0.22);
+  color: rgba(144, 118, 96, 0.34);
   transition: color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
 }
 
@@ -845,7 +850,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   height: auto;
   object-fit: contain;
   margin-top: -4px;
-  filter: drop-shadow(0 6px 8px rgba(0, 45, 114, 0.16));
+  filter: drop-shadow(0 6px 8px var(--gp-shadow-3d));
 }
 
 .gp-passport__stamp-pack.is-tray {
@@ -869,7 +874,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 10.5px;
   letter-spacing: 0.12em;
-  color: rgba(0, 45, 114, 0.34);
+  color: rgba(42, 59, 82, 0.38);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: clip;
@@ -898,7 +903,7 @@ html.gp-scroll-locked .gp-passport__pack-float {
 
   .gp-passport__spread {
     grid-template-columns: minmax(0, 1fr);
-    background: linear-gradient(180deg, #fdf9f0 0%, #f6eedc 100%);
+    background: linear-gradient(180deg, #fefaf2 0%, #f8efe0 100%);
   }
 
   .gp-passport__page {

@@ -58,8 +58,8 @@ const gateItems = [
         <img
           src={assetUrl(gate.hoop)}
           alt=""
-          width="240"
-          height="296"
+          width="320"
+          height="396"
           loading="lazy"
           decoding="async"
           class="gp-game__gate-hoop"
@@ -149,15 +149,15 @@ const gateItems = [
       <div class="gp-game__accent gp-game__accent--spoon" aria-hidden="true">
         <div class="gp-game__accent-reveal" data-reveal="right" data-flight-reveal="accent">
           <div class="gp-game__accent-float" data-flight-float="spoon">
-            <img
-              src={assetUrl('assets/3d/winged_spoon.webp')}
-              alt=""
-              width="480"
-              height="435"
-              loading="lazy"
-              decoding="async"
-              class="gp-game__accent-img gp-game__accent-img--spoon"
-            />
+              <img
+                src={assetUrl('assets/3d/winged_spoon.webp')}
+                alt=""
+                width="837"
+                height="446"
+                loading="lazy"
+                decoding="async"
+                class="gp-game__accent-img gp-game__accent-img--spoon"
+              />
           </div>
         </div>
       </div>
@@ -168,8 +168,8 @@ const gateItems = [
             <img
               src={assetUrl('assets/products/gipopo_jar.webp')}
               alt=""
-              width="340"
-              height="401"
+              width="532"
+              height="628"
               loading="lazy"
               decoding="async"
               class="gp-game__accent-img gp-game__accent-img--jar"
@@ -228,6 +228,16 @@ const gateItems = [
   <!-- Finish / Landing State (Clean Frosted Cloud Card) -->
   <div class="gp-game__finish" data-arcade-finish hidden aria-live="polite">
     <div class="gp-game__finish-card">
+      <img
+        src={assetUrl('assets/3d/pilot_pin_3d.webp')}
+        alt=""
+        width="420"
+        height="184"
+        class="gp-game__finish-pin"
+        loading="lazy"
+        decoding="async"
+        aria-hidden="true"
+      />
       <h3 class="gp-game__finish-title" data-arcade-finish-title>
         Посадка! Рейс «Коляски и автокресла»
       </h3>

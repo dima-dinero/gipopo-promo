@@ -23,12 +23,12 @@
 
 .gp-hero__cloud-band--high {
   z-index: 1;
-  opacity: 0.56;
+  opacity: 0.42;
 }
 
 .gp-hero__cloud-band--mid {
   z-index: 2;
-  opacity: 0.66;
+  opacity: 0.52;
 }
 
 .gp-hero__container {
@@ -113,9 +113,9 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 48%,
-    rgba(255, 253, 244, 0.96) 0%,
-    rgba(255, 230, 0, 0.14) 44%,
-    rgba(255, 249, 235, 0) 74%
+    rgba(255, 248, 236, 0.96) 0%,
+    rgba(253, 223, 186, 0.34) 44%,
+    rgba(255, 246, 232, 0) 74%
   );
 }
 
@@ -186,7 +186,7 @@
   user-select: none;
   pointer-events: none;
   transform: rotate(-5deg);
-  filter: drop-shadow(0 10px 12px rgba(0, 45, 114, 0.16));
+  filter: drop-shadow(0 10px 14px var(--gp-shadow-3d));
 }
 
 .gp-hero__flank--right {
@@ -219,8 +219,8 @@
   padding: 4px 11px;
   margin-bottom: -10px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(0, 45, 114, 0.12);
-  background: linear-gradient(135deg, var(--gp-yellow) 0%, var(--gp-orange) 100%);
+  border: 1px solid rgba(164, 134, 112, 0.24);
+  background: linear-gradient(135deg, #fce38a 0%, #f2b548 100%);
   color: var(--gp-blue-deep);
   font-family: var(--font-ui);
   font-size: 10px;
@@ -237,7 +237,7 @@
   height: auto;
   user-select: none;
   pointer-events: none;
-  filter: drop-shadow(0 10px 14px rgba(0, 45, 114, 0.18));
+  filter: drop-shadow(0 10px 14px var(--gp-shadow-3d));
 }
 
 .gp-hero__prize-caption {
@@ -258,7 +258,7 @@
   font-size: clamp(16px, 1.3vw, 18.5px);
   line-height: 1.15;
   color: var(--gp-blue-deep);
-  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 10px rgba(255, 252, 248, 0.94);
   white-space: nowrap;
 }
 
@@ -268,7 +268,7 @@
   font-weight: 700;
   line-height: 1.25;
   color: var(--gp-green-dark);
-  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 8px rgba(255, 252, 248, 0.92);
 }
 
 /* Lower Sunlit Shelf */
@@ -297,8 +297,9 @@
   gap: 10px;
   padding: 6px 18px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.64);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  outline: 1px solid var(--border-subtle);
+  background: rgba(255, 252, 248, 0.84);
 }
 
 .gp-hero__retail-item {
@@ -356,14 +357,9 @@
   animation: gpHeroFloatTicket 6.4s ease-in-out 0.4s infinite;
 }
 
-.gp-hero.is-floating:not(.is-offscreen) [data-hero-float] {
-  will-change: transform;
-}
-
 .gp-hero.is-offscreen [data-hero-float],
 html.gp-scroll-locked .gp-hero [data-hero-float] {
   animation-play-state: paused !important;
-  will-change: auto;
 }
 
 .gp-hero__cloud-track {
@@ -373,14 +369,9 @@ html.gp-scroll-locked .gp-hero [data-hero-float] {
   user-select: none;
 }
 
-.gp-hero:not(.is-offscreen) .gp-hero__cloud-track {
-  will-change: transform;
-}
-
 .gp-hero.is-offscreen .gp-hero__cloud-track,
 html.gp-scroll-locked .gp-hero__cloud-track {
   animation-play-state: paused !important;
-  will-change: auto;
 }
 
 .gp-hero__cloud-img {
@@ -503,7 +494,7 @@ html.gp-scroll-locked .gp-hero__cloud-track {
 
 @media (max-width: 640px) {
   .gp-hero {
-    padding: 88px 0 64px;
+    padding: 76px 0 44px;
   }
 
   .gp-hero__title {
@@ -512,16 +503,17 @@ html.gp-scroll-locked .gp-hero__cloud-track {
   }
 
   .gp-hero__plane-img {
-    width: min(268px, 74vw);
+    width: min(244px, 66vw);
   }
 
   .gp-hero__prize-float {
-    width: min(232px, calc(100vw - 64px));
+    width: min(216px, calc(100vw - 72px));
   }
 
   .gp-hero__shelf {
     width: 100%;
-    gap: 16px;
+    gap: 12px;
+    margin-top: 12px;
   }
 
   /* Keep all 5 retailers cleanly on ONE crisp pill line on mobile */

@@ -58,9 +58,9 @@
   height: 80%;
   background: radial-gradient(
     ellipse at 50% 46%,
-    rgba(255, 241, 194, 0.44) 0%,
-    rgba(255, 246, 214, 0.2) 44%,
-    rgba(255, 249, 232, 0) 74%
+    rgba(255, 240, 208, 0.52) 0%,
+    rgba(253, 226, 194, 0.26) 44%,
+    rgba(255, 246, 232, 0) 74%
   );
 }
 
@@ -70,9 +70,9 @@
   height: 82%;
   background: radial-gradient(
     ellipse at 50% 48%,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(235, 246, 255, 0.22) 46%,
-    rgba(235, 246, 255, 0) 74%
+    rgba(255, 250, 242, 0.60) 0%,
+    rgba(252, 232, 210, 0.28) 46%,
+    rgba(255, 248, 238, 0) 74%
   );
 }
 
@@ -82,9 +82,9 @@
   height: 80%;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(232, 246, 255, 0.2) 48%,
-    rgba(232, 246, 255, 0) 76%
+    rgba(255, 250, 244, 0.56) 0%,
+    rgba(252, 232, 212, 0.24) 48%,
+    rgba(255, 248, 238, 0) 76%
   );
 }
 
@@ -120,7 +120,6 @@
 
 .gp-sky-ambient__band.is-in-view .gp-sky-ambient__cloud-lane {
   animation-play-state: running;
-  will-change: transform;
 }
 
 html.gp-scroll-locked .gp-sky-ambient__cloud-lane {
@@ -238,7 +237,6 @@ html.gp-scroll-locked .gp-sky-ambient__cloud-lane {
 
 .gp-sky-ambient__band.is-in-view .gp-sky-ambient__float {
   animation-play-state: running;
-  will-change: transform;
 }
 
 html.gp-scroll-locked .gp-sky-ambient__float {
@@ -251,7 +249,7 @@ html.gp-scroll-locked .gp-sky-ambient__float {
   height: auto;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 12px 16px rgba(0, 45, 114, 0.11));
+  filter: drop-shadow(0 12px 16px rgba(126, 92, 68, 0.12));
 }
 
 .gp-sky-ambient__svg {
@@ -262,14 +260,8 @@ html.gp-scroll-locked .gp-sky-ambient__float {
 }
 
 /* ==========================================================================
-   Band 4 (#prizes) — Sochi Pastel 3D Hot-Air Balloon + Climbing Paper Plane
+   Band 4 (#prizes) — Warm Sochi Golden-Hour Glow + Subtle Sparkles
    ========================================================================== */
-.gp-sky-ambient__p-balloon-r {
-  top: 12%;
-  right: clamp(14px, 3vw, 62px);
-  width: clamp(104px, 9.2vw, 146px);
-  opacity: 0.88;
-}
 
 .gp-sky-ambient__p-sparkles-l {
   bottom: 14%;
@@ -288,11 +280,15 @@ html.gp-scroll-locked .gp-sky-ambient__float {
   opacity: 0.17;
 }
 
-.gp-sky-ambient__pass-stamp-r {
-  top: 8%;
-  right: clamp(12px, 2.6vw, 54px);
-  width: clamp(118px, 10.4vw, 162px);
-  opacity: 0.14;
+.gp-sky-ambient__pass-tag-r {
+  top: 10%;
+  right: clamp(14px, 2.8vw, 58px);
+  width: clamp(86px, 7.6vw, 122px);
+  opacity: 0.9;
+}
+
+.gp-sky-ambient__tag-tilt {
+  transform: rotate(9deg);
 }
 
 /* ==========================================================================
@@ -337,12 +333,6 @@ html.gp-scroll-locked .gp-sky-ambient__float {
 /* ==========================================================================
    Band 7 (#info-desk) — Calm Landing Approach Toward Expanding Green Dome
    ========================================================================== */
-.gp-sky-ambient__info-stamp-r {
-  top: 16%;
-  right: clamp(10px, 2.4vw, 52px);
-  width: clamp(124px, 10.6vw, 166px);
-  opacity: 0.13;
-}
 
 /* ==========================================================================
    Tablet (<= 1180px): Pull accents gently closer to edges with lighter presence
@@ -354,11 +344,6 @@ html.gp-scroll-locked .gp-sky-ambient__float {
 
   .gp-sky-ambient__vector {
     opacity: 0.16;
-  }
-
-  .gp-sky-ambient__p-balloon-r {
-    right: -12px;
-    width: 96px;
   }
 
   .gp-sky-ambient__prod-leaves-tl {
@@ -376,9 +361,12 @@ html.gp-scroll-locked .gp-sky-ambient__float {
     left: 2px;
   }
 
-  .gp-sky-ambient__pass-stamp-r,
-  .gp-sky-ambient__prod-dots-r,
-  .gp-sky-ambient__info-stamp-r {
+  .gp-sky-ambient__pass-tag-r {
+    right: -8px;
+    width: 78px;
+  }
+
+  .gp-sky-ambient__prod-dots-r {
     right: 2px;
   }
 }
